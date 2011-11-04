@@ -91,7 +91,8 @@ struct variable *pdserv_parameter(
 {
     Parameter *p = new Parameter(reinterpret_cast<Main*>(pdserv),
             path, mode, datatype, addr, n, dim);
-    p->trigger = trigger;
+    if (trigger)
+        p->trigger = trigger;
     p->priv_data = priv_data;
 
     return
