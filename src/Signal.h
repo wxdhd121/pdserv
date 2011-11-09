@@ -30,6 +30,7 @@
 namespace PdServ {
 
 class Session;
+class SessionTaskData;
 
 class Signal: public Variable {
     public:
@@ -46,7 +47,14 @@ class Signal: public Variable {
         virtual void subscribe(Session *) const = 0;
         virtual void unsubscribe(Session *) const = 0;
 
-        virtual double poll(const Session *s, char *buf) const = 0;
+        virtual double poll(const Session *s,
+                char *buf, struct timespec *t) const = 0;
+
+        virtual const char *getValue(const SessionTaskData*) const = 0;
+
+        // Reimplemented from PdServ::Variable
+        virtual void getValue(Session*,
+                char *, struct timespec * = 0) const = 0;
     private:
 
 };
