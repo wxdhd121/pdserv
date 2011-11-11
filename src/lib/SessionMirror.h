@@ -27,10 +27,12 @@
 
 #include "../SessionMirror.h"
 
-#include <set>
+#include <map>
 
 namespace PdServ {
+    class Task;
     class Session;
+    class SessionStatistics;
 }
 
 class Main;
@@ -46,11 +48,13 @@ class SessionMirror: public PdServ::SessionMirror {
         const Main * const main;
         PdServ::Session * const session;
 
-        typedef std::set<SessionTaskData*> TaskSet;
-        TaskSet taskSet;
+        typedef std::map<const PdServ::Task*, SessionTaskData*> TaskMap;
+        TaskMap taskMap;
 
         // Reimplemented from PdServ::SessionMirror
         bool rxPdo();
+        const PdServ::TaskStatistics& getStatistics(
+                const PdServ::Task *) const;
 };
 
 #endif //LIBSESSIONMIRROR_H

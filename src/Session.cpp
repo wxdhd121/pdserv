@@ -50,7 +50,6 @@ Session::Session(const Main *m): main(m), shadow(main->newSession(this))
 Session::~Session()
 {
     delete shadow;
-//    main->endSession(this);
 }
 
 /////////////////////////////////////////////////////////////////////////////
