@@ -26,7 +26,7 @@
 #define SUBSCRIPTION_H
 
 #include <set>
-#include "XmlDoc.h"
+#include "XmlElement.h"
 
 namespace MsrProto {
 
@@ -39,13 +39,15 @@ class Subscription {
 
         bool sync();
 
-        void newValue(MsrXml::Element *, const void *buf);
+        void newValue(XmlElement *, const void *buf);
 
         void set(bool event, bool sync, unsigned int decimation,
                 size_t blocksize, bool base64, size_t precision);
 
     private:
-        MsrXml::Element element;
+        const size_t bufferOffset;
+
+        XmlElement element;
 
         bool _sync;
 

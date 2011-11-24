@@ -28,7 +28,7 @@
 #include <map>
 
 #include "../Main.h"
-#include "pdserv/etl_data_info.h"
+#include "../Variable.h"
 
 #include <cc++/thread.h>
 
@@ -57,11 +57,11 @@ class Main: public PdServ::Main {
         Task* getTask(size_t index) const;
 
         Parameter* addParameter( const char *path,
-                unsigned int mode, enum si_datatype_t datatype,
+                unsigned int mode, PdServ::Variable::Datatype datatype,
                 void *addr, size_t n, const unsigned int *dim);
 
         Signal* addSignal( Task *task, unsigned int decimation,
-                const char *path, enum si_datatype_t datatype,
+                const char *path, PdServ::Variable::Datatype datatype,
                 const void *addr, size_t n, const unsigned int *dim);
         int setParameter(const Parameter *p, size_t startIndex,
                 size_t nelem, const char *data,
