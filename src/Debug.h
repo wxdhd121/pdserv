@@ -39,7 +39,7 @@ namespace {
 
 struct Debug {
     Debug(const std::string& file, const std::string& func, int line) {
-        debugLock.wait();
+        //debugLock.wait();
 
         std::cerr << std::string(file,SRC_PATH_LENGTH)
             << ':' << func << '(' << line << "):";
@@ -47,7 +47,7 @@ struct Debug {
 
     ~Debug() {
         std::cerr << std::endl;
-        debugLock.post();
+        //debugLock.post();
     }
 
     template <class T>
