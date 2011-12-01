@@ -36,8 +36,7 @@ class Task: public PdServ::Task {
 
         const PdServ::Signal *addSignal(const SignalInfo& si);
 
-    private:
-        Main * const main;
+        const Main * const main;
 };
 
 #endif // BUDDY_TASK_H
