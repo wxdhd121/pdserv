@@ -27,12 +27,12 @@
 
 #include <ctime>
 #include <cc++/thread.h>
-#include "../Parameter.h"
+#include "../ProcessParameter.h"
 #include "SignalInfo.h"
 
 class Main;
 
-class Parameter: public PdServ::Parameter {
+class Parameter: public PdServ::ProcessParameter {
     public:
         Parameter ( const Main *main, char *parameterData,
                 const SignalInfo& si);
@@ -49,8 +49,8 @@ class Parameter: public PdServ::Parameter {
         mutable ost::Semaphore mutex;
         mutable struct timespec mtime;
 
-        // Reimplemented from PdServ::Parameter
-        int setValue(const PdServ::Session *, const char *buf,
+        // Reimplemented from PdServ::ProcessParameter
+        int setValue(const char *buf,
                 size_t startIndex, size_t nelem) const;
 
         // Reimplemented from PdServ::Variable

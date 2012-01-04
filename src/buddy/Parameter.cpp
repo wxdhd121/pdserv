@@ -32,7 +32,8 @@
 //////////////////////////////////////////////////////////////////////
 Parameter::Parameter( const Main *main, char *parameterData,
         const SignalInfo &si):
-    PdServ::Parameter(si.path(), 0x666, si.dataType(), si.ndim(), si.getDim()),
+    PdServ::ProcessParameter(main, si.path(),
+            0x666, si.dataType(), si.ndim(), si.getDim()),
     main(main), valueBuf(parameterData), si(si), mutex(1)
 {
     mtime.tv_sec = 0;
@@ -45,21 +46,12 @@ Parameter::~Parameter()
 }
 
 //////////////////////////////////////////////////////////////////////
-int Parameter::setValue(const PdServ::Session *session, const char* src,
-                size_t startIndex, size_t nelem) const
+int Parameter::setValue(const char* src, size_t startIndex, size_t nelem) const
 {
-    if (startIndex + nelem > this->nelem)
-        return -EINVAL;
-
     ost::SemaphoreLock lock(mutex);
 
     si.write(valueBuf, src, startIndex, nelem);
-    int rv = main->setParameter(this, 0, this->nelem, valueBuf, &mtime);
-
-    if (!rv)
-        main->parameterChanged(this, startIndex, nelem);
-
-    return rv;
+    return main->setParameter(this, 0, this->nelem, valueBuf, &mtime);
 }
 
 //////////////////////////////////////////////////////////////////////
