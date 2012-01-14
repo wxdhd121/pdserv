@@ -42,13 +42,13 @@ CMAKE_MINIMUM_REQUIRED (VERSION 2.6)
 PROJECT (pdserv)
 SET (CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS TRUE)
 
-# Project version -- dont forget .spec file when changing!
 SET (MAJOR_VERSION 0)
 SET (MINOR_VERSION 99)
-SET (PATCH_LEVEL 1)
+SET (PATCH_LEVEL 2)
 SET (VERSION ${MAJOR_VERSION}.${MINOR_VERSION}.${PATCH_LEVEL})
-#SET (${PROJECT_NAME}_SOVERSION "SOVERSION")
-#    ${MAJOR_VERSION}.${MINOR_VERSION}.${PATCH_LEVEL})
+
+# library version
+SET (SOVERSION ${MAJOR_VERSION}.${MINOR_VERSION})
 
 # Project path options
 IF (NOT PREFIX)         # Project root
@@ -132,6 +132,7 @@ SET (CPACK_SOURCE_IGNORE_FILES
     "/CMakeFiles/"
     "/Makefile$"
     "/\\\\.hg"
+    "/build.*"
     "/config.h$"
     "/pdserv-.*\\\\.tar\\\\."
     "/test/config$"
@@ -193,3 +194,10 @@ CONFIGURE_FILE (
     "${PROJECT_BINARY_DIR}/config.h"
     )
 
+CONFIGURE_FILE (
+    "${PROJECT_SOURCE_DIR}/pdserv.spec.in"
+    "${PROJECT_BINARY_DIR}/pdserv.spec"
+    )
+
+INSTALL (FILES "${CMAKE_CURRENT_SOURCE_DIR}/pdserv.conf"
+    DESTINATION "${ABS_SYSCONFDIR}")
