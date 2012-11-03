@@ -24,7 +24,14 @@
 #ifndef SHMDATASTRUCTURES_H
 #define SHMDATASTRUCTURES_H
 
+#include <cstddef>
+#include <ctime>
+
 #include "../TaskStatistics.h"
+
+namespace PdServ {
+    class Event;
+}
 
 /////////////////////////////////////////////////////////////////////////////
 // Data structures used in Task
@@ -43,6 +50,14 @@ struct Pdo {
         char data[];
         size_t signal[];
     };
+};
+
+/////////////////////////////////////////////////////////////////////////////
+struct EventData {
+    const PdServ::Event *event;
+    size_t index;
+    bool state;
+    timespec time;
 };
 
 #endif
