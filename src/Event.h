@@ -25,6 +25,7 @@
 #define EVENT_H
 
 #include <string>
+#include <map>
 
 namespace PdServ {
 
@@ -43,8 +44,20 @@ class Event {
         const int id;
         const size_t nelem;
 
-        std::string formatMessage(const Config& config, size_t index) const;
-//        void set(int level, size_t element, const timespec *t) const;
+        // The message of the event. %m is replaced by the mapping,
+        // Replacements:
+        //      %m: value of mapping index->text
+        //      %i: index + indexOffset
+        std::string message;
+
+        // Offset added to index when generating message to replace %i
+        int indexOffset;
+
+        // Index mapping text
+        typedef std::map<size_t, std::string> IndexMap;
+        IndexMap indexMap;
+
+        std::string formatMessage(size_t index) const;
 
     private:
 };
