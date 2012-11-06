@@ -35,11 +35,17 @@ class Config;
 
 class Event {
     public:
-        Event(size_t index, int id, size_t nelem);
+        enum Priority {
+            Emergency, Alert, Critical, Error, Warning, Notice, Info, Debug
+        };
+
+        Event(size_t index, const Priority& prio, int id, size_t nelem);
 
         ~Event();
 
         const size_t index;
+
+        const Priority priority;
 
         const int id;
         const size_t nelem;
