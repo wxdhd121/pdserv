@@ -24,43 +24,31 @@
 #ifndef LIB_PARAMETER
 #define LIB_PARAMETER
 
-#include <ctime>
-#include <cc++/thread.h>
-#include "../Parameter.h"
+#include "../ProcessParameter.h"
 #include "pdserv.h"
 
 class Main;
 
-class Parameter: public PdServ::Parameter {
+class Parameter: public PdServ::ProcessParameter {
     public:
-        Parameter ( Main const* main,
+        Parameter ( Main* main,
+                void *addr,
                 const char *path,
                 unsigned int mode,
                 const PdServ::DataType& dtype,
-                void *addr,
                 size_t ndims = 1,
                 const size_t *dim = 0);
 
-        char * const addr;      // Pointer to the real address
+        // Address in RT task (not accessible from NRT)
+        char* const addr;
 
-        paramtrigger_t trigger;
-        void *priv_data;
-
-        mutable char *valueBuf;
-
-    private:
-        const Main * const main;
-        mutable ost::ThreadLock mutex;
+        char* shmAddr; // Address in shared memory
         mutable struct timespec mtime;
 
-        // Reimplemented from PdServ::Parameter
-        int setValue(const PdServ::Session* session,
-                const char *buf, size_t offset, size_t count) const;
+        paramtrigger_t trigger;
+        void* priv_data;
 
-        // Reimplemented from PdServ::Variable
-        void getValue(const PdServ::Session* session,
-                void *buf, struct timespec* t = 0) const;
-
+    private:
         // A default function used when paramcheck or paramupdate are not
         // specified by the user
         static int copy(struct pdtask *task,
