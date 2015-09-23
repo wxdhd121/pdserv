@@ -28,6 +28,8 @@
 #include "pdserv.h"
 
 class Main;
+class Signal;
+class Persistent;
 
 class Parameter: public PdServ::ProcessParameter {
     public:
