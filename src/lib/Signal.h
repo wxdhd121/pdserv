@@ -35,6 +35,7 @@ namespace PdServ {
 }
 
 class Task;
+class SessionTaskData;
 
 class Signal: public PdServ::Signal {
     public:
@@ -47,20 +48,21 @@ class Signal: public PdServ::Signal {
                 size_t ndims = 1,
                 const size_t *dim = 0);
 
+        Task* const task;
+
         const char * const addr;
 
         static const size_t dataTypeIndex[PdServ::DataType::maxWidth+1];
 //        const PdServ::DataType& dataType;
         const size_t index;
 
+        // Required by Task in nrt to manage subscriptions
+        typedef std::set<SessionTaskData*> SessionSet;
+        SessionSet sessions;
+        unsigned int subscriptionId;
+        size_t copyListPos;
+
     private:
-        Task* const task;
-        mutable ost::Semaphore mutex;
-
-        typedef std::set<const PdServ::SessionTask*> SessionSet;
-        mutable SessionSet sessions;
-
-
         // Reimplemented from PdServ::Signal
         void subscribe(PdServ::SessionTask *) const;
         void unsubscribe(PdServ::SessionTask *) const;
