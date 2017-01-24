@@ -27,6 +27,7 @@
 #include <sstream>
 #include <functional>
 #include <cerrno>
+#include <signal.h>             // SIGHUP, SIGINT, SIGTERM
 #include <cstdlib>              // exit()
 #include <sys/ioctl.h>          // ioctl()
 #include <unistd.h>             // fork()

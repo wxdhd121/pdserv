@@ -36,6 +36,7 @@
 #include <cstdlib>          // atoi()
 #include <iostream>
 #include <fstream>
+#include <stdint.h>
 
 #include "Main.h"
 #include "../Config.h"
