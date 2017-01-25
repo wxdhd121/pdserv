@@ -49,11 +49,11 @@
 */
 
 #include "../Session.h"
+#include "../PThread.h"
+#include "../TCP.h"
 #include "XmlParser.h"
 #include "XmlElement.h"
 
-#include <cc++/thread.h>
-#include <cc++/socketport.h>
 #include <vector>
 #include <set>
 #include <cstdio>
@@ -74,10 +74,10 @@ class Server;
 class Parameter;
 
 class Session:
-    public ost::TCPSession,
+    public net::TCPSession,
     public PdServ::Session {
     public:
-        Session( Server *s, ost::TCPSocket *socket);
+        Session( Server *s, net::TCPSocket *socket);
         ~Session();
 
         void broadcast(Session *s, const struct timespec& ts,
@@ -100,14 +100,13 @@ class Session:
 
         size_t inBytes;
         size_t outBytes;
-        std::string peer() const;
 
         std::ostream xmlstream;
 
         std::string commandId;
 
         // Protection for inter-session communication
-        ost::Mutex mutex;
+        pthread::Mutex mutex;
 
         // List of parameters that have changed
         typedef std::set<const Parameter*> ParameterSet;
@@ -140,7 +139,7 @@ class Session:
             double dbl;
         } mutable tmp;
 
-        // Reimplemented from ost::Thread
+        // Reimplemented from pthread::Thread
         void initial();
         void run();
         void final();

@@ -205,7 +205,7 @@ void Task::Persistent::newSignal(const PdServ::Signal *signal)
 void Task::getSignalList(const Signal **signalList, size_t *nelem,
         unsigned int *signalListId)
 {
-    ost::MutexLock lock(mutex);
+    pthread::MutexLock lock(mutex);
 
     for (unsigned int i = 0; i < 4; ++i)
         for (unsigned int j = 0; j < signalTypeCount[i]; ++j)
@@ -217,7 +217,7 @@ void Task::getSignalList(const Signal **signalList, size_t *nelem,
 /////////////////////////////////////////////////////////////////////////////
 bool Task::subscribe(const Signal* cs, SessionTaskData* st, bool insert)
 {
-    ost::MutexLock lock(mutex);
+    pthread::MutexLock lock(mutex);
     Signal* signal = const_cast<Signal*>(cs);
 
     struct SignalList *wp = *signalListWp;
@@ -226,7 +226,7 @@ bool Task::subscribe(const Signal* cs, SessionTaskData* st, bool insert)
         wp = signalList;
 
     while (wp == *signalListRp)
-        ost::Thread::sleep(static_cast<unsigned>(sampleTime * 1000 / 2 + 1));
+        pthread::Thread::sleep(static_cast<unsigned>(sampleTime * 1000 / 2 + 1));
 
     size_t w = cs->dataTypeIndex[cs->dtype.align()];
     const Signal **scl = signalCopyList[w];

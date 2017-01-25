@@ -33,6 +33,7 @@
 #include <sys/mman.h>   // mmap(), munmap()
 #include <signal.h>     // signal()
 #include <cerrno>       // EIO
+#include <sys/time.h>   // gettimeofday()
 
 #include "pdserv.h"
 #include "Main.h"
@@ -347,7 +348,7 @@ Parameter* Main::addParameter( const char *path,
 void Main::setEvent(Event* event,
         size_t element, bool state, const timespec *time)
 {
-    ost::MutexLock lock(eventMutex);
+    pthread::MutexLock lock(eventMutex);
 
     struct ::EventData *eventData = *eventDataWp;
     eventData->event = event;
@@ -364,7 +365,7 @@ void Main::setEvent(Event* event,
 int Main::setValue(const PdServ::ProcessParameter* p,
         const char* buf, size_t offset, size_t count)
 {
-    ost::MutexLock lock(sdoMutex);
+    pthread::MutexLock lock(sdoMutex);
     const Parameter* param = static_cast<const Parameter*>(p);
     char* shmAddr = param->shmAddr + offset;
 
@@ -438,7 +439,7 @@ bool Main::getPersistentSignalValue(const PdServ::Signal *s,
 /////////////////////////////////////////////////////////////////////////////
 int Main::getValue(const Signal *signal, void* dest, struct timespec* time)
 {
-    ost::MutexLock lock(sdoMutex);
+    pthread::MutexLock lock(sdoMutex);
     struct SDO sdo;
 
     sdo.type = SDO::PollSignal;

@@ -32,6 +32,7 @@
 #include <limits.h>     // _POSIX_OPEN_MAX
 #include <sys/types.h>  // umask(), fstat(), stat(), opendir()
 #include <sys/stat.h>   // umask(), fstat(), stat()
+#include <sys/time.h>   // gettimeofday()
 #include <dirent.h>     // opendir(), readdir_r()
 #include <iomanip>      // std::setw(), std::setfill()
 
@@ -151,7 +152,7 @@ int Main::localtime(struct timespec* t)
 {
     struct timeval tv;
 
-    if (gettimeofday(&tv, 0))
+    if (::gettimeofday(&tv, 0))
         return errno;
     t->tv_sec = tv.tv_sec;
     t->tv_nsec = tv.tv_usec * 1000;
@@ -487,7 +488,7 @@ void Main::savePersistent()
 void Main::newEvent(Event* event,
         size_t index, bool state, const struct timespec* time)
 {
-    ost::WriteLock lock(eventMutex);
+    pthread::WriteLock lock(eventMutex);
 
     if (state) {
         static const timespec zero = {0,0};
@@ -548,7 +549,7 @@ void Main::newEvent(Event* event,
 /////////////////////////////////////////////////////////////////////////////
 EventData Main::getNextEvent(Session* session) const
 {
-    ost::ReadLock lock(eventMutex);
+    pthread::ReadLock lock(eventMutex);
 
     if (session->eventId >= eventList.size())
         session->eventId = eventPtr - eventList.begin();
@@ -568,7 +569,7 @@ EventData Main::getNextEvent(Session* session) const
 /////////////////////////////////////////////////////////////////////////////
 std::list<EventData> Main::getEventHistory(Session* session) const
 {
-    ost::ReadLock lock(eventMutex);
+    pthread::ReadLock lock(eventMutex);
     std::list<EventData> list;
     std::vector<EventData>::const_iterator it =
         eventPtr->event ? eventPtr : eventList.begin();

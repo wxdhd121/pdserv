@@ -47,7 +47,7 @@ ProcessParameter::ProcessParameter(
 int ProcessParameter::setValue(const PdServ::Session* session,
         const char *buf, size_t offset, size_t count) const
 {
-    ost::WriteLock lock(mutex);
+    pthread::WriteLock lock(mutex);
 
     return main->setValue(this, session, buf, offset, count);
 }
@@ -56,7 +56,7 @@ int ProcessParameter::setValue(const PdServ::Session* session,
 int ProcessParameter::getValue(const PdServ::Session* /*session*/,
         void* buf,  struct timespec *time) const
 {
-    ost::ReadLock lock(mutex);
+    pthread::ReadLock lock(mutex);
 
     copyValue(buf, time);
 

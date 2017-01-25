@@ -27,8 +27,9 @@
 #include <set>
 #include <map>
 #include <list>
+#include <string>
 #include <gnutls/x509.h>
-#include <cc++/thread.h>
+#include "PThread.h"
 
 // Maximum count of TLS session memory
 #define TLS_DB_SIZE 100
@@ -50,14 +51,14 @@ struct Blacklist: std::set<datum_string> {};
 
 class TlsSessionDB {
     public:
-        TlsSessionDB(ost::Mutex* sem, size_t max);
+        TlsSessionDB(pthread::Mutex* sem, size_t max);
 
         int store(const gnutls_datum_t& key, const gnutls_datum_t& value);
         int erase(const gnutls_datum_t& key);
         gnutls_datum_t retrieve(const gnutls_datum_t& key);
 
     private:
-        ost::Mutex* const mutex;
+        pthread::Mutex* const mutex;
         const size_t maxSize;
 
         typedef std::map<datum_string, datum_string> map_type;

@@ -25,8 +25,8 @@
 #define LIB_SIGNAL
 
 #include <set>
-#include <cc++/thread.h>
 
+#include "../PThread.h"
 #include "../Signal.h"
 #include "pdserv.h"
 

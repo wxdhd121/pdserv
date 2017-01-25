@@ -50,8 +50,8 @@
 using namespace MsrProto;
 
 /////////////////////////////////////////////////////////////////////////////
-Session::Session( Server *server, ost::TCPSocket *socket):
-    TCPSession(*socket),
+Session::Session( Server *server, net::TCPSocket *socket):
+    TCPSession(socket),
     PdServ::Session(server->main, server->log), server(server),
     xmlstream(static_cast<PdServ::Session*>(this))
 {
@@ -70,9 +70,6 @@ Session::Session( Server *server, ost::TCPSocket *socket):
         if (!timeTask or timeTask->task->sampleTime > task->sampleTime)
             timeTask = subscriptionManager.back();
     }
-
-    // Do not throw on error
-    ost::Socket::setError(false);
 
     // Setup some internal variables
     writeAccess = false;
@@ -101,9 +98,9 @@ void Session::getSessionStatistics(PdServ::SessionStatistics &stats) const
 {
     std::ostringstream os;
     if (remoteHostName.empty())
-        stats.remote = peer();
+        stats.remote = getPeer();
     else
-        stats.remote = remoteHostName + " (" + peer() +')';
+        stats.remote = remoteHostName + " (" + getPeer() +')';
     stats.client = client;
     stats.countIn = inBytes;
     stats.countOut = outBytes;
@@ -127,7 +124,7 @@ const PdServ::TaskStatistics *Session::getTaskStatistics (
 void Session::broadcast(Session *, const struct timespec& ts,
         const std::string& action, const std::string &message)
 {
-    ost::MutexLock lock(mutex);
+    pthread::MutexLock lock(mutex);
 
     if (!polite) {
         Broadcast *b = new Broadcast;
@@ -141,7 +138,7 @@ void Session::broadcast(Session *, const struct timespec& ts,
 /////////////////////////////////////////////////////////////////////////////
 void Session::setAIC(const Parameter *p)
 {
-    ost::MutexLock lock(mutex);
+    pthread::MutexLock lock(mutex);
     if (!polite)
         aic.insert(p->mainParam);
 
@@ -152,7 +149,7 @@ void Session::setAIC(const Parameter *p)
 /////////////////////////////////////////////////////////////////////////////
 void Session::parameterChanged(const Parameter *p)
 {
-    ost::MutexLock lock(mutex);
+    pthread::MutexLock lock(mutex);
     if (!polite)
         changedParameter.insert(p);
 }
@@ -162,9 +159,11 @@ void Session::initial()
 {
     TCPSession::initial();
 
-    log4cplus::getNDC().push(LOG4CPLUS_STRING_TO_TSTRING(peer()));
+    log4cplus::getNDC().push(LOG4CPLUS_STRING_TO_TSTRING(getPeer()));
 
-    LOG4CPLUS_INFO_STR(server->log, LOG4CPLUS_TEXT("New session"));
+    LOG4CPLUS_INFO(server->log,
+            LOG4CPLUS_TEXT("New session from ")
+            << LOG4CPLUS_STRING_TO_TSTRING(getPeerName()));
 
     // Get the hostname
     char hostname[HOST_NAME_MAX+1];
@@ -215,7 +214,7 @@ void Session::run()
 
         xmlstream.flush();
 
-        if (isPending(pendingInput, 40)) {
+        if (isPendingRead(40)) {
             if (!parser.read(static_cast<PdServ::Session*>(this))) {
                 if (PdServ::Session::eof())
                     return;
@@ -253,7 +252,7 @@ void Session::run()
             // Create an environment for mutex lock. This lock should be kept
             // as short as possible, and especially not when writing to the
             // output stream
-            ost::MutexLock lock(mutex);
+            pthread::MutexLock lock(mutex);
 
             if (aicDelay)
                 --aicDelay;
@@ -606,7 +605,7 @@ void Session::remoteHost(const XmlParser* parser)
     // This is used for passive clients that do not check their streams
     // on a regular basis causing the TCP stream to congest.
     {
-        ost::MutexLock lock(mutex);
+        pthread::MutexLock lock(mutex);
         polite = parser->isTrue("polite");
         if (polite) {
             changedParameter.clear();
@@ -800,41 +799,20 @@ XmlElement Session::createElement(const char* name)
     return XmlElement(name, xmlstream, 0, &commandId);
 }
 
-///////////////////////////////////////////////////////////////////////////
-std::string Session::peer() const
-{
-    ost::tpport_t port;
-    ost::IPV4Host peer = getPeer(&port);
-
-    std::ostringstream os;
-    os << peer << ':' << port;
-    return os.str();
-}
-
 /////////////////////////////////////////////////////////////////////////////
 ssize_t Session::read(void* buf, size_t count)
 {
-//    log_debug("%zu", count);
-    if (!isPending(pendingInput, 0)) {
-        log_debug("No data");
-        return -EAGAIN;
-    }
-
-    ssize_t result = readData(buf, count);
-    if (result < 0)
-        result = getErrorNumber() == errInput ? -errno : -EAGAIN;
-
-//    log_debug("result = %zi", result);
-    return result;
+    int rv = readData(buf, count);
+    if (rv > 0)
+        inBytes += rv;
+    return rv;
 }
 
 /////////////////////////////////////////////////////////////////////////////
 ssize_t Session::write(const void* buf, size_t count)
 {
-//    log_debug("%zu", count);
-    ssize_t result = writeData(buf, count);
-    if (result < 0)
-        result = -errno;
-//    log_debug("result = %zi", result);
-    return result;
+    int rv = writeData(buf, count);
+    if (rv > 0)
+        outBytes += rv;
+    return rv;
 }

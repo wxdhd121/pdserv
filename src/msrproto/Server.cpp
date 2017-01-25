@@ -33,13 +33,24 @@
 #include "../Task.h"
 #include "../Signal.h"
 #include "../Parameter.h"
+#include "../TCP.h"
 
+#include <string>
 #include <cerrno>
 #include <algorithm>
-#include <cc++/socketport.h>
 #include <log4cplus/loggingmacros.h>
 
 using namespace MsrProto;
+
+template <class T>
+std::string toString(T val)
+{
+    std::ostringstream os;
+    os << val + 0;      // val + 0 is a neat way of preventing ostream
+                        // from printing characters when processing
+                        // char values
+    return os.str();
+}
 
 /////////////////////////////////////////////////////////////////////////////
 Server::Server(const PdServ::Main *main, const PdServ::Config &config):
@@ -50,11 +61,23 @@ Server::Server(const PdServ::Main *main, const PdServ::Config &config):
     server = 0;
     maxInputBufferSize = 0U;
 
-    interface = config["bindhost"].toString();
-    port = config["port"].toUInt();
-    itemize = config["splitvectors"].toUInt();
+    bindaddr = config["bindaddr"].toString();
 
-    log_debug("port=%u", port);
+    if (bindaddr.empty()) {
+        // It is difficult to multi-host in future using separate host and
+        // port configurations. It is better to use one configuration
+        // parameter, 'bindaddr' instead.
+        host = config["bindhost"].toString();
+        port = config["port"].toUInt();
+
+        if (port or !host.empty())
+            LOG4CPLUS_WARN_STR(log,
+                    LOG4CPLUS_TEXT(
+                        "'bindhost' and 'port' are deprecated. "
+                        "Use 'bindaddr' instead."));
+    }
+
+    itemize = config["splitvectors"].toUInt();
 
     insertRoot = &variableDirectory;
     if (config["pathprefix"])
@@ -208,33 +231,64 @@ void Server::final()
 /////////////////////////////////////////////////////////////////////////////
 void Server::run()
 {
-    ost::tpport_t port = this->port ? this->port : 2345;
-    if (interface.empty())
-        interface = "0.0.0.0";
+    bool portSpecified = !bindaddr.empty() or port > 0;
+    std::string addr;
+
+    // Check port
+    if (!portSpecified)
+        port = 2345;
+
+    // Default host
+    if (host.empty())
+        host = "::";    // IPv6 any address
 
     do {
+        // Select method to specify address to bind to
+        if (bindaddr.empty())
+            addr = host + ':' + toString(port);
+        else
+            addr = bindaddr;
+
+        log_debug("bindaddr=%s", addr.c_str());
+
         try {
-            server = new ost::TCPSocket(
-                    ost::IPV4Address(interface.c_str()), port);
+            server = new net::TCPSocket(addr);
+        }
+        catch (std::string& s) {
+            LOG4CPLUS_ERROR(log,
+                    LOG4CPLUS_TEXT("Socket failure on address ")
+                    << LOG4CPLUS_STRING_TO_TSTRING(addr)
+                    << LOG4CPLUS_C_STR_TO_TSTRING(" :")
+                    << LOG4CPLUS_STRING_TO_TSTRING(s));
+            return;
+        }
+
+        // Bread out of loop if socket is successful
+        if (*server) {
             LOG4CPLUS_INFO(log,
                     LOG4CPLUS_TEXT("Server started on ")
-                    << interface << ':' << port);
+                    << LOG4CPLUS_STRING_TO_TSTRING(addr));
+            break;
         }
-        catch (ost::Socket *s) {
-            long err = s->getSystemError();
-            if (this->port or err != EADDRINUSE) {
-                LOG4CPLUS_ERROR(log,
-                        LOG4CPLUS_TEXT("Socket failure on port ") << port
-                        << LOG4CPLUS_TEXT(": ")
-                        << LOG4CPLUS_C_STR_TO_TSTRING(::strerror(err)));
-                return;
-            }
-            LOG4CPLUS_INFO(log,
-                    LOG4CPLUS_TEXT("Port ") << port
-                    << LOG4CPLUS_TEXT(" is busy. Trying next one..."));
-            port++;
+
+        // Don't need server any more
+        delete server;
+        server = 0;
+
+        // Stop trying if port was specified
+        if (portSpecified) {
+            LOG4CPLUS_ERROR(log,
+                    LOG4CPLUS_TEXT("Unable to bind to addr ")
+                    << LOG4CPLUS_STRING_TO_TSTRING(addr));
+            return;
         }
-    } while (!server);
+
+        // Increment port and try again
+        LOG4CPLUS_INFO(log,
+                LOG4CPLUS_TEXT("Port ") << port
+                << LOG4CPLUS_TEXT(" is busy. Trying next one..."));
+        ++port;
+    } while (true);
 
     while (server->isPendingConnection()) {
         if (sessions.size() == maxConnections) {
@@ -245,14 +299,13 @@ void Server::run()
         try {
             LOG4CPLUS_DEBUG_STR(log,
                     LOG4CPLUS_TEXT("New client connection"));
-            ost::MutexLock lock(mutex);
+            pthread::MutexLock lock(mutex);
             sessions.insert(new Session(this, server));
         }
-        catch (ost::Socket *s) {
+        catch (int p_errno) {
             LOG4CPLUS_FATAL(log,
                     LOG4CPLUS_TEXT("Socket failure: ")
-                    << LOG4CPLUS_C_STR_TO_TSTRING(
-                        ::strerror(s->getSystemError())));
+                    << LOG4CPLUS_C_STR_TO_TSTRING(::strerror(p_errno)));
         }
     }
 }
@@ -261,7 +314,7 @@ void Server::run()
 void Server::broadcast(Session *s, const struct timespec& ts,
         const std::string& action, const std::string &message)
 {
-    ost::MutexLock lock(mutex);
+    pthread::MutexLock lock(mutex);
     for (std::set<Session*>::iterator it = sessions.begin();
             it != sessions.end(); ++it)
         (*it)->broadcast(s, ts, action, message);
@@ -270,7 +323,7 @@ void Server::broadcast(Session *s, const struct timespec& ts,
 /////////////////////////////////////////////////////////////////////////////
 void Server::sessionClosed(Session *s)
 {
-    ost::MutexLock lock(mutex);
+    pthread::MutexLock lock(mutex);
     sessions.erase(s);
 }
 
@@ -278,7 +331,7 @@ void Server::sessionClosed(Session *s)
 void Server::getSessionStatistics(
         std::list<PdServ::SessionStatistics>& stats) const
 {
-    ost::MutexLock lock(mutex);
+    pthread::MutexLock lock(mutex);
     for (std::set<Session*>::iterator it = sessions.begin();
             it != sessions.end(); ++it) {
         PdServ::SessionStatistics s;
@@ -290,7 +343,7 @@ void Server::getSessionStatistics(
 /////////////////////////////////////////////////////////////////////////////
 void Server::setAic(const Parameter *p)
 {
-    ost::MutexLock lock(mutex);
+    pthread::MutexLock lock(mutex);
     for (std::set<Session*>::iterator it = sessions.begin();
             it != sessions.end(); ++it)
         (*it)->setAIC(p);
@@ -302,7 +355,7 @@ void Server::parameterChanged(const PdServ::Parameter *mainParam,
 {
     const Parameter *p = find(mainParam);
 
-    ost::MutexLock lock(mutex);
+    pthread::MutexLock lock(mutex);
     for (std::set<Session*>::iterator it = sessions.begin();
             it != sessions.end(); ++it)
         p->inform(*it, offset, offset + count);

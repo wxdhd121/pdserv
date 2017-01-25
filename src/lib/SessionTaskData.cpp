@@ -79,7 +79,7 @@ void SessionTaskData::init()
         // Wait here until a data frame arrives
         while (pdo->type != Pdo::Data) {
             while (!pdo->next) {
-                ost::Thread::sleep( static_cast<unsigned>(
+                pthread::Thread::sleep( static_cast<unsigned>(
                             task->sampleTime * 1000 / 2 + 1));
             }
             pdo = pdo->next;

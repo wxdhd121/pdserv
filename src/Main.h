@@ -28,9 +28,9 @@
 #include <list>
 #include <string>
 #include <vector>
-#include <cc++/thread.h>
 #include <log4cplus/logger.h>
 
+#include "PThread.h"
 #include "Config.h"
 #include "Event.h"
 #include "config.h"
@@ -128,7 +128,7 @@ class Main {
     private:
         std::vector<EventData> eventList;
         std::vector<EventData>::iterator eventPtr;
-        mutable ost::ThreadLock eventMutex;
+        mutable pthread::RWLock eventMutex;
 
         const log4cplus::Logger parameterLog;
         const log4cplus::Logger eventLog;
@@ -147,7 +147,7 @@ class Main {
         void syslogLogging();
 
 #ifdef GNUTLS_FOUND
-        ost::Mutex tls_mutex;
+        pthread::Mutex tls_mutex;
         bool verifyClient;
         gnutls_certificate_credentials_t tls;
         gnutls_priority_t priority_cache;

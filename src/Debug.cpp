@@ -27,14 +27,14 @@
 
 #ifdef PDS_DEBUG
 
-#include <cc++/thread.h>
+#include "PThread.h"
 
-ost::Semaphore mutex(1);
+pthread::Mutex mutex;
 
 void Debug::Debug(const char *file, const char *func,
         int line, const char *fmt, ...)
 {
-    ost::SemaphoreLock l(mutex);
+    pthread::MutexLock l(mutex);
 
     va_list ap;
     va_start(ap, fmt);

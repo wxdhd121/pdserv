@@ -26,7 +26,6 @@
 
 #include <set>
 #include <list>
-#include <cc++/thread.h>
 
 #include "../Main.h"
 
@@ -43,7 +42,7 @@ class Signal;
 class Event;
 class Task;
 
-class Main: public PdServ::Main, public ost::Thread {
+class Main: public PdServ::Main, public pthread::Thread {
     public:
         Main( const char *name, const char *version,
                 int (*gettime)(struct timespec*));
@@ -70,7 +69,7 @@ class Main: public PdServ::Main, public ost::Thread {
         typedef std::list<Task*> TaskList;
         TaskList task;
 
-        ost::Mutex sdoMutex;
+        pthread::Mutex sdoMutex;
         int ipcRx;
         int ipcTx;
         int terminatePipe;
@@ -89,7 +88,7 @@ class Main: public PdServ::Main, public ost::Thread {
         struct ::EventData **eventDataWp;   // Pointer to next write location
         struct ::EventData *eventDataStart; // First valid block
         struct ::EventData *eventDataEnd;   // Last valid block
-        ost::Mutex eventMutex;
+        pthread::Mutex eventMutex;
 
         char *parameterData;
 
@@ -125,7 +124,7 @@ class Main: public PdServ::Main, public ost::Thread {
         int setValue(const PdServ::ProcessParameter* p,
                 const char* buf, size_t offset, size_t count);
 
-        // Reimplemented from ost::Thread
+        // Reimplemented from pthread::Thread
         void run();
         void final();
 };

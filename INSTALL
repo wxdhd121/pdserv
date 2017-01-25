@@ -27,7 +27,6 @@ Dependencies:
 
 - cmake
 - g++ development environment
-- CommonC++ development version
 - pkg-config (optional)
 - log4cplus
 - yaml

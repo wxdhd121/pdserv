@@ -38,15 +38,24 @@ ADD_EXECUTABLE(config config.cpp)
 TARGET_LINK_LIBRARIES(config ${PROJECT_NAME})
 
 ADD_EXECUTABLE(test1 test1.cpp)
-TARGET_LINK_LIBRARIES(test1 ${PROJECT_NAME})
+TARGET_LINK_LIBRARIES(test1 ${PROJECT_NAME} -lrt)
 
 ADD_EXECUTABLE(datatype datatype.cpp)
 TARGET_LINK_LIBRARIES(datatype ${PROJECT_NAME})
 
+FIND_PACKAGE (Threads)
+
+ADD_EXECUTABLE(net net.cpp ../src/PThread.cpp ../src/TCP.cpp ../src/Debug.cpp)
+TARGET_LINK_LIBRARIES(net ${CMAKE_THREAD_LIBS_INIT} -lrt)
+
+ADD_EXECUTABLE(threads threads.cpp ../src/PThread.cpp)
+TARGET_LINK_LIBRARIES(threads ${CMAKE_THREAD_LIBS_INIT} -lrt)
+
 ADD_EXECUTABLE(parser
     parser.cpp ${PROJECT_SOURCE_DIR}/src/msrproto/XmlParser.cpp
+    ${PROJECT_SOURCE_DIR}/src/PThread.cpp
     ${PROJECT_SOURCE_DIR}/src/Debug.cpp)
-TARGET_LINK_LIBRARIES (parser ${LIBCCEXT2_LDFLAGS}
+TARGET_LINK_LIBRARIES (parser
     ${LOG4CPLUS_LIBRARIES})
 
 #ADD_TEST(test1 test1)

@@ -27,8 +27,8 @@
 #include <vector>
 #include <set>
 #include <cstddef>
-#include <cc++/thread.h>
 
+#include "../PThread.h"
 #include "../Task.h"
 #include "../TaskStatistics.h"
 #include "../SessionTask.h"
@@ -73,7 +73,7 @@ class Task: public PdServ::Task {
                 unsigned int *signalListId);
 
     private:
-        ost::Mutex mutex;
+        pthread::Mutex mutex;
 
         size_t signalTypeCount[4];
         size_t signalMemSize;

@@ -27,9 +27,9 @@
 #include <set>
 #include <list>
 #include <string>
-#include <cc++/thread.h>
 #include <log4cplus/logger.h>
 
+#include "../TCP.h"
 #include "../SessionStatistics.h"
 #include "../Config.h"
 #include "../DataType.h"
@@ -53,7 +53,7 @@ class Session;
 class Parameter;
 class Channel;
 
-class Server: public ost::Thread {
+class Server: public pthread::Thread {
     public:
         Server(const PdServ::Main *main, const PdServ::Config &config);
         ~Server();
@@ -92,8 +92,11 @@ class Server: public ost::Thread {
 
     private:
         std::set<Session*> sessions;
-        std::string interface;
-        int port;
+
+        std::string bindaddr;
+        std::string host;
+        unsigned int port;
+
         bool itemize;   // Split multidimensional variables to scalars
         bool _active;
 
@@ -110,11 +113,11 @@ class Server: public ost::Thread {
             ParameterMap;
         ParameterMap parameterMap;
 
-        mutable ost::Mutex mutex;
+        mutable pthread::Mutex mutex;
 
-        ost::TCPSocket *server;
+        net::TCPSocket *server;
 
-        // Reimplemented from ost::Thread
+        // Reimplemented from pthread::Thread
         void initial();
         void run();
         void final();

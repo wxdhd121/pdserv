@@ -24,7 +24,6 @@
 INCLUDE_DIRECTORIES(
         ${PROJECT_BINARY_DIR}           # for config.h
         ${PROJECT_BINARY_DIR}/include   # for pdserv.h
-        ${LIBCCEXT2_INCLUDE_DIRS}
         ${CYRUS_SASL_INCLUDE_DIR}
         ${GNUTLS_INCLUDE_DIR}
         )
@@ -53,6 +52,8 @@ SET (msrproto_src
 
 SET (main_src
                         SessionStatistics.h
+    TCP.cpp             TCP.h
+    PThread.cpp         PThread.h
     Config.cpp          Config.h
     Session.cpp         Session.h
     SessionTask.cpp     SessionTask.h
@@ -73,7 +74,6 @@ IF (GNUTLS_FOUND)
 ENDIF ()
 
 SET (LIBS
-    ${LIBCCEXT2_LIBRARIES}
     ${YAML_LIBRARIES}
     ${LOG4CPLUS_LIBRARIES}
     ${BerkeleyDB_LIBRARIES}

@@ -25,7 +25,7 @@
 #define PROCESSPARAMETER_H
 
 #include <ctime>
-#include <cc++/thread.h>
+#include "PThread.h"
 #include "Parameter.h"
 
 namespace PdServ {
@@ -53,7 +53,7 @@ class ProcessParameter: public Parameter {
         const char* const* const valueBuf;
         const struct timespec* const mtime;
 
-        mutable ost::ThreadLock mutex;
+        mutable pthread::RWLock mutex;
 
         // Reimplemented from PdServ::Parameter
         int setValue(const PdServ::Session* session,
