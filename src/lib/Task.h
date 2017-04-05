@@ -88,20 +88,20 @@ class Task: public PdServ::Task {
         unsigned int seqNo;
         unsigned int signalListId;
 
-        // Pointer into shared memory used to communicate changes to the signal
-        // copy list
+        // Pointer into shared memory used to communicate changes
+        // to the signal copy list
         // The non-realtime thread writes using signalListWp whereas the
         // realtime task reads using signalListRp
         // This list is null terminated
         struct SignalList *signalList, *signalListEnd,
-                          **signalListRp, **signalListWp;
+                          * volatile *signalListRp, * volatile *signalListWp;
 
         // Structure managed by the realtime thread containing a list of
         // signals which it has to copy into every PDO
         struct CopyList *copyList[4];
 
         // Process data communication. Points to shared memory
-        struct Pdo *txMemBegin, *txPdo, **nextTxPdo;
+        struct Pdo *txMemBegin, *txPdo, * volatile *nextTxPdo;
         const void *txMemEnd;
 
         // Reimplemented from PdServ::Task

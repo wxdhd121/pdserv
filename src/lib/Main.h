@@ -85,9 +85,10 @@ class Main: public PdServ::Main, public pthread::Thread {
         char* signalData;
 
         /* Structure where event changes are written to in shmem */
-        struct ::EventData **eventDataWp;   // Pointer to next write location
-        struct ::EventData *eventDataStart; // First valid block
-        struct ::EventData *eventDataEnd;   // Last valid block
+        struct EventData * volatile *eventDataWp;       // Pointer to next
+                                                        // write location
+        struct EventData *eventDataStart; // First valid block
+        struct EventData *eventDataEnd;   // Last valid block
         pthread::Mutex eventMutex;
 
         char *parameterData;

@@ -198,7 +198,7 @@ int Main::setup()
 
     // Stay in this loop until real-time thread exits, in which case
     // ipc_pipe[0] becomes readable
-    struct ::EventData* eventData = eventDataStart;
+    struct EventData* eventData = eventDataStart;
     ipc_error = false;
     do {
         for (TaskList::iterator it = task.begin();
@@ -251,7 +251,8 @@ int Main::readConfiguration()
         if (err)
             std::cout
                 << "Error loading configuration file "
-                << configFile << " specified on command line: " << err << std::endl;
+                << configFile << " specified on command line: "
+                << err << std::endl;
         else {
             log_debug("Loaded specified configuration file %s",
                     configFile.c_str());
@@ -350,7 +351,7 @@ void Main::setEvent(Event* event,
 {
     pthread::MutexLock lock(eventMutex);
 
-    struct ::EventData *eventData = *eventDataWp;
+    struct EventData *eventData = *eventDataWp;
     eventData->event = event;
     eventData->index = element;
     eventData->state = state;
@@ -611,8 +612,9 @@ int Main::prefork_init()
     }
 
     // 4: Event data
-    eventDataWp    = ptr_align<struct ::EventData*>(buf);
-    eventDataStart = ptr_align<struct ::EventData>(eventDataWp + 1);
+    struct EventData** ptr = ptr_align<struct EventData*>(buf);
+    eventDataWp    = ptr++;
+    eventDataStart = ptr_align<struct EventData>(ptr++);
     eventDataEnd   = eventDataStart + eventLen * eventCount;
     *eventDataWp   = eventDataStart;
 

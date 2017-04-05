@@ -118,9 +118,11 @@ void Task::prepare(void *shmem, void *shmem_end)
     //log_debug("S(%p): shmem=%p shmem_end=%p", this, shmem, shmem_end);
     size_t n = signals.size();
 
-    signalListRp = ptr_align<struct SignalList*>(shmem);
-    signalListWp = signalListRp + 1;
-    signalList = ptr_align<struct SignalList>(signalListWp + 1);
+    struct SignalList** ptr = ptr_align<struct SignalList*>(shmem);
+    signalListRp = ptr++;
+    signalListWp = ptr++;
+
+    signalList = ptr_align<struct SignalList>(ptr);
     signalListEnd = signalList + (2*n);
     *signalListRp = signalList;
     *signalListWp = signalList;
@@ -226,7 +228,8 @@ bool Task::subscribe(const Signal* cs, SessionTaskData* st, bool insert)
         wp = signalList;
 
     while (wp == *signalListRp)
-        pthread::Thread::sleep(static_cast<unsigned>(sampleTime * 1000 / 2 + 1));
+        pthread::Thread::sleep(
+                static_cast<unsigned>(sampleTime * 1000 / 2 + 1));
 
     size_t w = cs->dataTypeIndex[cs->dtype.align()];
     const Signal **scl = signalCopyList[w];

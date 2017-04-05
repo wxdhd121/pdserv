@@ -222,7 +222,8 @@ void SessionTaskData::loadSignalList(const Signal * const* sp, size_t n,
 ////////////////////////////////////////////////////////////////////////////
 const char *SessionTaskData::getValue(const PdServ::Signal *s) const
 {
-    return signalBuffer + signalPosition[static_cast<const Signal*>(s)->index];
+    return
+        signalBuffer + signalPosition[static_cast<const Signal*>(s)->index];
 }
 
 ////////////////////////////////////////////////////////////////////////////
