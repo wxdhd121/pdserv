@@ -36,7 +36,7 @@
 #
 #       -DCMAKE_BUILD_TYPE=Debug|Release|RelWithDebInfo|MinSizeRel
 #       -DDEBUG=1               # prints debug messages in terminal
-#       -DTEST=1                # Compile tests (Requires
+#       -DENABLE_TEST=1         # Compile tests (Requires
 #                               #     -DCMAKE_BUILD_TYPE=Debug)
 #
 #  option
@@ -46,6 +46,8 @@
 CMAKE_MINIMUM_REQUIRED (VERSION 2.6)
 PROJECT (pdserv)
 SET (CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS TRUE)
+
+CMAKE_POLICY (SET CMP0054 NEW)  # Required by FindPkgConfig
 
 #
 # Release Instructions
@@ -136,10 +138,10 @@ ADD_DEFINITIONS (-Wall -Wextra)
 
 ADD_SUBDIRECTORY (src)
 
-STRING (COMPARE EQUAL "${CMAKE_BUILD_TYPE}" "Debug" ENABLE_TEST)
-CMAKE_DEPENDENT_OPTION (TEST "Compile test subdirectory" ON
-    "ENABLE_TEST" OFF)
-IF (TEST)
+STRING (COMPARE EQUAL "${CMAKE_BUILD_TYPE}" "Debug" DEBUGON)
+CMAKE_DEPENDENT_OPTION (ENABLE_TEST "Compile test subdirectory" ON
+    "DEBUGON" OFF)
+IF (ENABLE_TEST)
   ADD_SUBDIRECTORY (test)
 ENDIF ()
 
