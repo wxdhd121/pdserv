@@ -45,7 +45,7 @@ struct Pdo {
     unsigned int seqNo;
     struct timespec time;
     struct PdServ::TaskStatistics taskStatistics;
-    struct Pdo *next;
+    struct Pdo * volatile next;
     union {
         char data;
         size_t signalIdx;
