@@ -105,8 +105,6 @@ namespace net {
             std::string peerIp;
             uint16_t peerPort;
             std::string peerName;
-
-            int p_errno;
     };
 }
 

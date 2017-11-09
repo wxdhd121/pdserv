@@ -34,7 +34,7 @@
 #include <gnutls/gnutls.h>
 #endif
 
-class Blacklist;
+struct Blacklist;
 
 namespace log4cplus {
     class Logger;

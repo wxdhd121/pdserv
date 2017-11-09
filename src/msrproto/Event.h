@@ -26,7 +26,7 @@
 
 namespace PdServ {
     class Event;
-    class EventData;
+    struct EventData;
 }
 
 namespace MsrProto {

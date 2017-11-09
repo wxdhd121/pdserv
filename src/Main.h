@@ -46,7 +46,7 @@ namespace MsrProto {
     class Server;
 }
 
-class Blacklist;
+struct Blacklist;
 class TlsSessionDB;
 
 namespace PdServ {
@@ -58,7 +58,7 @@ class ProcessParameter;
 class Variable;
 class Task;
 class Session;
-class SessionStatistics;
+struct SessionStatistics;
 
 class Main {
     public:

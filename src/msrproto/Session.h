@@ -63,8 +63,8 @@ struct timespec;
 namespace PdServ {
     class Task;
     class Parameter;
-    class TaskStatistics;
-    class SessionStatistics;
+    struct TaskStatistics;
+    struct SessionStatistics;
 }
 
 namespace MsrProto {

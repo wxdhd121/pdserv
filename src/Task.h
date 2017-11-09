@@ -33,7 +33,7 @@ namespace PdServ {
 
 class Signal;
 class SessionTask;
-class TaskStatistics;
+struct TaskStatistics;
 
 class Task {
     public:

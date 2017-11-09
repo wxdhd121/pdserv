@@ -136,7 +136,7 @@ IF (UNIX)
     ADD_CUSTOM_TARGET (etags DEPENDS tags)
 ENDIF ()
 
-ADD_DEFINITIONS (-Wall -Wextra)
+ADD_DEFINITIONS (-Wall -Wextra -Wno-overloaded-virtual)
 
 ADD_SUBDIRECTORY (src)
 

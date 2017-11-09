@@ -31,7 +31,7 @@
 
 namespace PdServ {
     class Task;
-    class TaskStatistics;
+    struct TaskStatistics;
 }
 
 namespace MsrProto {
