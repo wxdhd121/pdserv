@@ -76,19 +76,19 @@ void SessionTaskData::init()
         // Get the currect signal set
         task->getSignalList(signals, &nelem, &signalListId);
 
-        // Wait here until a data frame arrives
-        while (pdo->type != Pdo::Data) {
-            while (!pdo->next) {
-                pthread::Thread::sleep( static_cast<unsigned>(
-                            task->sampleTime * 1000 / 2 + 1));
-            }
-            pdo = pdo->next;
-        }
+        // Finished catching up when a data pdo has the signalListId
+        // just retrieved from getSignalList()
+        if (pdo->type == Pdo::Data and pdo->signalListId == signalListId)
+            break;
 
-        // Continue looping until the data frame has the required
-        // signalListId
-    } while (pdo->signalListId != signalListId);
+        // Nothing found yet, wait for next packet to arrive
+        while (!pdo->next)
+            pthread::Thread::sleep(
+                    static_cast<unsigned>(task->sampleTime * 1000 / 2));
 
+        pdo = pdo->next;
+
+    } while (1);
 
     seqNo = pdo->seqNo;
     loadSignalList(signals, nelem, signalListId);
