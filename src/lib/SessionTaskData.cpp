@@ -65,36 +65,44 @@ void SessionTaskData::init()
     const Signal *signals[signalPosition.size()];
     size_t nelem;
 
-    // First catch up to current pdo
-    pdo = 0;
-    do {
-        pdo = pdo < txMemBegin or pdo >= txMemEnd
-            ? txMemBegin : pdo->next;
-    } while (pdo->next);
+    pdo = txMemBegin;
+    while (true) {
+        while (true) {
+            // Check whether pdo is valid
+            if (pdo < txMemBegin or pdo+1 >= txMemEnd) {
+                pdo = txMemBegin;
+                break;
+            }
 
-    do {
-        // Get the currect signal set
-        task->getSignalList(signals, &nelem, &signalListId);
+            if (!pdo->next) {
+                // At end of pdo list. Get the signal list and test
+                // whether ith is a data pdo and that the
+                // signalListId matches
 
-        // Finished catching up when a data pdo has the signalListId
-        // just retrieved from getSignalList()
-        if (pdo->type == Pdo::Data and pdo->signalListId == signalListId)
-            break;
+                task->getSignalList(signals, &nelem, &signalListId);
 
-        // Nothing found yet, wait for next packet to arrive
-        while (!pdo->next)
-            pthread::Thread::sleep(
-                    static_cast<unsigned>(task->sampleTime * 1000 / 2));
+                if (pdo->type != Pdo::Data
+                        or pdo->signalListId != signalListId)
+                    break;
 
-        pdo = pdo->next;
+                // OK. Everything is fine
+                seqNo = pdo->seqNo;
+                loadSignalList(signals, nelem, signalListId);
 
-    } while (1);
+                log_debug("Session %p sync'ed: pdo=%p seqNo=%u signalListId=%u",
+                        this, (void *) pdo, seqNo, signalListId);
 
-    seqNo = pdo->seqNo;
-    loadSignalList(signals, nelem, signalListId);
+                return;
+            }
 
-    log_debug("Session %p sync'ed: pdo=%p seqNo=%u signalListId=%u",
-            this, (void *) pdo, seqNo, signalListId);
+            pdo = pdo->next;
+        }
+
+        // Sleep for half task sample time in the hope that next time round
+        // there is a valid pdo
+        pthread::Thread::sleep(
+                std::max(50U, static_cast<unsigned>(500*task->sampleTime)));
+    }
 }
 
 ////////////////////////////////////////////////////////////////////////////
