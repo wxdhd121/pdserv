@@ -33,7 +33,7 @@
 #include <sys/types.h>  // umask(), fstat(), stat(), opendir()
 #include <sys/stat.h>   // umask(), fstat(), stat()
 #include <sys/time.h>   // gettimeofday()
-#include <dirent.h>     // opendir(), readdir_r()
+#include <dirent.h>     // opendir(), readdir()
 #include <iomanip>      // std::setw(), std::setfill()
 
 #include <log4cplus/syslogappender.h>
@@ -873,15 +873,14 @@ void Main::parseCertConfigDir(log4cplus::Logger& logger, const char* path,
         void (Main::*loadFunc)(log4cplus::Logger&, const char*))
 {
     DIR* dir = opendir(path);
-    struct dirent entry, *result;
-    int rv;
+    struct dirent* entry;
 
     if (dir)
-        while (!(rv = readdir_r(dir, &entry, &result)) and result) {
-            if (entry.d_name[0] != '.') {
+        while ((entry = readdir(dir))) {
+            if (entry->d_name[0] != '.') {
                 std::string name(path);
                 name.append(1,'/');
-                name.append(entry.d_name);
+                name.append(entry->d_name);
                 parseCertConfigDir(logger, name.c_str(), loadFunc);
             }
         }
