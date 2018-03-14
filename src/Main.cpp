@@ -73,6 +73,7 @@ Main::Main(const std::string& name, const std::string& version):
     eventLog(log4cplus::Logger::getInstance(LOG4CPLUS_TEXT("event")))
 {
     msrproto = 0;
+    tlsSessionDB = 0;
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -596,7 +597,6 @@ int Main::setupTLS(Config tlsConf, log4cplus::Logger& logger)
     dh_params = 0;
     priority_cache = 0;
     blacklist = 0;
-    tlsSessionDB = 0;
     verifyClient = false;
 
     if (!tlsConf)
@@ -785,6 +785,9 @@ int Main::setupTLS(Config tlsConf, log4cplus::Logger& logger)
 /////////////////////////////////////////////////////////////////////////////
 void Main::destroyTLS()
 {
+    if (!tlsSessionDB)
+	return;
+
     delete tlsSessionDB;
     delete blacklist;
 
