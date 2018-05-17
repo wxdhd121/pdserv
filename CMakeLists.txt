@@ -99,10 +99,12 @@ SET (CPACK_GENERATOR "TGZ")
 SET (CPACK_GENERATOR "DEB")
 SET (CPACK_DEBIAN_PACKAGE_MAINTAINER "Richard Hacker") #required
 LIST (APPEND CPACK_SOURCE_IGNORE_FILES
+    "/build"
     "/\\\\.hg"
     "\\\\.sw.$"
     "~$"
     "\\\\.orig$"
+    "\\\\.rej$"
     )
 
 INCLUDE (CPack)
