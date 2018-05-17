@@ -28,6 +28,7 @@
 #  change the installation paths (Defaults are in <>)
 #
 #       -DCMAKE_INSTALL_PREFIX=</usr/local>
+#       -DCMAKE_INSTALL_SYSCONFDIR=<${CMAKE_INSTALL_PREFIX}/etc>
 #       -DCMAKE_INSTALL_INCLUDEDIR=<${CMAKE_INSTALL_PREFIX}/include>
 #       -DCMAKE_INSTALL_BINDIR=<${CMAKE_INSTALL_PREFIX}/bin>
 #       -DCMAKE_INSTALL_LIBDIR=<${CMAKE_INSTALL_PREFIX}/lib>
@@ -44,7 +45,7 @@
 ##############################################################################
 
 CMAKE_MINIMUM_REQUIRED (VERSION 2.6)
-PROJECT (pdserv)
+PROJECT (pdserv C CXX)
 SET (CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS TRUE)
 
 IF (POLICY CMP0054)
@@ -75,7 +76,7 @@ LIST (APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake/Modules/")
 # GNU Paths:
 #       CMAKE_INSTALL_*
 IF (${CMAKE_VERSION} VERSION_LESS "2.8.5")
-  LIST (APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake/compat/")
+    LIST (APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake/compat/")
 ENDIF ()
 
 INCLUDE (GNUInstallDirs)
@@ -121,7 +122,7 @@ ENDIF ()
 # Search for mercurial, used to add ID information to the library
 FIND_PACKAGE (Mercurial)
 IF (MERCURIAL_FOUND AND EXISTS "${CMAKE_SOURCE_DIR}/.hg")
-MERCURIAL_HG_INFO (${PROJECT_SOURCE_DIR} Package)
+    MERCURIAL_HG_INFO (${PROJECT_SOURCE_DIR} Package)
 ENDIF ()
 
 # Require CommonC++
@@ -144,7 +145,7 @@ STRING (COMPARE EQUAL "${CMAKE_BUILD_TYPE}" "Debug" DEBUGON)
 CMAKE_DEPENDENT_OPTION (ENABLE_TEST "Compile test subdirectory" ON
     "DEBUGON" OFF)
 IF (ENABLE_TEST)
-  ADD_SUBDIRECTORY (test)
+    ADD_SUBDIRECTORY (test)
 ENDIF ()
 
 OPTION ( DEBUG "Debugging output" OFF )
