@@ -115,9 +115,6 @@ ADD_CUSTOM_TARGET (dist COMMAND ${CMAKE_MAKE_PROGRAM} package_source)
 # Set up pthreads
 SET (CMAKE_THREAD_PREFER_PTHREAD TRUE)
 FIND_PACKAGE (Threads REQUIRED)
-IF (CMAKE_USE_PTHREADS_INIT)
-    LIST (APPEND CMAKE_CXX_FLAGS "-pthread")
-ENDIF ()
 
 # Search for mercurial, used to add ID information to the library
 FIND_PACKAGE (Mercurial)
