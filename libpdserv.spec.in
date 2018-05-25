@@ -39,8 +39,10 @@ BuildRequires:  cyrus-sasl-devel
 BuildRequires:  libyaml-devel
 BuildRequires:  log4cplus-devel
 BuildRequires:  gnutls-devel
-BuildRequires:  pkg-config
+BuildRequires:  pkgconfig
 BuildRequires:  db-devel
+BuildRequires:  doxygen
+BuildRequires:  fdupes
 
 %description
 The PdServ library provides process data communication mechanisms for Linux
@@ -63,7 +65,7 @@ application based on PdCom can act as a client.
 #----------------------------------------------------------------------------
 %package devel
 Summary:        Development files for %{name}
-Group:          Development/Libraries
+Group:          System/Libraries
 Requires:       %name = %version
 
 %description devel
@@ -72,10 +74,29 @@ needed for development with %{name}.
 
 %files devel
 %defattr(-,root,root,755)
-%doc AUTHORS ChangeLog COPYING NEWS
 %{_libdir}/libpdserv.so
 %{_includedir}/pdserv.h
 %{_libdir}/pkgconfig/libpdserv.pc
+
+#----------------------------------------------------------------------------
+# Documentation
+#----------------------------------------------------------------------------
+%package doc
+Summary:        Documentation for %{name}
+Group:          System/Libraries
+BuildArch:      noarch
+
+%description doc
+Doxygen-generated API documentation for %{name}
+
+%files doc
+%defattr(-,root,root,755)
+%if 0%{?__builddir:1}
+%doc %__builddir/doc/html
+%else
+%doc build/doc/html
+%endif
+%doc AUTHORS ChangeLog COPYING NEWS
 
 #----------------------------------------------------------------------------
 %prep
@@ -86,9 +107,12 @@ needed for development with %{name}.
     -DCMAKE_INSTALL_SYSCONFDIR=%{_sysconfdir} \
     -DCMAKE_INSTALL_INCLUDEDIR=%{_includedir} \
     -DCMAKE_INSTALL_BINDIR=%{_bindir} \
-    -DCMAKE_INSTALL_LIBDIR=%{_libdir}
+    -DCMAKE_INSTALL_LIBDIR=%{_libdir} \
+    -DBUILD_DOCUMENTATION=1
 
 %make_jobs
+%__make doc
+%fdupes -s doc/html
 
 %install
 %cmake_install

@@ -32,6 +32,7 @@
 #       -DCMAKE_INSTALL_INCLUDEDIR=<${CMAKE_INSTALL_PREFIX}/include>
 #       -DCMAKE_INSTALL_BINDIR=<${CMAKE_INSTALL_PREFIX}/bin>
 #       -DCMAKE_INSTALL_LIBDIR=<${CMAKE_INSTALL_PREFIX}/lib>
+#       -DCMAKE_INSTALL_DOCDIR=<${CMAKE_INSTALL_PREFIX}/share/doc/pdserv>
 #
 #  For debugging, use
 #
@@ -41,6 +42,10 @@
 #                               #     -DCMAKE_BUILD_TYPE=Debug)
 #
 #  option
+#
+#  To build documentation, doxygen must be installed:
+#       -DBUILD_DOCUMENTATION=<${DOXYGEN_FOUND}>
+#
 #
 ##############################################################################
 
@@ -65,6 +70,7 @@ ENDIF ()
 SET (MAJOR_VERSION 3)
 SET (MINOR_VERSION 0)
 SET (PATCH_LEVEL 99)
+MARK_AS_ADVANCED (MAJOR_VERSION MINOR_VERSION PATCH_LEVEL)
 
 LIST (APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake/Modules/")
 
@@ -134,6 +140,7 @@ ENDIF ()
 ADD_DEFINITIONS (-Wall -Wextra -Wno-overloaded-virtual)
 
 ADD_SUBDIRECTORY (src)
+ADD_SUBDIRECTORY (doc)
 
 STRING (COMPARE EQUAL "${CMAKE_BUILD_TYPE}" "Debug" DEBUGON)
 CMAKE_DEPENDENT_OPTION (ENABLE_TEST "Compile test subdirectory" ON

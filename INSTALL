@@ -27,12 +27,12 @@ Dependencies:
 
 - cmake
 - g++ development environment
-- pkg-config (optional)
-- log4cplus
-- yaml
-- Berkeley DB
-- Cyrus SASLv2
-- GnuTLS        (optional)
+- pkg-config            (optional)
+- log4cplus devel
+- yaml devel
+- Berkeley DB devel
+- Cyrus SASLv2 devel
+- GnuTLS  devel         (optional)
 
 Installation instructions:
 

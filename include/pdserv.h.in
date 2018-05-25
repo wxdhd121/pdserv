@@ -79,9 +79,6 @@ extern "C" {
  *
  * \def pd_boolean_T
  * \brief boolean data type
- *
- * \def pd_datatype_end
- * \brief
  */
 /* Let the enumeration start at 1 so that an unset data type could be 
  * detected.*/
@@ -192,13 +189,13 @@ void pdserv_compound_add_field(
                                  * - #pd_boolean_T
                                  * - compound identifier */
         size_t offset,          /**< Offset of field; use offsetof() */
-        size_t ndim,            /**< Number of dimensions in \p dim */
+        size_t ndim,            /**< Number of dimensions in \b dim */
         const size_t *dim       /**< Dimensions */
         );
 
 /** Callback on a signal value poll
  *
- * This function is responsible for copying the data from \p src to \p dst.
+ * This function is responsible for copying the data from \b src to \b dst.
  *
  * Since a signal poll is asynchronous to the real time task calculating the
  * signal, it is prudent to serialize access to the signal by using semaphores
@@ -233,24 +230,25 @@ typedef int (*read_signal_t)(
  * This call registers a signal, i.e. Variables that are calculated during
  * a task's execution.
  *
- * Arguments \p n and \p dim are used to specify the shape:
+ * Arguments \b n and \b dim are used to specify the shape:
  *  - For scalars:
- *    * \p n = 1
- *    * \p dim = NULL
+ *    * n: 1
+ *    * dim: NULL
  *
  *  - For vectors length x
- *    * \p n = x
- *    * \p dim = NULL
+ *    * n: x
+ *    * dim: NULL
  *
  *  - For arrays:
  *    \code{.c}
- *    int ary[2][3][4]
+ *    int array[2][3][4]
+ *    size_t array_dim[] = {2,3,4};
  *    \endcode
  *
- *    * \p n = 3;
- *    * \p dim = {2,3,4}
+ *    * n: 3
+ *    * dim: array_dim
  *
- * Argument \p decimation specifies calculation decimation of the signal within
+ * Argument \b decimation specifies calculation decimation of the signal within
  * the task if it is not calculated every time.
  */
 struct pdvariable *pdserv_signal(
@@ -273,10 +271,10 @@ struct pdvariable *pdserv_signal(
                                  * - compound identifier */
         const void *addr,       /**< Signal address */
         size_t n,               /**< Element count.
-                                 * If \p dim != NULL, this is the number
-                                 * elements in \p dim */
+                                 * If \b dim != NULL, this is the number
+                                 * elements in \b dim */
         const size_t *dim,      /**< Dimensions. If NULL, consider the
-                                 * parameter to be a vector of length \p n */
+                                 * parameter to be a vector of length \b n */
         read_signal_t read_signal_cb, /**< read signal callback */
         void* priv_data         /**< private data pointer for user
                                  * passed when calling read_signal_cb() */
@@ -345,7 +343,7 @@ struct pdevent *pdserv_event(
  * the corresponding message to be printed to log and all clients.
  */
 void pdserv_event_set(
-        struct pdevent *event,
+        struct pdevent *event,  /**< Opage event structure */
         size_t element,         /**< Event element */
         char state,             /**< boolean value */
         const struct timespec *t /**< Current time */
@@ -353,7 +351,7 @@ void pdserv_event_set(
 
 /** Callback on a parameter update event
  *
- * This function is responsible for copying the data from @src to @dst.
+ * This function is responsible for copying the data from \b src to \b dst.
  *
  * The function allows the user to synchronize his application to
  * the external events of setting a parameter.
@@ -389,14 +387,14 @@ typedef int (*write_parameter_t)(
  * of similar function arguments.
  *
  * During the registration of a parameter, the caller can supply a callback
- * function \p write_cb of type ::write_parameter_t that is called with data
+ * function \b write_cb of type ::write_parameter_t that is called with data
  * source and destination addresses when a parameter is changed. \b write_cb
  * is responsible to copy the data, usually using memcpy(). Since a parameter
  * change is asynchronous with respoct to the real time task, it is highly
  * prudent to prevent access to the parameter by the real time task during
  * copying by using semaphores.
  *
- * By default memcpy() will be used automatically for a null \p write_cb,
+ * By default memcpy() will be used automatically for a null \b write_cb,
  * but this use is highly discouraged!
  */
 struct pdvariable *pdserv_parameter(
@@ -406,20 +404,20 @@ struct pdvariable *pdserv_parameter(
         int datatype,             /**< Parameter data type */
         void *addr,               /**< Parameter address */
         size_t n,                 /**< Parameter element count.
-                                   * If \p dim != NULL, this
-                                   * is the number elements in \p dim */
+                                   * If \b dim != NULL, this
+                                   * is the number elements in \b dim */
         const size_t *dim,        /**< Dimensions. If NULL, the parameter
-                                   * is a vector of length \p n */
+                                   * is a vector of length \b n */
         write_parameter_t write_cb, /**< Callback for updating the parameter
                                      * inside real time context */
-        void *priv_data           /**< Arbitrary pointer passed to \p write_cb
+        void *priv_data           /**< Arbitrary pointer passed to \b write_cb
                                    * when it is called */
         );
 
 /** Set an optional alias for a variable
  *
  * Sometimes it it easier to find a variable by its alias. Use this
- * function after calling either @pdserv_signal or @pdserv_parameter
+ * function after calling either pdserv_signal() or pdserv_parameter()
  * to set the alias name for a variable.
  */
 void pdserv_set_alias(
@@ -446,7 +444,7 @@ void pdserv_set_comment(
  * that communicates with the rest of the world.
  *
  * Since the new process lives in a separate memory space, all parameters must
- * have been initialised beforehand. After calling @pdserv_prepare, parameters
+ * have been initialised beforehand. After calling pdserv_prepare(), parameters
  * should not be changed any more. They can only be updated though a call by
  * the library.
  */
@@ -457,7 +455,7 @@ int pdserv_prepare(
 /** Update task statistics variables
  *
  * Call this function at the end of the calculation cycle just before
- * @pdserv_update to update statistics
+ * pdserv_update() to update statistics
  */
 void pdserv_update_statistics(
         struct pdtask* pdtask,  /**< Handle to pdtask */
@@ -468,7 +466,7 @@ void pdserv_update_statistics(
 
 /** Update variables
  *
- * Call this function at the end of the calculation cycle to update
+ * Call this function once at the end of the calculation cycle to update
  * variables
  */
 void pdserv_update(
