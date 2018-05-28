@@ -4,7 +4,7 @@
 #  spec file for pdserv library
 #
 #  Copyright (c) 2011 - 2012  Florian Pose <fp@igh-essen.com>
-#                       2016  Richard Hacker <ha@igh.de>
+#                2016 - 2018  Richard Hacker <ha@igh.de>
 #
 #  This file is part of the pdserv library.
 #
@@ -44,6 +44,8 @@ BuildRequires:  db-devel
 BuildRequires:  doxygen
 BuildRequires:  fdupes
 
+Provides:       libpdserv@MAJOR_VERSION@
+
 %description
 The PdServ library provides process data communication mechanisms for Linux
 realtime applications in user space (i.e. using RT-PREEMPT). The main focus is
@@ -67,6 +69,7 @@ application based on PdCom can act as a client.
 Summary:        Development files for %{name}
 Group:          System/Libraries
 Requires:       %name = %version
+Provides:       libpdserv@MAJOR_VERSION@-devel
 
 %description devel
 The %{name}-devel package contains the static libraries and header files
