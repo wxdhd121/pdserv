@@ -50,13 +50,17 @@ TARGET_LINK_LIBRARIES(net ${CMAKE_THREAD_LIBS_INIT} -lrt)
 
 ADD_EXECUTABLE(threads threads.cpp ../src/PThread.cpp)
 TARGET_LINK_LIBRARIES(threads ${CMAKE_THREAD_LIBS_INIT} -lrt)
+IF (CMAKE_USE_PTHREADS_INIT)
+    SET_TARGET_PROPERTIES ( threads PROPERTIES
+        COMPILE_OPTIONS "-pthread")
+ENDIF ()
 
 ADD_EXECUTABLE(parser
     parser.cpp ${PROJECT_SOURCE_DIR}/src/msrproto/XmlParser.cpp
     ${PROJECT_SOURCE_DIR}/src/PThread.cpp
     ${PROJECT_SOURCE_DIR}/src/Debug.cpp)
 TARGET_LINK_LIBRARIES (parser
-    ${LOG4CPLUS_LIBRARIES})
+    ${LOG4CPLUS_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} -lrt)
 
 #ADD_TEST(test1 test1)
 ADD_TEST(parser parser)
