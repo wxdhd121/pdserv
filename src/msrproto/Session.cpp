@@ -300,10 +300,7 @@ void Session::run()
                 it != subscriptionManager.end(); ++it)
             (*it)->rxPdo(quiet);
 
-        PdServ::EventData e;
-        do {
-            e = main->getNextEvent(this);
-        } while (Event::toXml(this, e));
+        while (Event::toXml(this, main->getEvent(this)));
     }
 }
 
@@ -542,14 +539,14 @@ void Session::readParamValues(const XmlParser* /*parser*/)
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Session::messageHistory(const XmlParser* /*parser*/)
+void Session::messageHistory(const XmlParser* parser)
 {
-    std::list<PdServ::EventData> list(main->getEventHistory(this));
+    bool reset = parser->isTrue("reset");
+    unsigned int limit = 1;
+    parser->getUnsigned("limit", limit);
 
-    while (!list.empty()) {
-        Event::toXml(this, list.front());
-        list.pop_front();
-    }
+    while (limit-- and Event::toXml(this, main->getEventHistory(this, reset)))
+        reset = false;
 }
 
 /////////////////////////////////////////////////////////////////////////////

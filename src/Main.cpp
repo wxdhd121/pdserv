@@ -66,6 +66,14 @@ log4cplus::Logger tlsLogger;
 using namespace PdServ;
 
 /////////////////////////////////////////////////////////////////////////////
+bool operator> (const struct timespec& t1, const struct timespec& t2)
+{
+    return (t2.tv_sec or t2.tv_nsec)
+        and (t1.tv_sec > t2.tv_sec
+                or (t1.tv_sec == t2.tv_sec and t1.tv_nsec > t2.tv_nsec));
+}
+
+/////////////////////////////////////////////////////////////////////////////
 Main::Main(const std::string& name, const std::string& version):
     name(name), version(version),
     parameterLog(
@@ -548,40 +556,66 @@ void Main::newEvent(Event* event,
 }
 
 /////////////////////////////////////////////////////////////////////////////
-EventData Main::getNextEvent(Session* session) const
+EventData Main::getEvent(Session* session) const
 {
     pthread::ReadLock lock(eventMutex);
 
-    if (session->eventId >= eventList.size())
-        session->eventId = eventPtr - eventList.begin();
-
-    if (ssize_t(session->eventId) == eventPtr - eventList.begin()) {
-        static const EventData d;
-        return d;
+    std::vector<EventData>::const_iterator it =
+        eventList.begin() + session->eventId;
+    if (it == eventPtr) {
+        static const EventData nullEvent;
+        return nullEvent;
     }
 
-    const EventData& eventData = eventList[session->eventId];
     if (++session->eventId == eventList.size())
         session->eventId = 0;
 
-    return eventData;
+    return *it;
 }
 
 /////////////////////////////////////////////////////////////////////////////
-std::list<EventData> Main::getEventHistory(Session* session) const
+EventData Main::getEventHistory(Session* session, bool reset) const
 {
     pthread::ReadLock lock(eventMutex);
-    std::list<EventData> list;
+
+    if (reset) {
+        static struct timespec nullTime;
+        session->eventHistoryId =
+            (session->eventId ? session->eventId : eventList.size()) - 1;
+        session->eventHistoryTime = nullTime;
+    }
+
     std::vector<EventData>::const_iterator it =
-        eventPtr->event ? eventPtr : eventList.begin();
+        eventList.begin() + session->eventHistoryId;
 
-    if ( it >= eventPtr)
-        list.insert(list.end(), it, eventList.end());
+    // If session->eventHistoryId points to eventPtr, history is finished
+    if (it == eventPtr
+            or it->time > session->eventHistoryTime) {
+        static const EventData nullEvent;
+        return nullEvent;
+    }
 
-    list.insert(list.end(),
-            eventList.begin(), eventList.begin() + session->eventId);
+    if (!session->eventHistoryId--)
+        session->eventHistoryId = eventList.size() - 1;
 
-    return list;
+    session->eventHistoryTime = it->time;
+
+    return *it;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+void Main::prepare(Session* session) const
+{
+    pthread::ReadLock lock(eventMutex);
+
+    session->eventId = eventPtr - eventList.begin();
+    session->eventHistoryId = 
+        (session->eventId ? session->eventId : eventList.size()) - 1;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+void Main::cleanup(const Session* /*session*/) const
+{
 }
 
 /////////////////////////////////////////////////////////////////////////////

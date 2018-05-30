@@ -679,13 +679,15 @@ std::list<const PdServ::Task*> Main::getTasks() const
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Main::prepare(PdServ::Session* /*session*/) const
+void Main::prepare(PdServ::Session* session) const
 {
+    PdServ::Main::prepare(session);
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Main::cleanup(const PdServ::Session* /*session*/) const
+void Main::cleanup(const PdServ::Session* session) const
 {
+    PdServ::Main::cleanup(session);
 }
 
 /////////////////////////////////////////////////////////////////////////////

@@ -53,7 +53,11 @@ class Session: public std::streambuf {
         virtual ~Session();
 
         const Main * const main;
+
+        // These members are used by ::Main to organize events
         size_t eventId;
+        size_t eventHistoryId;  // history pointer to use
+        struct timespec eventHistoryTime; // time of last history event
 
         bool eof() const;
 

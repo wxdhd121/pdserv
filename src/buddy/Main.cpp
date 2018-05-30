@@ -467,11 +467,13 @@ std::list<const PdServ::Parameter*> Main::getParameters() const
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Main::prepare(PdServ::Session* /*session*/) const
+void Main::prepare(PdServ::Session* session) const
 {
+    PdServ::Main::prepare(session);
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Main::cleanup(const PdServ::Session* /*session*/) const
+void Main::cleanup(const PdServ::Session* session) const
 {
+    PdServ::Main::cleaup(session);
 }

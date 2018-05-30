@@ -83,11 +83,11 @@ class Main {
         virtual std::list<const Task*> getTasks() const = 0;
         virtual std::list<const Event*> getEvents() const = 0;
         virtual std::list<const Parameter*> getParameters() const = 0;
-        virtual void prepare(Session *session) const = 0;
-        virtual void cleanup(const Session *session) const = 0;
+        virtual void prepare(Session *session) const;
+        virtual void cleanup(const Session *session) const;
 
-        EventData getNextEvent(Session* session) const;
-        std::list<EventData> getEventHistory(Session* session) const;
+        EventData getEvent(Session* session) const;
+        EventData getEventHistory(Session* session, bool reset) const;
 
         // Setting a parameter has various steps:
         // 1) client calls parameter->setValue(session, ...)
@@ -127,7 +127,10 @@ class Main {
 
     private:
         std::vector<EventData> eventList;
+
+        // eventPtr points to the next event that will be written
         std::vector<EventData>::iterator eventPtr;
+
         mutable pthread::RWLock eventMutex;
 
         const log4cplus::Logger parameterLog;

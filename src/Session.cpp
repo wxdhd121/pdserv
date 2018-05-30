@@ -50,8 +50,6 @@ Session::Session(const Main *m, log4cplus::Logger& log, size_t bufsize)
 
     main->gettime(&connectedTime);
     main->prepare(this);
-    eventId = ~0U;
-    main->getNextEvent(this);
 
     char* buf = new char[bufsize];
     setp(buf, buf + bufsize);
