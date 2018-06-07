@@ -337,6 +337,18 @@ struct pdevent *pdserv_event(
         size_t n                /**< Vector size */
         );
 
+/** Set a text message for events
+ */
+void pdserv_event_set_text(
+        struct pdevent* event,  /**< Handle to event */
+        const char * const *text /**< Event text list, same size as event
+                                 *
+                                 * PdServ does not make a copy of these
+                                 * messages. They must be available
+                                 * permanently. */
+        );
+
+
 /** Set the state of a single event.
  *
  * This function is used to set or reset an event. Setting the event causes

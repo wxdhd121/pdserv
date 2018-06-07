@@ -313,7 +313,8 @@ int Main::gettime(struct timespec* t) const
 }
 
 /////////////////////////////////////////////////////////////////////////////
-Event* Main::addEvent (const char *path, int prio, size_t nelem)
+Event* Main::addEvent (
+        const char *path, int prio, size_t nelem, const char * const *messages)
 {
     PdServ::Event::Priority eventPrio;
     switch (prio) {
@@ -329,7 +330,7 @@ Event* Main::addEvent (const char *path, int prio, size_t nelem)
                 : PdServ::Event::Debug;
     }
 
-    events.push_back(new Event(this, path, eventPrio, nelem));
+    events.push_back(new Event(this, path, eventPrio, nelem, messages));
 
     return events.back();
 }

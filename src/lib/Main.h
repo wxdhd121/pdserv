@@ -53,7 +53,8 @@ class Main: public PdServ::Main, public pthread::Thread {
 
         Task* addTask(double sampleTime, const char *name);
 
-        Event* addEvent(const char *path, int prio, size_t n);
+        Event* addEvent(const char *path, int prio,
+                size_t nelem, const char * const *messages);
         void setEvent(Event* event,
                 size_t element, bool state, const timespec* t);
 

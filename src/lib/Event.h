@@ -34,7 +34,8 @@ struct timespec;
 class Event: public PdServ::Event {
     public:
         Event( Main *main, const char* path,
-                const PdServ::Event::Priority& prio, size_t nelem);
+                const PdServ::Event::Priority& prio,
+                size_t nelem, const char * const *messages);
 
         Main * const main;
 

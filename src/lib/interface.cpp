@@ -122,7 +122,13 @@ struct pdevent *pdserv_event (struct pdserv* pdserv, const char *path,
     Main *main = reinterpret_cast<Main*>(pdserv);
 
     return reinterpret_cast<struct pdevent *>(
-            main->addEvent(path, prio, n));
+            main->addEvent(path, prio, n, 0));
+}
+
+/////////////////////////////////////////////////////////////////////////////
+void pdserv_event_set_text (struct pdevent* event, const char * const *text)
+{
+    reinterpret_cast<Event*>(event)->message = text;
 }
 
 /////////////////////////////////////////////////////////////////////////////

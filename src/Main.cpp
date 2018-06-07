@@ -36,6 +36,14 @@
 #include <dirent.h>     // opendir(), readdir()
 #include <iomanip>      // std::setw(), std::setfill()
 
+#undef USE_GETTEXT
+#ifdef USE_GETTEXT
+#include <libintl.h>    // gettext()
+#include <locale.h>     // setlocale()
+#else
+#define gettext(s) (s)
+#endif
+
 #include <log4cplus/syslogappender.h>
 #include <log4cplus/consoleappender.h>
 #include <log4cplus/streams.h>
@@ -82,6 +90,12 @@ Main::Main(const std::string& name, const std::string& version):
 {
     msrproto = 0;
     tlsSessionDB = 0;
+
+#ifdef USE_GETTEXT
+    // for gettext()
+    setlocale(LC_ALL, "");
+    textdomain(name.c_str());
+#endif
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -515,9 +529,6 @@ void Main::newEvent(Event* event,
     if (++eventPtr == eventList.end())
         eventPtr = eventList.begin();
 
-    if (!state)
-        return;
-
     log4cplus::LogLevel prio;
     switch (event->priority) {
         case PdServ::Event::Emergency:
@@ -548,9 +559,15 @@ void Main::newEvent(Event* event,
         << std::setw(0)
         << LOG4CPLUS_TEXT(": ");
 
+    if (!state)
+        os << LOG4CPLUS_TEXT("RESET ");
+
     os << LOG4CPLUS_STRING_TO_TSTRING(event->path);
     if (event->nelem > 1)
         os << '[' << index << ']';
+
+    if (state and event->message and event->message[index])
+        os << ' ' << LOG4CPLUS_C_STR_TO_TSTRING(gettext(event->message[index]));
 
     eventLog.log(prio, os.str());
 }

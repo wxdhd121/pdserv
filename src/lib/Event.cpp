@@ -28,8 +28,9 @@
 
 //////////////////////////////////////////////////////////////////////
 Event::Event( Main *main, const char* path,
-        const PdServ::Event::Priority& prio, size_t nelem):
-    PdServ::Event(path, prio, nelem),
+        const PdServ::Event::Priority& prio, size_t nelem, 
+        const char * const *messages):
+    PdServ::Event(path, prio, nelem, messages),
     main(main),
     state(nelem),
     rt_state(nelem)

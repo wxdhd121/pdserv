@@ -105,6 +105,13 @@ int main(int argc, const char *argv[])
 
     int s1_t = pdserv_create_compound("s1", sizeof(s1));
     int s2_t = pdserv_create_compound("s2", sizeof(struct s2));
+    const char *room_mapping[] = {
+        "control",
+        "pump",
+        "sdlfj",
+        "server",
+        0
+    };
 
     pdserv_compound_add_field(s1_t, "d",
             pd_double_T, offsetof(struct s1, d), 5, NULL);
@@ -125,6 +132,7 @@ int main(int argc, const char *argv[])
     assert(pdserv_signal(task[0], 1, "/s2", s2_t, s2, 2, NULL, NULL, NULL));
 
     event = pdserv_event(pdserv,"/Event/path",WARN_EVENT,5);
+    pdserv_event_set_text(event, room_mapping);
 
     assert(pdserv_signal(task[0], 1, "/path<lksjdf/to>ljk/double",
             pd_double_T, dbl, 3, NULL, NULL, NULL));

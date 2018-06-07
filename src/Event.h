@@ -50,7 +50,8 @@ class Event {
             Emergency, Alert, Critical, Error, Warning, Notice, Info, Debug
         };
 
-        Event(const char *path, const Priority& prio, size_t nelem);
+        Event(const char *path, const Priority& prio,
+                size_t nelem, const char * const *messages);
 
         ~Event();
 
@@ -62,6 +63,7 @@ class Event {
         std::vector<struct timespec> resetTime;
 
         const size_t nelem;
+        const char * const * message;
 
     private:
 };
