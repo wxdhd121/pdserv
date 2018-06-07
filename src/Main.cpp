@@ -591,16 +591,9 @@ EventData Main::getEvent(Session* session) const
 }
 
 /////////////////////////////////////////////////////////////////////////////
-EventData Main::getEventHistory(Session* session, bool reset) const
+EventData Main::getEventHistory(Session* session) const
 {
     pthread::ReadLock lock(eventMutex);
-
-    if (reset) {
-        static struct timespec nullTime;
-        session->eventHistoryId =
-            (session->eventId ? session->eventId : eventList.size()) - 1;
-        session->eventHistoryTime = nullTime;
-    }
 
     std::vector<EventData>::const_iterator it =
         eventList.begin() + session->eventHistoryId;

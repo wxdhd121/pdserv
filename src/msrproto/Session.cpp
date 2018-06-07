@@ -541,12 +541,10 @@ void Session::readParamValues(const XmlParser* /*parser*/)
 /////////////////////////////////////////////////////////////////////////////
 void Session::messageHistory(const XmlParser* parser)
 {
-    bool reset = parser->isTrue("reset");
     unsigned int limit = 1;
     parser->getUnsigned("limit", limit);
 
-    while (limit-- and Event::toXml(this, main->getEventHistory(this, reset)))
-        reset = false;
+    while (limit-- and Event::toXml(this, main->getEventHistory(this)));
 }
 
 /////////////////////////////////////////////////////////////////////////////

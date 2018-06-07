@@ -87,7 +87,7 @@ class Main {
         virtual void cleanup(const Session *session) const;
 
         EventData getEvent(Session* session) const;
-        EventData getEventHistory(Session* session, bool reset) const;
+        EventData getEventHistory(Session* session) const;
 
         // Setting a parameter has various steps:
         // 1) client calls parameter->setValue(session, ...)
