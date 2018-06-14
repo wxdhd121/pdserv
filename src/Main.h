@@ -71,6 +71,8 @@ class Main {
         void startServers();
         void stopServers();
 
+        bool loginMandatory() const;
+
 #ifdef GNUTLS_FOUND
         void initTlsSessionData(gnutls_session_t,
                 const Blacklist** blacklist) const;
@@ -85,6 +87,7 @@ class Main {
         virtual std::list<const Parameter*> getParameters() const = 0;
         virtual void prepare(Session *session) const;
         virtual void cleanup(const Session *session) const;
+        virtual Config config(const char* section) const = 0;
 
         EventData getEvent(Session* session) const;
         EventData getEventHistory(Session* session) const;
@@ -120,7 +123,6 @@ class Main {
                 const Signal* s) = 0;
         virtual bool getPersistentSignalValue(const Signal *s,
                 char* buf, struct timespec* time) = 0;
-        virtual Config config(const char* section) const = 0;
         virtual Parameter* findParameter(const std::string& path) const = 0;
         virtual int setValue(const ProcessParameter* p,
                 const char* buf, size_t offset, size_t count) = 0;
@@ -148,6 +150,9 @@ class Main {
 
         void consoleLogging();
         void syslogLogging();
+
+        void setupAccessControl(const Config&);
+        bool m_loginMandatory;
 
 #ifdef GNUTLS_FOUND
         pthread::Mutex tls_mutex;

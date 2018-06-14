@@ -196,6 +196,8 @@ void Main::startServers()
     }
 #endif
 
+    setupAccessControl(config("access"));
+
     LOG4CPLUS_INFO_STR(log4cplus::Logger::getRoot(),
             LOG4CPLUS_TEXT("Starting servers"));
 
@@ -993,3 +995,23 @@ void Main::gnutls_log_func(int /*prio*/, const char* err)
 }
 #endif
 
+/////////////////////////////////////////////////////////////////////////////
+void Main::setupAccessControl(const Config& config)
+{
+    Config flags = config["flags"];
+
+    m_loginMandatory = false;
+
+    for (size_t i = 0; flags[i]; ++i) {
+        std::string flag = flags[i].toString();
+
+        if (flag == "mandatory")
+            m_loginMandatory = true;
+    }
+}
+
+/////////////////////////////////////////////////////////////////////////////
+bool Main::loginMandatory() const
+{
+    return m_loginMandatory;
+}

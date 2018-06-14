@@ -27,6 +27,9 @@
 #include <ctime>
 #include <streambuf>
 #include <unistd.h>
+#include <string>
+#include <map>
+#include <sasl/sasl.h>
 
 #include "config.h"
 
@@ -43,7 +46,7 @@ namespace log4cplus {
 namespace PdServ {
 
 class Main;
-class Event;
+class SASLServer;
 
 class Session: public std::streambuf {
     public:
@@ -69,6 +72,10 @@ class Session: public std::streambuf {
         struct timespec connectedTime;
 
         int startTLS();
+        const char* saslMechanisms();
+        bool saslProcess(const char* mech,
+                const char* clientout, const std::string** serverout);
+        void saslDispose();
 
         virtual ssize_t write(const void* buf, size_t len) = 0;
         virtual ssize_t read(       void* buf, size_t len) = 0;
@@ -84,6 +91,10 @@ class Session: public std::streambuf {
 
         int flush(bool partial);
 
+        static const int saslServerInit;
+
+        sasl_conn_t *conn;
+
         // Reimplemented from std::streambuf
         int overflow(int c);
         std::streamsize xsputn(const char* s, std::streamsize n);
@@ -91,6 +102,24 @@ class Session: public std::streambuf {
 
         int underflow();
         std::streamsize xsgetn(char* s, std::streamsize n);
+
+        // Required for base64 coded string
+        std::string sasl_reply;
+
+        typedef std::map<std::string, std::string> SaslParam;
+        SaslParam saslParam;
+
+        static const size_t CB_SIZE = 3;
+        sasl_callback_t sasl_callbacks[CB_SIZE];
+
+        bool saslInit();
+
+        // static SASL callbacks
+        static int sasl_log(void *context, int level, const char* message);
+        static int sasl_getopt(void *context,
+                const char *plugin_name,
+                const char *option,
+                const char **result, unsigned *len);
 
 #ifdef GNUTLS_FOUND
         gnutls_session_t tls_session;

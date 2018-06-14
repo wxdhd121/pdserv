@@ -187,6 +187,7 @@ void Session::initial()
 #ifdef GNUTLS_FOUND
             ",tls"
 #endif
+            << ",login" << (main->loginMandatory() ? "=mandatory" : "")
             ;
         XmlElement::Attribute(greeting, "recievebufsize") << 100000000;
     }
@@ -329,6 +330,7 @@ void Session::processCommand(const XmlParser* parser)
         { 2, "rk",                      &Session::readChannel           },
         { 3, "rpv",                     &Session::readParamValues       },
         { 4, "list",                    &Session::listDirectory         },
+        { 4, "auth",                    &Session::authenticate          },
 #ifdef GNUTLS_FOUND
         { 8, "starttls",                &Session::startTLS              },
 #endif
@@ -786,6 +788,41 @@ void Session::xsod(const XmlParser* parser)
         for (SubscriptionManagerVector::iterator it = subscriptionManager.begin();
                 it != subscriptionManager.end(); ++it)
             (*it)->clear();
+}
+
+/////////////////////////////////////////////////////////////////////////////
+void Session::authenticate(const XmlParser* parser)
+{
+    XmlElement auth(createElement("saslauth"));
+
+    const char* mech = 0;
+    const char* clientdata = 0;
+
+    parser->find("clientdata", &clientdata);
+    parser->find("mech", &mech);
+
+    if (mech or clientdata) {
+        const std::string* serverdata;
+        bool result =
+            saslProcess(mech, clientdata, &serverdata);
+
+        if (result or !serverdata)
+            XmlElement::Attribute(auth, "success") << result;
+
+        if (serverdata)
+            XmlElement::Attribute(auth, "serverdata") << *serverdata;
+    }
+    else if (parser->isTrue("logout")) {
+        saslDispose();
+    }
+    else {
+        const char *mechs = saslMechanisms();
+
+        if (mechs)
+            XmlElement::Attribute(auth, "mechlist") << mechs;
+        else
+            XmlElement::Attribute(auth, "success") << 0;
+    }
 }
 
 /////////////////////////////////////////////////////////////////////////////

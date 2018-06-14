@@ -46,6 +46,7 @@
    messages: Kanäle mit dem Attribut: "messagetyp" werden von der msr_lib überwacht und bei Änderung des Wertes als Klartextmeldung verschickt V:6.0.10
    polite: Server will not send any messages such as <pu> or <log> by itself
    list: Server understands <list> command
+   auth: SASL authentication
 */
 
 #include "../Session.h"
@@ -174,6 +175,7 @@ class Session:
         void writeParameter(const XmlParser*);
         void xsad(const XmlParser*);
         void xsod(const XmlParser*);
+        void authenticate(const XmlParser*);
 };
 
 }

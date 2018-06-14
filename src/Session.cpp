@@ -25,6 +25,7 @@
 #include "Main.h"
 #include "Debug.h"
 
+#include <sasl/saslutil.h>
 #include <cerrno>
 #include <cstring>      // strerror()
 #include <log4cplus/logger.h>
@@ -37,10 +38,15 @@
 
 using namespace PdServ;
 
+// Initialize SASL server. There are no callbacks, as well as an
+// empty name so that no default configuration file is searched for
+const int Session::saslServerInit = sasl_server_init(NULL, NULL);
+
 /////////////////////////////////////////////////////////////////////////////
 Session::Session(const Main *m, log4cplus::Logger& log, size_t bufsize)
 : main(m), log(log)
 {
+    conn = 0;
     p_eof = false;
     state = NoTLS;
 
@@ -63,8 +69,310 @@ Session::~Session()
         gnutls_deinit(tls_session);
 #endif
 
+    saslDispose();
+
     main->cleanup(this);
     delete[] pbase();
+}
+
+/////////////////////////////////////////////////////////////////////////////
+bool Session::saslInit()
+{
+    std::string remoteip = peerAddr(';');
+    std::string localip = localAddr(';');
+
+    LOG4CPLUS_DEBUG(log,
+            LOG4CPLUS_TEXT("Creating new login session for remoteip=")
+            << LOG4CPLUS_STRING_TO_TSTRING(remoteip)
+            << LOG4CPLUS_TEXT(" localip=")
+            << LOG4CPLUS_STRING_TO_TSTRING(localip));
+
+    // Make sure sasl_server_init() was successful
+    if (saslServerInit != SASL_OK) {
+        LOG4CPLUS_ERROR(log,
+                LOG4CPLUS_TEXT("Could not initialize SASL server: ")
+                << LOG4CPLUS_C_STR_TO_TSTRING(
+                    sasl_errstring(saslServerInit, NULL, NULL)));
+        return true;
+    }
+
+    // Setup callbacks. Only use SASL_CB_GETOPT
+    typedef int (*cb_t)(void);
+    static const sasl_callback_t _cb[CB_SIZE] = {
+        {SASL_CB_LOG,      cb_t(sasl_log),      0},
+        {SASL_CB_GETOPT,   cb_t(sasl_getopt),   0},
+        {SASL_CB_LIST_END, 0,                   0},
+    };
+    for (size_t i = 0; i < CB_SIZE-1; ++i) {
+        sasl_callbacks[i] = _cb[i];
+        sasl_callbacks[i].context = this;
+    }
+    sasl_callbacks[0].context = const_cast<log4cplus::Logger*>(&log);
+
+    // Create a new login session
+    int result = sasl_server_new("pdcom",
+                NULL,       /* serverFQDN; null = use gethostname() */
+                NULL,       /* user realm, null = use gethostname() */
+                localip.c_str(),   /* Local IP */
+                remoteip.c_str(),  /* Remote IP */
+                sasl_callbacks,
+                SASL_SUCCESS_DATA,
+                &conn);
+    if (result != SASL_OK) {
+        LOG4CPLUS_ERROR(log,
+                LOG4CPLUS_TEXT("Could not create new SASL server instance: ")
+                << LOG4CPLUS_C_STR_TO_TSTRING(sasl_errstring(result,0,0)));
+        return true;
+    }
+
+    return false;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+const char* Session::saslMechanisms()
+{
+    if (!conn and saslInit())
+        return 0;
+
+    // Send the mechanisms back.
+    // This is a space separated list of words, no prefix or suffix
+    const char* mechanisms;
+    int result = sasl_listmech(conn,
+                NULL,   // user
+                NULL,   // prefix
+                NULL,   // space
+                NULL,   // suffix
+                &mechanisms,
+                NULL,   // plen
+                NULL);  // pcount
+    if (SASL_OK != result) {
+        LOG4CPLUS_ERROR(log,
+                LOG4CPLUS_TEXT("Could not create new SASL server instance: ")
+                << LOG4CPLUS_C_STR_TO_TSTRING(sasl_errstring(result,0,0)));
+        return NULL;
+    }
+    LOG4CPLUS_DEBUG(log,
+            LOG4CPLUS_TEXT("Available SASL authentication mechanisms: ")
+            << LOG4CPLUS_C_STR_TO_TSTRING(mechanisms));
+
+    return mechanisms;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+void Session::saslDispose()
+{
+    sasl_dispose(&conn);
+    conn = 0;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+bool Session::saslProcess(
+        const char* mech, const char* response, const std::string** serverout)
+{
+    int result;
+    const char* out;
+    unsigned int outlen;
+
+    unsigned int inlen = response ? strlen(response) : 0;
+    unsigned int buflen = inlen/4*3 + 1;
+    char clientout[buflen];
+    unsigned int clientoutlen;
+
+    *serverout = NULL;
+
+    if (!conn and saslInit())
+        return false;
+
+    // First decode client base64 coded response
+    result = sasl_decode64(response, inlen, clientout, buflen, &clientoutlen);
+    if (SASL_OK != result) {
+        LOG4CPLUS_ERROR(log,
+                LOG4CPLUS_TEXT("Could not decode client base64 coded string: ")
+                << LOG4CPLUS_C_STR_TO_TSTRING(sasl_errstring(result,0,0)));
+        return false;
+    }
+
+    if (clientoutlen)
+        LOG4CPLUS_TRACE(log,
+                LOG4CPLUS_TEXT("SASL: Receive client reply: ")
+                << LOG4CPLUS_STRING_TO_TSTRING(
+                    std::string(clientout,clientoutlen)));
+
+    // If mech is not null, this is the first step in authentication
+    // otherwise it is another step
+    if (mech) {
+        LOG4CPLUS_DEBUG(log,
+                LOG4CPLUS_TEXT("Login: using mechanism ")
+                << LOG4CPLUS_C_STR_TO_TSTRING(mech));
+        result = sasl_server_start(conn, mech,
+                response ? clientout : 0, clientoutlen,
+                &out, &outlen);
+    }
+    else {
+        result = sasl_server_step(conn,
+                clientout, clientoutlen,
+                &out, &outlen);
+    }
+
+    LOG4CPLUS_DEBUG(log,
+            LOG4CPLUS_TEXT("Login: result ")
+            << result << ' ' << (void*)out << ' ' << outlen);
+
+    if (result != SASL_OK and result != SASL_CONTINUE) {
+        std::ostringstream os;
+        const char* str;
+        if (SASL_OK == sasl_getprop(conn, SASL_USERNAME, (const void**)&str)
+                and str)
+            os << str;
+        else
+            os << "unknown_user";
+
+        LOG4CPLUS_ERROR(log,
+                LOG4CPLUS_TEXT("Login failed for user ")
+                << LOG4CPLUS_STRING_TO_TSTRING(os.str())
+                << LOG4CPLUS_TEXT(": ")
+                << LOG4CPLUS_C_STR_TO_TSTRING(sasl_errdetail(conn)));
+        return false;
+    }
+
+    if (outlen) {
+        buflen = (outlen+2)/3*4 + 1;
+        char outbuf[buflen];
+        int rv = sasl_encode64(out, outlen, outbuf, buflen, &buflen);
+        if (rv != SASL_OK) {
+            LOG4CPLUS_ERROR(log,
+                    LOG4CPLUS_TEXT("Could not base64-encode string: ")
+                    << LOG4CPLUS_C_STR_TO_TSTRING(sasl_errstring(rv,0,0)));
+            return false;
+        }
+        sasl_reply.assign(outbuf, buflen);
+        *serverout = &sasl_reply;
+        LOG4CPLUS_TRACE(log,
+                LOG4CPLUS_TEXT("SASL: Sending challenge ")
+                << LOG4CPLUS_STRING_TO_TSTRING(std::string(out,outlen)));
+    }
+
+    if (result == SASL_OK and !mech) {
+        std::ostringstream os;
+        const char* str;
+        const void** strp = (const void**)&str;
+
+        if (SASL_OK == sasl_getprop(conn, SASL_USERNAME, strp) and str)
+            os << str;
+        else
+            os << "unknown_user";
+
+        if (SASL_OK == sasl_getprop(conn, SASL_AUTHUSER, strp) and str)
+            os << " authname=" << str;
+
+        if (SASL_OK == sasl_getprop(conn, SASL_MECHNAME, strp) and str)
+            os << " mechanism=" << str;
+
+        if (SASL_OK == sasl_getprop(conn, SASL_DEFUSERREALM, strp) and str)
+            os << " realm=" << str;
+
+        if (SASL_OK == sasl_getprop(conn, SASL_IPREMOTEPORT, strp) and str)
+            os << " remoteip=" << str;
+
+        LOG4CPLUS_INFO(log,
+                LOG4CPLUS_TEXT("Successfully logged in ")
+                << LOG4CPLUS_STRING_TO_TSTRING(os.str()));
+    }
+
+    return result == SASL_OK;
+}
+
+///////////////////////////////////////////////////////////////////////////
+// man: sasl_log_t
+int Session::sasl_log(void *context, int level,
+        const char *message)
+{
+    log4cplus::LogLevel log4cpluslevel;
+    switch (level) {
+        case SASL_LOG_NONE:     /* don't log anything */
+            log4cpluslevel = log4cplus::OFF_LOG_LEVEL;
+            break;
+
+        case SASL_LOG_ERR:      /* log unusual errors (default) */
+            log4cpluslevel = log4cplus::FATAL_LOG_LEVEL;
+            break;
+
+        case SASL_LOG_FAIL:     /* log all authentication failures */
+            log4cpluslevel = log4cplus::ERROR_LOG_LEVEL;
+            break;
+
+        case SASL_LOG_WARN:     /* log non-fatal warnings */
+            log4cpluslevel = log4cplus::WARN_LOG_LEVEL;
+            break;
+
+        case SASL_LOG_NOTE:     /* more verbose than LOG_WARN */
+            log4cpluslevel = log4cplus::INFO_LOG_LEVEL;
+            break;
+
+        case SASL_LOG_DEBUG:    /* more verbose than LOG_NOTE */
+            log4cpluslevel = log4cplus::DEBUG_LOG_LEVEL;
+            break;
+
+        case SASL_LOG_TRACE:    /* traces of internal protocols */
+        case SASL_LOG_PASS:     /* traces of internal protocols, including
+				 * passwords */
+        default:
+            log4cpluslevel = log4cplus::TRACE_LOG_LEVEL;
+            break;
+    }
+
+    log4cplus::Logger* logger = reinterpret_cast<log4cplus::Logger*>(context);
+    if (logger and logger->isEnabledFor(log4cpluslevel)) {
+        log4cplus::tostringstream os;
+        os << LOG4CPLUS_TEXT("SASL: ")
+            << LOG4CPLUS_C_STR_TO_TSTRING(message);
+        logger->forcedLog(log4cpluslevel, os.str(), __FILE__, __LINE__);
+    }
+
+    return SASL_OK;
+}
+
+///////////////////////////////////////////////////////////////////////////
+// man: sasl_getopt_t
+int Session::sasl_getopt(void *context, const char* /*plugin_name*/,
+        const char *option, const char **result, unsigned *len)
+{
+    int rv = SASL_BADPARAM;
+    log_debug("context=%p, option=%s, result=%p len=%p",
+            context, option, result, len);
+    Session* session = reinterpret_cast<Session*>(context);
+
+    if (session and option) {
+        SaslParam::iterator it = session->saslParam.find(option);
+        if (it == session->saslParam.end()) {
+            Config param = session->main->config("access")["sasl"][option];
+            if (param)
+                it = session->saslParam.insert(
+                        std::make_pair(std::string(option), param.toString()))
+                    .first;
+            else {
+                LOG4CPLUS_DEBUG(session->log,
+                        LOG4CPLUS_TEXT("SASL parameter not specified: ")
+                        << LOG4CPLUS_C_STR_TO_TSTRING(option));
+            }
+        }
+        if (it != session->saslParam.end()) {
+            *result = it->second.c_str();
+            if (len)
+                *len = it->second.size();
+            rv = SASL_OK;
+        }
+    }
+
+//#define STR(x) #x
+//#define QUOTE(x) STR(x)
+//    if (!strcmp(option, "log_level") and rv != SASL_OK) {
+//        *result = QUOTE(SASL_LOG_PASS);
+//        log_debug("setting log level rv=%s", *result);
+//        rv = SASL_OK;
+//    }
+
+    return rv;
 }
 
 /////////////////////////////////////////////////////////////////////////////
