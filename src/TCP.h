@@ -60,6 +60,9 @@ namespace net {
             // Reject connection request
             void reject();
             
+            // return: string <IP><sep><port> of listen socket
+            std::string getAddr(char sep = ':') const;
+
             // Accept connection request.
             //
             // Returns: file descriptor of open file. Must be ::close()'d by
@@ -69,6 +72,9 @@ namespace net {
         private:
             int sfd;
             int backlog;
+
+            std::string localIp;
+            uint16_t localPort;
     };
 
     class TCPSession: public pthread::Thread {
@@ -79,7 +85,7 @@ namespace net {
             virtual ~TCPSession();
 
             // return: string <IP><sep><port> of peer
-            std::string getPeer(char sep = ':') const;
+            std::string getPeerAddr(char sep = ':') const;
 
             // return: reverse DNS lookup peer name
             std::string getPeerName() const;

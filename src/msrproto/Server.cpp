@@ -113,6 +113,12 @@ Server::~Server()
 }
 
 /////////////////////////////////////////////////////////////////////////////
+std::string Server::getAddr(char sep) const
+{
+    return server->getAddr(sep);
+}
+
+/////////////////////////////////////////////////////////////////////////////
 void Server::createChannels(DirectoryNode* baseDir, const PdServ::Task* task)
 {
     Channel* c;

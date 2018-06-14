@@ -73,6 +73,9 @@ class Session: public std::streambuf {
         virtual ssize_t write(const void* buf, size_t len) = 0;
         virtual ssize_t read(       void* buf, size_t len) = 0;
 
+        virtual std::string peerAddr(char sep) const = 0;
+        virtual std::string localAddr(char sep) const = 0;
+
     private:
         bool p_eof;
         enum {NoTLS, InitTLS, RunTLS} state;

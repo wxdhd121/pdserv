@@ -41,6 +41,36 @@
 
 using namespace net;
 
+
+/////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////
+void parseIpAddr(const struct sockaddr *sa,
+        std::string *ip, uint16_t *port)
+{
+    // Select sinX_addr field and set port number depending on address family
+    char ipstr[INET6_ADDRSTRLEN + 1];
+    void *addr = 0;
+    switch (sa->sa_family) {
+        case AF_INET:
+            {
+                struct sockaddr_in *s = (struct sockaddr_in*)sa;
+                addr = &s->sin_addr;
+                *port = ntohs(s->sin_port);
+            }
+            break;
+        case AF_INET6:
+            {
+                struct sockaddr_in6 *s = (struct sockaddr_in6*)sa;
+                addr = &s->sin6_addr;
+                *port = ntohs(s->sin6_port);
+            }
+            break;
+    }
+
+    if (addr and ::inet_ntop(sa->sa_family, addr, ipstr, sizeof ipstr))
+        *ip = ipstr;
+}
+
 /////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////
 TCPSocket::TCPSocket(const std::string &bindaddr):
@@ -92,8 +122,11 @@ TCPSocket::TCPSocket(const std::string &bindaddr):
             goto out;
         }
 
-        if (!::bind(sfd, rp->ai_addr, rp->ai_addrlen))
+        if (!::bind(sfd, rp->ai_addr, rp->ai_addrlen)) {
+            parseIpAddr(rp->ai_addr, &localIp, &localPort);
+            log_debug("LocalAddr=%s", getAddr().c_str());
             break;                  /* Success */
+        }
 
         ::close(sfd);
         sfd = -1;
@@ -146,6 +179,14 @@ int TCPSocket::accept(struct sockaddr *peer, socklen_t *len)
 }
 
 /////////////////////////////////////////////////////////////////////////////
+std::string TCPSocket::getAddr(char sep) const
+{
+    std::ostringstream os;
+    os << localPort;
+    return localIp + sep + os.str();
+}
+
+/////////////////////////////////////////////////////////////////////////////
 void TCPSocket::reject()
 {
     ::close(accept(0, 0));
@@ -155,44 +196,25 @@ void TCPSocket::reject()
 /////////////////////////////////////////////////////////////////////////////
 TCPSession::TCPSession(TCPSocket *socket)
 {
-    fd = socket->accept(0, 0);
+    struct sockaddr_storage sa;
+    socklen_t len;
+
+    len = sizeof sa;
+    fd = socket->accept((struct sockaddr*)&sa, &len);
     if (fd < 0)
         throw static_cast<int>(errno);
 
+//    len = sizeof sa;
+//    if (::getpeername(fd, (struct sockaddr*)&sa, &len))
+//        return;
+
     peerIp = "Unknown";
     peerPort = 0;
-    peerName = "Unknown";
-
-    struct sockaddr_storage sa;
-    socklen_t len = sizeof(sa);
-
-    if (::getpeername(fd, (struct sockaddr*)&sa, &len))
-        return;
-
-    // Select sinX_addr field and set port number depending on address family
-    char ipstr[INET6_ADDRSTRLEN + 1];
-    void *addr = 0;
-    switch (sa.ss_family) {
-        case AF_INET:
-            {
-                struct sockaddr_in *s = (struct sockaddr_in*)&sa;
-                addr = &s->sin_addr;
-                peerPort = ntohs(s->sin_port);
-            }
-            break;
-        case AF_INET6:
-            {
-                struct sockaddr_in6 *s = (struct sockaddr_in6*)&sa;
-                addr = &s->sin6_addr;
-                peerPort = ntohs(s->sin6_port);
-            }
-            break;
-    }
-
-    if (addr and ::inet_ntop(sa.ss_family, addr, ipstr, sizeof ipstr))
-        peerIp = ipstr;
+    parseIpAddr((struct sockaddr*)&sa, &peerIp, &peerPort);
+    log_debug("PeerAddr=%s", getPeerAddr().c_str());
 
     // Set server FQDN
+    peerName = "Unknown";
     char host[NI_MAXHOST];
     if (!::getnameinfo((struct sockaddr*)&sa, len,
                 host, NI_MAXHOST, 0, 0, NI_NUMERICSERV))
@@ -206,7 +228,7 @@ TCPSession::~TCPSession()
 }
 
 /////////////////////////////////////////////////////////////////////////////
-std::string TCPSession::getPeer(char sep) const
+std::string TCPSession::getPeerAddr(char sep) const
 {
     std::ostringstream os;
     os << peerPort;

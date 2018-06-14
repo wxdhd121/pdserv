@@ -98,9 +98,9 @@ void Session::getSessionStatistics(PdServ::SessionStatistics &stats) const
 {
     std::ostringstream os;
     if (remoteHostName.empty())
-        stats.remote = getPeer();
+        stats.remote = getPeerAddr();
     else
-        stats.remote = remoteHostName + " (" + getPeer() +')';
+        stats.remote = remoteHostName + " (" + getPeerAddr() +')';
     stats.client = client;
     stats.countIn = inBytes;
     stats.countOut = outBytes;
@@ -159,7 +159,7 @@ void Session::initial()
 {
     TCPSession::initial();
 
-    log4cplus::getNDC().push(LOG4CPLUS_STRING_TO_TSTRING(getPeer()));
+    log4cplus::getNDC().push(LOG4CPLUS_STRING_TO_TSTRING(getPeerAddr()));
 
     LOG4CPLUS_INFO(server->log,
             LOG4CPLUS_TEXT("New session from ")
@@ -792,6 +792,18 @@ void Session::xsod(const XmlParser* parser)
 XmlElement Session::createElement(const char* name)
 {
     return XmlElement(name, xmlstream, 0, &commandId);
+}
+
+///////////////////////////////////////////////////////////////////////////
+std::string Session::peerAddr(char sep) const
+{
+    return getPeerAddr(sep);
+}
+
+///////////////////////////////////////////////////////////////////////////
+std::string Session::localAddr(char sep) const
+{
+    return server->getAddr(sep);
 }
 
 /////////////////////////////////////////////////////////////////////////////

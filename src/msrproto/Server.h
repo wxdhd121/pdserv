@@ -58,6 +58,9 @@ class Server: public pthread::Thread {
         Server(const PdServ::Main *main, const PdServ::Config &config);
         ~Server();
 
+        // return: string <IP><sep><port> of connection
+        std::string getAddr(char sep = ':') const;
+
         void broadcast(Session *s, const struct timespec& ts,
                 const std::string& action, const std::string& text);
 

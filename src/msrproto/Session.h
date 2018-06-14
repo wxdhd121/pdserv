@@ -147,6 +147,8 @@ class Session:
         // Reimplemented from PdServ::Session
         ssize_t write(const void* buf, size_t len);
         ssize_t read(       void* buf, size_t len);
+        std::string peerAddr(char sep) const;
+        std::string localAddr(char sep) const;
 
         void processCommand(const XmlParser*);
         // Management variables
