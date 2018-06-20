@@ -162,8 +162,8 @@ CONFIGURE_FILE (
     )
 
 CONFIGURE_FILE (
-    "${PROJECT_SOURCE_DIR}/libpdserv.spec.in"
-    "${PROJECT_BINARY_DIR}/libpdserv${MAJOR_VERSION}_${MINOR_VERSION}.spec"
+    "${PROJECT_SOURCE_DIR}/pdserv.spec.in"
+    "${PROJECT_BINARY_DIR}/pdserv.spec"
     )
 
 CONFIGURE_FILE (

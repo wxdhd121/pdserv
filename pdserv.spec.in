@@ -1,0 +1,164 @@
+#
+#  vim:tw=78
+#
+#  spec file for pdserv library
+#
+#  Copyright (c) 2011 - 2012  Florian Pose <fp@igh-essen.com>
+#                2016 - 2018  Richard Hacker <ha@igh.de>
+#
+#  This file is part of the pdserv library.
+#
+#  The pdserv library is free software: you can redistribute it and/or modify
+#  it under the terms of the GNU Lesser General Public License as published by
+#  the Free Software Foundation, either version 3 of the License, or (at your
+#  option) any later version.
+#
+#  The pdserv library is distributed in the hope that it will be useful, but
+#  WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
+#  or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public
+#  License for more details.
+#
+#  You should have received a copy of the GNU Lesser General Public License
+#  along with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
+#
+#
+
+%define pkgname @PROJECT_NAME@
+%define libname lib%{pkgname}@MAJOR_VERSION@_@MINOR_VERSION@
+
+Name:           %{pkgname}
+Version:        @MAJOR_VERSION@.@MINOR_VERSION@.@PATCH_LEVEL@
+Release:        0
+
+Summary:        Process-data server library
+License:        LGPL-3.0+
+Group:          System/Libraries
+Url:            http://etherlab.org/en/pdserv
+Source:         http://etherlab.org/download/pdserv/pdserv-%version.tar.bz2
+
+BuildRequires:  gcc-c++
+BuildRequires:  cmake
+BuildRequires:  doxygen
+BuildRequires:  fdupes
+
+%if 0%{?suse_version}
+BuildRequires:  db-devel
+%endif
+%if 0%{?scientificlinux_version}%{?fedora_version}
+BuildRequires:  libdb-devel
+%endif
+
+BuildRequires:  pkgconfig
+BuildRequires:  pkgconfig(libsasl2)
+BuildRequires:  pkgconfig(yaml-0.1)
+BuildRequires:  pkgconfig(gnutls)
+BuildRequires:  pkgconfig(log4cplus)
+
+%description
+The PdServ library provides process data communication mechanisms for Linux
+realtime applications in user space (i.e. using RT-PREEMPT). The main focus is
+placed on providing a process-data interface without interfering realtime
+operation.  It implements the MSR protocol, so Testmanager, DLS or any
+application based on PdCom can act as a client.
+
+#----------------------------------------------------------------------------
+# Build step
+# This must be before packaging, because otherwise the version number
+# changes
+#----------------------------------------------------------------------------
+%prep
+%setup -n pdserv-%{version}
+
+%build
+%cmake --no-warn-unused-cli \
+    -DCMAKE_INSTALL_SYSCONFDIR=%{_sysconfdir} \
+    -DCMAKE_INSTALL_INCLUDEDIR=%{_includedir} \
+    -DCMAKE_INSTALL_BINDIR=%{_bindir} \
+    -DCMAKE_INSTALL_LIBDIR=%{_libdir} \
+    -DBUILD_DOCUMENTATION=1
+
+%if 0%{?make_jobs:1}
+%make_jobs
+%else
+%__make %{?_smp_mflags} VERBOSE=1
+%endif
+
+%__make doc
+%fdupes -s doc/html
+
+# Link doc/html to the source directory
+# %__ln_s $PWD/doc/html $RPM_BUILD_DIR/%{buildsubdir}/html
+if test x"$(dirname $PWD)" = x"$RPM_BUILD_DIR"; then
+%__ln_s -f doc/html html
+else
+%__ln_s -f $PWD/doc/html ../html
+fi
+
+%install
+%if 0%{?cmake_install:1}
+%cmake_install
+%else
+DESTDIR=%{buildroot} %__make install -C $(dirname $(find -name CMakeCache.txt))
+%endif
+
+%{__mv} %{buildroot}/%{_sysconfdir}/pdserv.conf.orig %{buildroot}/%{_sysconfdir}/pdserv.conf
+
+#----------------------------------------------------------------------------
+# C++ library
+#----------------------------------------------------------------------------
+%package -n %libname
+Summary:        Process-data server library
+Provides:       %{name} = %{version}
+Obsoletes:      %{libname} < %{version}
+
+%description -n %libname
+The PdServ library provides process data communication mechanisms for Linux
+realtime applications in user space (i.e. using RT-PREEMPT). The main focus is
+placed on providing a process-data interface without interfering realtime
+operation.  It implements the MSR protocol, so Testmanager, DLS or any
+application based on PdCom can act as a client.
+
+%files -n %libname
+%doc AUTHORS ChangeLog COPYING NEWS
+%{_libdir}/lib%{pkgname}.so.*
+%config(noreplace) %{_sysconfdir}/pdserv.conf
+
+#----------------------------------------------------------------------------
+# Development package
+#----------------------------------------------------------------------------
+%package devel
+Summary:        Development files for %{name}
+Group:          Development/Libraries/C and C++
+Requires:       %{name} = %{version}
+Provides:       lib%{pkgname}.so
+
+%description devel
+The %{name}-devel package contains the static libraries and header files
+needed for development with %{name}.
+
+%files devel
+%{_libdir}/lib%{pkgname}.so
+%{_includedir}/%{pkgname}.h
+%{_libdir}/pkgconfig/lib%{pkgname}.pc
+
+#----------------------------------------------------------------------------
+# Documentation
+#----------------------------------------------------------------------------
+%package doc
+Summary:        Documentation for %{name}
+Group:          System/Libraries
+BuildArch:      noarch
+
+%description doc
+Doxygen-generated API documentation for %{name}
+
+%files doc
+%doc html/
+# examples...
+
+%post   -n %libname -p /sbin/ldconfig
+%postun -n %libname -p /sbin/ldconfig
+
+%changelog
+* Sat Nov 19 2016 lerichi@gmx.net
+- Updated for use with OBS
