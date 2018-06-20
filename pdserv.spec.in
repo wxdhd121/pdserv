@@ -43,8 +43,7 @@ BuildRequires:  fdupes
 
 %if 0%{?suse_version}
 BuildRequires:  db-devel
-%endif
-%if 0%{?scientificlinux_version}%{?fedora_version}
+%else
 BuildRequires:  libdb-devel
 %endif
 
