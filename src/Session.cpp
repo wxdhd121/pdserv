@@ -99,9 +99,9 @@ bool Session::saslInit()
     // Setup callbacks. Only use SASL_CB_GETOPT
     typedef int (*cb_t)(void);
     static const sasl_callback_t _cb[CB_SIZE] = {
-        {SASL_CB_LOG,      cb_t(sasl_log),      0},
-        {SASL_CB_GETOPT,   cb_t(sasl_getopt),   0},
-        {SASL_CB_LIST_END, 0,                   0},
+        {SASL_CB_LOG,      cb_t((void*)sasl_log),       0},
+        {SASL_CB_GETOPT,   cb_t((void*)sasl_getopt),    0},
+        {SASL_CB_LIST_END, 0,                           0},
     };
     for (size_t i = 0; i < CB_SIZE-1; ++i) {
         sasl_callbacks[i] = _cb[i];
@@ -574,7 +574,7 @@ std::streamsize Session::xsgetn(char* s, std::streamsize n)
             if (!n)
                 return 0;
 
-            // no break
+            /* FALLTHRU */
 
         case RunTLS:
             result = gnutls_record_recv(tls_session, s, n);

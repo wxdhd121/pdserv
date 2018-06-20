@@ -150,7 +150,7 @@ XmlParser::operator bool()
 
                 parseState = FindElementEnd;
 
-                // no break
+                /* FALLTHRU */
 
             case FindElementEnd:
                 // Clobber white space
@@ -193,7 +193,7 @@ XmlParser::operator bool()
 
                 parseState = FindArgumentName;
 
-                // no break
+                /* FALLTHRU */
 
             case FindArgumentName:
                 // In this state, the argument name is searched for. It is
@@ -239,7 +239,7 @@ XmlParser::operator bool()
                 parsePos += 2;
                 parseState = FindQuotedArgumentValue;
 
-                // no break
+                /* FALLTHRU */
 
             case FindQuotedArgumentValue:
                 parsePos = std::find(parsePos, inputEnd, quote);
@@ -249,7 +249,7 @@ XmlParser::operator bool()
                 *parsePos++ = '\0';
                 parseState = FindElementEnd;
 
-                // no break
+                /* FALLTHRU */
 
             case FindArgumentValue:
                 while (*parsePos != ' ' and *parsePos != '>') {
