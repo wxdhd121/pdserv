@@ -85,19 +85,14 @@ application based on PdCom can act as a client.
 %__make doc
 %fdupes -s doc/html
 
-# Link doc/html to the source directory
-# %__ln_s $PWD/doc/html $RPM_BUILD_DIR/%{buildsubdir}/html
-if test x"$(dirname $PWD)" = x"$RPM_BUILD_DIR"; then
-%__ln_s -f doc/html html
-else
-%__ln_s -f $PWD/doc/html ../html
-fi
+# put a link to current build directory in source tree
+%__ln_s -f $PWD %{_builddir}/%{buildsubdir}/_top_builddir
 
 %install
 %if 0%{?cmake_install:1}
 %cmake_install
 %else
-DESTDIR=%{buildroot} %__make install -C $(dirname $(find -name CMakeCache.txt))
+DESTDIR=%{buildroot} %__make install -C _top_builddir
 %endif
 
 %{__mv} %{buildroot}/%{_sysconfdir}/pdserv.conf.orig %{buildroot}/%{_sysconfdir}/pdserv.conf
@@ -118,6 +113,7 @@ operation.  It implements the MSR protocol, so Testmanager, DLS or any
 application based on PdCom can act as a client.
 
 %files -n %libname
+%defattr(-,root,root)
 %doc AUTHORS ChangeLog COPYING NEWS
 %{_libdir}/lib%{pkgname}.so.*
 %config(noreplace) %{_sysconfdir}/pdserv.conf
@@ -136,6 +132,7 @@ The %{name}-devel package contains the static libraries and header files
 needed for development with %{name}.
 
 %files devel
+%defattr(-,root,root)
 %{_libdir}/lib%{pkgname}.so
 %{_includedir}/%{pkgname}.h
 %{_libdir}/pkgconfig/lib%{pkgname}.pc
@@ -152,7 +149,8 @@ BuildArch:      noarch
 Doxygen-generated API documentation for %{name}
 
 %files doc
-%doc html/
+%defattr(-,root,root)
+%doc _top_builddir/doc/html/
 # examples...
 
 %post   -n %libname -p /sbin/ldconfig
