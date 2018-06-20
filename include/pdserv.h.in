@@ -35,15 +35,37 @@
  * \brief Generate version code from major, minor and patchlevel
  *
  * \def PDSERV_VERSION_CODE
- * \brief Current library version code */
+ * \brief Current library version code
+ *
+ * \def PDSERV_VERSION_MAJOR
+ * \brief Current library major version code
+ *
+ * \def PDSERV_VERSION_MINOR
+ * \brief Current library minor version code
+ *
+ * \def PDSERV_VERSION_PATCH
+ * \brief Current library patch version code. Note: this may be a string!
+ */
 #define PDSERV_VERSION(major,minor,patchlevel) \
     (((major) << 16) + ((minor) << 8) + (patchlevel))
 #define PDSERV_VERSION_CODE \
     PDSERV_VERSION(@MAJOR_VERSION@,@MINOR_VERSION@,@PATCH_LEVEL@)
+#define PDSERV_VERSION_MAJOR @MAJOR_VERSION@
+#define PDSERV_VERSION_MINOR @MINOR_VERSION@
+#define PDSERV_VERSION_PATCH @PATCH_LEVEL@
 
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+/**
+ * \def HAS_VERSION_CODE
+ * \brief Macro to indicate that there is a pdserv_version_str
+ *
+ * \var pdserv_version_str
+ * \brief String of pdserv version code "major.minor.patch" */
+#define HAS_VERSION_CODE
+extern const char* pdserv_version_str;
 
 /* Data type definitions. */
 /**
