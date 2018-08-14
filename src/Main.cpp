@@ -267,8 +267,10 @@ int Main::setValue(const ProcessParameter* p, const Session* /*session*/,
                     << LOG4CPLUS_STRING_TO_TSTRING(p->path)
                     << LOG4CPLUS_TEXT(" is coupled to signal ")
                     << LOG4CPLUS_STRING_TO_TSTRING(it->second->path)
-                    << LOG4CPLUS_TEXT(". Manually setting a parameter-signal"
-                        " pair removes this coupling"));
+                    << LOG4CPLUS_TEXT(
+                        ". Manually setting a parameter-signal pair "
+                        "saves the parameter only and removes coupling. "
+                        "Restart process soon."));
             it->second = 0;
         }
     }
@@ -308,7 +310,7 @@ unsigned int Main::setupPersistent()
     const std::string databasePath(persistentConfig["database"].toString());
     if (databasePath.empty()) {
         LOG4CPLUS_WARN_STR(persistentLog,
-                LOG4CPLUS_TEXT("No persistent database path spedified"));
+                LOG4CPLUS_TEXT("No persistent database path specified"));
         return 0;
     }
 
