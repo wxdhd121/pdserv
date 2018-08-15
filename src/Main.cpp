@@ -82,6 +82,12 @@ bool operator> (const struct timespec& t1, const struct timespec& t2)
 }
 
 /////////////////////////////////////////////////////////////////////////////
+bool operator! (const struct timespec& t)
+{
+    return !(t.tv_sec or t.tv_nsec);
+}
+
+/////////////////////////////////////////////////////////////////////////////
 Main::Main(const std::string& name, const std::string& version):
     name(name), version(version),
     parameterLog(
@@ -116,6 +122,13 @@ void Main::setupLogging()
     unsigned int history = config("eventhistory").toUInt(100);
     eventList.resize(history);
     eventPtr = eventList.begin();
+
+    // Set up a sentinel for getEventHistory() to indicate end of list
+    {
+        struct timespec& t = eventList.rbegin()->time;
+        t.tv_sec = 0;
+        t.tv_nsec = 0;
+    }
 
     if (config("logging")) {
         typedef std::basic_istringstream<log4cplus::tchar> tistringstream;
@@ -599,19 +612,19 @@ EventData Main::getEventHistory(Session* session) const
 {
     pthread::ReadLock lock(eventMutex);
 
-    std::vector<EventData>::const_iterator it =
-        eventList.begin() + session->eventHistoryId;
+    std::vector<EventData>::const_iterator it = eventList.begin()
+        + (session->eventHistoryId
+                ? session->eventHistoryId
+                : eventList.size())
+        - 1;
 
     // If session->eventHistoryId points to eventPtr, history is finished
-    if (it == eventPtr
-            or it->time > session->eventHistoryTime) {
+    if (it->time > session->eventHistoryTime or !it->time) {
         static const EventData nullEvent;
         return nullEvent;
     }
 
-    if (!session->eventHistoryId--)
-        session->eventHistoryId = eventList.size() - 1;
-
+    session->eventHistoryId = it - eventList.begin();
     session->eventHistoryTime = it->time;
 
     return *it;
@@ -623,8 +636,8 @@ void Main::prepare(Session* session) const
     pthread::ReadLock lock(eventMutex);
 
     session->eventId = eventPtr - eventList.begin();
-    session->eventHistoryId = 
-        (session->eventId ? session->eventId : eventList.size()) - 1;
+    session->eventHistoryId = session->eventId;
+    session->eventHistoryTime = eventList[session->eventHistoryId].time;
 }
 
 /////////////////////////////////////////////////////////////////////////////
