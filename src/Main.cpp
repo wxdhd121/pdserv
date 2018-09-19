@@ -87,6 +87,18 @@ bool operator! (const struct timespec& t)
     return !(t.tv_sec or t.tv_nsec);
 }
 
+namespace std {
+    std::ostream& operator<< (std::ostream& os, const timespec& ts)
+    {
+        char fill = os.fill('0');
+        std::streamsize width = os.width(9);
+        os << ts.tv_sec << '.' << ts.tv_nsec;
+        os.width(width);
+        os.fill(fill);
+        return os;
+    }
+}
+
 /////////////////////////////////////////////////////////////////////////////
 Main::Main(const std::string& name, const std::string& version):
     name(name), version(version),
@@ -637,7 +649,10 @@ void Main::prepare(Session* session) const
 
     session->eventId = eventPtr - eventList.begin();
     session->eventHistoryId = session->eventId;
-    session->eventHistoryTime = eventList[session->eventHistoryId].time;
+    size_t ptr = 
+        (session->eventHistoryId ? session->eventHistoryId : eventList.size())
+        - 1;
+    session->eventHistoryTime = eventList[ptr].time;
 }
 
 /////////////////////////////////////////////////////////////////////////////
