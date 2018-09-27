@@ -34,12 +34,13 @@ bool Event::toXml(Session* session, const PdServ::EventData& eventData)
     const PdServ::Event* event = eventData.event;
 
     if (event) {
-        XmlElement msg(session->createElement(levelString(event)));
+        const char* tag =
+            eventData.state ? levelString(eventData.priority) : "reset";
+        XmlElement msg(session->createElement(tag));
 
         XmlElement::Attribute(msg, "name").setEscaped(event->path);
         if (event->nelem > 1)
             XmlElement::Attribute(msg, "index") << eventData.index;
-        XmlElement::Attribute(msg, "state") << eventData.state;
         XmlElement::Attribute(msg, "time") << eventData.time;
         if (eventData.state
                 and event->message and event->message[eventData.index])
@@ -51,9 +52,9 @@ bool Event::toXml(Session* session, const PdServ::EventData& eventData)
 }
 
 /////////////////////////////////////////////////////////////////////////////
-const char *Event::levelString(const PdServ::Event *e)
+const char *Event::levelString(PdServ::Event::Priority priority)
 {
-    switch (e->priority)
+    switch (priority)
     {
         case PdServ::Event::Emergency:
         case PdServ::Event::Alert:

@@ -120,13 +120,13 @@ static const PdServ::DataType& getDataType(int dt)
 }
 
 /////////////////////////////////////////////////////////////////////////////
-struct pdevent *pdserv_event (struct pdserv* pdserv, const char *path,
-        int prio, size_t n)
+struct pdevent *pdserv_event (
+        struct pdserv* pdserv, const char *path, size_t n)
 {
     Main *main = reinterpret_cast<Main*>(pdserv);
 
     return reinterpret_cast<struct pdevent *>(
-            main->addEvent(path, prio, n, 0));
+            main->addEvent(path, n, 0));
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -137,9 +137,31 @@ void pdserv_event_set_text (struct pdevent* event, const char * const *text)
 
 /////////////////////////////////////////////////////////////////////////////
 void pdserv_event_set(struct pdevent *event,
-        size_t element, char state, const timespec *t)
+        size_t element, int _prio, const timespec *t)
 {
-    reinterpret_cast<Event*>(event)->set(element, bool(state), t);
+    PdServ::Event::Priority prio;
+    switch (_prio) {
+        case ALERT_EVENT:  prio = PdServ::Event::Alert;       break;
+        case CRIT_EVENT:   prio = PdServ::Event::Critical;    break;
+        case ERROR_EVENT:  prio = PdServ::Event::Error;       break;
+        case WARN_EVENT:   prio = PdServ::Event::Warning;     break;
+        case NOTICE_EVENT: prio = PdServ::Event::Notice;      break;
+        case INFO_EVENT:   prio = PdServ::Event::Info;        break;
+        default:
+            prio = _prio <= 0
+                ? PdServ::Event::Emergency
+                : PdServ::Event::Debug;
+    }
+
+
+    reinterpret_cast<Event*>(event)->set(element, prio, t);
+}
+
+/////////////////////////////////////////////////////////////////////////////
+void pdserv_event_reset(struct pdevent *event,
+        size_t element, const timespec *t)
+{
+    reinterpret_cast<Event*>(event)->reset(element, t);
 }
 
 /////////////////////////////////////////////////////////////////////////////

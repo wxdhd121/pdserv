@@ -28,21 +28,21 @@
 
 //////////////////////////////////////////////////////////////////////
 Event::Event( Main *main, const char* path,
-        const PdServ::Event::Priority& prio, size_t nelem, 
-        const char * const *messages):
-    PdServ::Event(path, prio, nelem, messages),
+        size_t nelem, const char * const *messages):
+    PdServ::Event(path, nelem, messages),
     main(main),
-    state(nelem),
-    rt_state(nelem)
+    state(nelem)
 {
 }
 
 //////////////////////////////////////////////////////////////////////
-void Event::set(size_t elem, bool state, const timespec *t)
+void Event::set(size_t elem, Priority prio, const timespec *t)
 {
-    if (rt_state[elem] == state)
-        return;
+    main->setEvent(this, elem, prio, t);
+}
 
-    rt_state[elem] = state;
-    main->setEvent(this, elem, state, t);
+//////////////////////////////////////////////////////////////////////
+void Event::reset(size_t elem, const timespec *t)
+{
+    main->resetEvent(this, elem, t);
 }

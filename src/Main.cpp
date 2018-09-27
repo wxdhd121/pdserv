@@ -538,7 +538,8 @@ void Main::savePersistent()
 
 /////////////////////////////////////////////////////////////////////////////
 void Main::newEvent(Event* event,
-        size_t index, bool state, const struct timespec* time)
+        size_t index, bool state, Event::Priority priority,
+        const struct timespec* time)
 {
     pthread::WriteLock lock(eventMutex);
 
@@ -554,30 +555,31 @@ void Main::newEvent(Event* event,
     eventPtr->event = event;
     eventPtr->index = index;
     eventPtr->state = state;
+    eventPtr->priority = priority;
     eventPtr->time = *time;
     if (++eventPtr == eventList.end())
         eventPtr = eventList.begin();
 
-    log4cplus::LogLevel prio;
-    switch (event->priority) {
+    log4cplus::LogLevel log_prio;
+    switch (eventPtr->priority) {
         case PdServ::Event::Emergency:
         case PdServ::Event::Alert:
         case PdServ::Event::Critical:
-            prio = log4cplus::FATAL_LOG_LEVEL;
+            log_prio = log4cplus::FATAL_LOG_LEVEL;
             break;
         case PdServ::Event::Error:
-            prio = log4cplus::ERROR_LOG_LEVEL;
+            log_prio = log4cplus::ERROR_LOG_LEVEL;
             break;
         case PdServ::Event::Warning:
-            prio = log4cplus::WARN_LOG_LEVEL;
+            log_prio = log4cplus::WARN_LOG_LEVEL;
             break;
         case PdServ::Event::Notice:
         case PdServ::Event::Info:
-            prio = log4cplus::INFO_LOG_LEVEL;
+            log_prio = log4cplus::INFO_LOG_LEVEL;
             break;
         case PdServ::Event::Debug:
         default:
-            prio = log4cplus::DEBUG_LOG_LEVEL;
+            log_prio = log4cplus::DEBUG_LOG_LEVEL;
             break;
     }
 
@@ -598,7 +600,7 @@ void Main::newEvent(Event* event,
     if (state and event->message and event->message[index])
         os << ' ' << LOG4CPLUS_C_STR_TO_TSTRING(gettext(event->message[index]));
 
-    eventLog.log(prio, os.str());
+    eventLog.log(log_prio, os.str());
 }
 
 /////////////////////////////////////////////////////////////////////////////

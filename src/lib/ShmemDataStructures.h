@@ -28,10 +28,7 @@
 #include <ctime>
 
 #include "../TaskStatistics.h"
-
-namespace PdServ {
-    class Event;
-}
+#include "../Event.h"
 
 /////////////////////////////////////////////////////////////////////////////
 // Data structures used in Task
@@ -56,6 +53,7 @@ struct Pdo {
 struct EventData {
     PdServ::Event *event;
     size_t index;
+    PdServ::Event::Priority priority;
     bool state;
     timespec time;
 };

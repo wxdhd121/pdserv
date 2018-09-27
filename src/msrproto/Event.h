@@ -24,8 +24,9 @@
 #ifndef MSREVENT_H
 #define MSREVENT_H
 
+#include "../Event.h"
+
 namespace PdServ {
-    class Event;
     struct EventData;
 }
 
@@ -39,7 +40,7 @@ class Event {
                 const PdServ::EventData& eventData);
 
     private:
-        static const char* levelString(const PdServ::Event *e);
+        static const char* levelString(PdServ::Event::Priority p);
 };
 
 }

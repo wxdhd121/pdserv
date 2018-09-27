@@ -34,12 +34,12 @@ struct timespec;
 class Event: public PdServ::Event {
     public:
         Event( Main *main, const char* path,
-                const PdServ::Event::Priority& prio,
                 size_t nelem, const char * const *messages);
 
         Main * const main;
 
-        void set(size_t element, bool state, const timespec *t);
+        void set(size_t element, Priority prio, const timespec *t);
+        void reset(size_t element, const timespec *t);
 
     private:
 
@@ -50,9 +50,6 @@ class Event: public PdServ::Event {
         };
 
         std::vector<data> state;
-
-        // Only used in realtime thread
-        std::vector<bool> rt_state;
 };
 
 #endif //LIB_EVENT

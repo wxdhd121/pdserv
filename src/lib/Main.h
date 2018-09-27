@@ -28,6 +28,7 @@
 #include <list>
 
 #include "../Main.h"
+#include "../Event.h"
 
 struct EventData;
 
@@ -53,10 +54,11 @@ class Main: public PdServ::Main, public pthread::Thread {
 
         Task* addTask(double sampleTime, const char *name);
 
-        Event* addEvent(const char *path, int prio,
+        Event* addEvent(const char *path, 
                 size_t nelem, const char * const *messages);
-        void setEvent(Event* event,
-                size_t element, bool state, const timespec* t);
+        void setEvent(Event* event, size_t element,
+                PdServ::Event::Priority prio, const timespec* t);
+        void resetEvent(Event* event, size_t element, const timespec* t);
 
         Parameter* addParameter( const char *path,
                 unsigned int mode, const PdServ::DataType& datatype,

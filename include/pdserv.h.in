@@ -346,16 +346,6 @@ struct pdvariable *pdserv_signal(
 struct pdevent *pdserv_event(
         struct pdserv* pdserv,  /**< Handle to pdserv */
         const char *path,       /**< Event path */
-        int priority,           /**< One of:
-                                 *   * #EMERG_EVENT
-                                 *   * #ALERT_EVENT
-                                 *   * #CRIT_EVENT
-                                 *   * #ERROR_EVENT
-                                 *   * #WARN_EVENT
-                                 *   * #NOTICE_EVENT
-                                 *   * #INFO_EVENT
-                                 *   * #DEBUG_EVENT
-                                 */
         size_t n                /**< Vector size */
         );
 
@@ -373,13 +363,33 @@ void pdserv_event_set_text(
 
 /** Set the state of a single event.
  *
- * This function is used to set or reset an event. Setting the event causes
- * the corresponding message to be printed to log and all clients.
+ * This function is used to set an event to the given state. Setting the event
+ * causes the corresponding message to be printed to log and all clients.
  */
 void pdserv_event_set(
         struct pdevent *event,  /**< Opage event structure */
         size_t element,         /**< Event element */
-        char state,             /**< boolean value */
+        int priority,           /**< One of:
+                                 *   * #EMERG_EVENT
+                                 *   * #ALERT_EVENT
+                                 *   * #CRIT_EVENT
+                                 *   * #ERROR_EVENT
+                                 *   * #WARN_EVENT
+                                 *   * #NOTICE_EVENT
+                                 *   * #INFO_EVENT
+                                 *   * #DEBUG_EVENT
+                                 */
+        const struct timespec *t /**< Current time */
+        );
+
+/** Reset an event.
+ *
+ * This function is used to reset an event. This causes the corresponding
+ * message to be printed to log and all clients.
+ */
+void pdserv_event_reset(
+        struct pdevent *event,  /**< Opage event structure */
+        size_t element,         /**< Event element */
         const struct timespec *t /**< Current time */
         );
 

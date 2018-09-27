@@ -131,7 +131,7 @@ int main(int argc, const char *argv[])
     assert(pdserv_signal(task[0], 1, "/s1", s1_t, &s1, 1, NULL, NULL, NULL));
     assert(pdserv_signal(task[0], 1, "/s2", s2_t, s2, 2, NULL, NULL, NULL));
 
-    event = pdserv_event(pdserv,"/Event/path",WARN_EVENT,5);
+    event = pdserv_event(pdserv,"/Event/path",5);
     pdserv_event_set_text(event, room_mapping);
 
     assert(pdserv_signal(task[0], 1, "/path<lksjdf/to>ljk/double",
@@ -185,7 +185,8 @@ int main(int argc, const char *argv[])
         pdserv_update(task[0], &time);
 
         if (!(i%30)) {
-            pdserv_event_set(event, 2, 1, &time);
+            pdserv_event_set(event, 2, WARN_EVENT, &time);
+            pdserv_event_reset(event, 2, &time);
 //            printf("sett event\n");
         }
     }

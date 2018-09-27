@@ -219,7 +219,7 @@ int Main::setup()
 
         while (eventData != *eventDataWp) {
             newEvent(eventData->event, eventData->index,
-                    eventData->state, &eventData->time);
+                    eventData->state, eventData->priority, &eventData->time);
             if (++eventData == eventDataEnd)
                 eventData = eventDataStart;
         }
@@ -314,23 +314,9 @@ int Main::gettime(struct timespec* t) const
 
 /////////////////////////////////////////////////////////////////////////////
 Event* Main::addEvent (
-        const char *path, int prio, size_t nelem, const char * const *messages)
+        const char *path, size_t nelem, const char * const *messages)
 {
-    PdServ::Event::Priority eventPrio;
-    switch (prio) {
-        case 1: eventPrio = PdServ::Event::Alert;       break;
-        case 2: eventPrio = PdServ::Event::Critical;    break;
-        case 3: eventPrio = PdServ::Event::Error;       break;
-        case 4: eventPrio = PdServ::Event::Warning;     break;
-        case 5: eventPrio = PdServ::Event::Notice;      break;
-        case 6: eventPrio = PdServ::Event::Info;        break;
-        default:
-            eventPrio = prio <= 0
-                ? PdServ::Event::Emergency
-                : PdServ::Event::Debug;
-    }
-
-    events.push_back(new Event(this, path, eventPrio, nelem, messages));
+    events.push_back(new Event(this, path, nelem, messages));
 
     return events.back();
 }
@@ -348,14 +334,32 @@ Parameter* Main::addParameter( const char *path,
 
 /////////////////////////////////////////////////////////////////////////////
 void Main::setEvent(Event* event,
-        size_t element, bool state, const timespec *time)
+        size_t element, PdServ::Event::Priority prio, const timespec *time)
 {
     pthread::MutexLock lock(eventMutex);
 
     struct EventData *eventData = *eventDataWp;
     eventData->event = event;
     eventData->index = element;
-    eventData->state = state;
+    eventData->priority = prio;
+    eventData->state = 1;
+    eventData->time  = *time;
+
+    if (++eventData == eventDataEnd)
+        eventData = eventDataStart;
+    *eventDataWp = eventData;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+void Main::resetEvent(Event* event,
+        size_t element, const timespec *time)
+{
+    pthread::MutexLock lock(eventMutex);
+
+    struct EventData *eventData = *eventDataWp;
+    eventData->event = event;
+    eventData->index = element;
+    eventData->state = 0;
     eventData->time  = *time;
 
     if (++eventData == eventDataEnd)

@@ -35,29 +35,17 @@ class SessionTask;
 class Config;
 class Event;
 
-struct EventData {
-    EventData();
-
-    const Event* event;
-    size_t index;
-    bool state;
-    struct timespec time;
-};
-
 class Event {
     public:
         enum Priority {
             Emergency, Alert, Critical, Error, Warning, Notice, Info, Debug
         };
 
-        Event(const char *path, const Priority& prio,
-                size_t nelem, const char * const *messages);
+        Event(const char *path, size_t nelem, const char * const *messages);
 
         ~Event();
 
         const std::string path;
-
-        const Priority priority;
 
         std::vector<struct timespec> setTime;
         std::vector<struct timespec> resetTime;
@@ -66,6 +54,16 @@ class Event {
         const char * const * message;
 
     private:
+};
+
+struct EventData {
+    EventData();
+
+    const Event* event;
+    size_t index;
+    Event::Priority priority;
+    bool state;
+    struct timespec time;
 };
 
 }

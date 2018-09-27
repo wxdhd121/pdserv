@@ -115,7 +115,8 @@ class Main {
         unsigned int setupPersistent();
 
         void newEvent(Event* event,
-                size_t element, bool state, const struct timespec* time);
+                size_t element, bool state, Event::Priority prio,
+                const struct timespec* time);
 
         // virtual functions to be implemented in derived classes
         virtual void initializeParameter(Parameter* p,
