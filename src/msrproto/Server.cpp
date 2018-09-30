@@ -93,12 +93,12 @@ Server::Server(const PdServ::Main *main, const PdServ::Config &config):
     createParameters(insertRoot);
 
     unsigned int bufLimit = config["parserbufferlimit"].toUInt();
-    if (bufLimit and maxInputBufferSize > bufLimit)
+    if (bufLimit > 1024 and maxInputBufferSize > bufLimit)
         maxInputBufferSize = bufLimit;
-    LOG4CPLUS_DEBUG(log,
+    LOG4CPLUS_INFO(log,
             LOG4CPLUS_TEXT("Limiting XML input buffer to ")
             << maxInputBufferSize
-            << LOG4CPLUS_TEXT("bytes"));
+            << LOG4CPLUS_TEXT(" bytes"));
 
     start();
 }
@@ -182,7 +182,7 @@ void Server::createParameters(DirectoryNode* baseDir)
         // in bytes.
         //
         // The following table shows the requirement for selected data types:
-        // Type   | bytes | infr. |   mant |  exp |  totol
+        // Type   | bytes | infr. |   mant |  exp |  total
         // -------+-------+-------+--------+------+-------
         // double |     8 |     3 |     16 |    4 |     23
         // int64  |     8 |     1 |     19 |      |     20
@@ -200,7 +200,8 @@ void Server::createParameters(DirectoryNode* baseDir)
         //
         // Thus it is safe to caculate with 4 characters per raw byte
         maxInputBufferSize =
-            std::max(maxInputBufferSize, param->memSize * 4U);
+            std::max(maxInputBufferSize,
+                    param->memSize * 4U + param->path.size() + 512);
 
         PdServ::DataType::Iterator<CreateParameter>(
                 param->dtype, param->dim,
