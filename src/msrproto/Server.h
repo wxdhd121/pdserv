@@ -43,10 +43,6 @@ namespace PdServ {
     class Variable;
 }
 
-namespace ost {
-    class TCPSocket;
-}
-
 namespace MsrProto {
 
 class Session;
@@ -97,8 +93,6 @@ class Server: public pthread::Thread {
         std::set<Session*> sessions;
 
         std::string bindaddr;
-        std::string host;
-        unsigned int port;
 
         bool itemize;   // Split multidimensional variables to scalars
         bool _active;
@@ -124,6 +118,8 @@ class Server: public pthread::Thread {
         void initial();
         void run();
         void final();
+
+        int listenTo(const std::string& interface, const std::string& port);
 
         void createChannels(DirectoryNode* baseDir,
                 const PdServ::Task* task);

@@ -28,7 +28,7 @@
 #include <unistd.h>     // ssize_t
 #include <ostream>
 #include <string>
-#include <sys/socket.h>
+#include <sys/socket.h> // struct sockaddr
 
 #include "PThread.h"
 
@@ -38,18 +38,15 @@ namespace net {
     class TCPSocket {
         public:
             /// Constructor
-            //
-            // args:
-            //  addr:   IP address to bind to. Format: [interface]:<port>
-            //          Host is separated from port by a colon. port is
-            //          mandatory. interface is optional, defaults to 0.0.0.0
-            //          IPv4 address if omitted
-            //
-            // Upon successful connection, operator bool() returns true.
-            //
-            // throws: std::string when things fail
-            TCPSocket(const std::string &addr);
+            TCPSocket();
             ~TCPSocket();
+
+            // Returns success
+            // throws std::string() on error
+            bool listenTo(
+                    const std::string& interface, const std::string& port,
+                    int backlog);
+            void close();
 
             // Returns: true on successful bind()
             operator bool() const;
@@ -70,11 +67,8 @@ namespace net {
             int accept(struct sockaddr *, socklen_t *);
 
         private:
-            int sfd;
-            int backlog;
-
-            std::string localIp;
-            uint16_t localPort;
+            int fd;
+            struct sockaddr addr;
     };
 
     class TCPSession: public pthread::Thread {

@@ -41,14 +41,14 @@
 
 using namespace net;
 
+#define MAX(a,b) ((a) > (b) ? (a) : (b))
 
 /////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////
-void parseIpAddr(const struct sockaddr *sa,
-        std::string *ip, uint16_t *port)
+void parseIpAddr(const struct sockaddr *sa, std::string *ip, uint16_t *port)
 {
     // Select sinX_addr field and set port number depending on address family
-    char ipstr[INET6_ADDRSTRLEN + 1];
+    char ipstr[MAX(INET6_ADDRSTRLEN, INET_ADDRSTRLEN) + 1];
     void *addr = 0;
     switch (sa->sa_family) {
         case AF_INET:
@@ -73,35 +73,40 @@ void parseIpAddr(const struct sockaddr *sa,
 
 /////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////
-TCPSocket::TCPSocket(const std::string &bindaddr):
-    sfd(-1), backlog(5)
+TCPSocket::TCPSocket(): fd(-1)
 {
-    size_t colon = bindaddr.rfind(':');
+}
 
-    // Separate out port
-    if (colon == std::string::npos)
-        throw std::string("Colon not present in address");
-    if (colon + 1 == bindaddr.size())
-        throw std::string("No port after colon");
+/////////////////////////////////////////////////////////////////////////////
+TCPSocket::~TCPSocket()
+{
+    close();
+}
 
-    // Find interface part
-    std::string addr(bindaddr.substr(0, colon));
-    const char *port =  bindaddr.c_str() + colon + 1;
-
-    /* Obtain address(es) matching host/port */
-
+/////////////////////////////////////////////////////////////////////////////
+bool TCPSocket::listenTo(
+        const std::string& interface, const std::string& port, int backlog)
+{
     struct addrinfo hints;
     ::memset(&hints, 0, sizeof(struct addrinfo));
-    hints.ai_family = AF_UNSPEC;    /* Allow IPv4 or IPv6 */
+    hints.ai_family = interface.empty() ? AF_INET : AF_UNSPEC;
     hints.ai_socktype = SOCK_STREAM; /* TCP socket */
-    hints.ai_flags = 0;
-    hints.ai_protocol = 0;          /* Any protocol */
+    hints.ai_protocol = 0;           /* Any protocol */
+    hints.ai_flags = AI_PASSIVE;
 
-    struct addrinfo *result, *rp;
-    int s = ::getaddrinfo(addr.c_str(), port, &hints, &result);
-    if (s != 0)
-        throw std::string("getaddrinfo(): ")
-            .append(::gai_strerror(s));
+    struct addrinfo *result;
+    int s = ::getaddrinfo(interface.empty() ? NULL : interface.c_str(),
+            port.c_str(), &hints, &result);
+    if (s != 0) {
+        std::ostringstream os;
+        os << "getaddrinfo("
+            << "address=" << interface << ", "
+            << "port=" << port << "): "
+            << ::gai_strerror(s);
+        throw os.str();
+    }
+
+    close();
 
     /* getaddrinfo() returns a list of address structures.
        Try each address until we successfully connect(2).
@@ -109,87 +114,88 @@ TCPSocket::TCPSocket(const std::string &bindaddr):
        and) try the next address. */
 
     const char* errfunc = 0;
-    for (rp = result; rp != NULL; rp = rp->ai_next) {
-        sfd = ::socket(rp->ai_family, rp->ai_socktype, rp->ai_protocol);
-        if (sfd == -1)
+    for (struct addrinfo* rp = result;
+            rp and !errfunc and fd < 0; rp = rp->ai_next) {
+
+        fd = ::socket(rp->ai_family, rp->ai_socktype, rp->ai_protocol);
+        if (fd < 0)
             continue;
 
         // Reuse port
         int optval = 1;
-        if (::setsockopt(sfd,
+        if (::setsockopt(fd,
                     SOL_SOCKET, SO_REUSEADDR, &optval, sizeof(optval))) {
             errfunc = "setsockopt";
-            goto out;
         }
-
-        if (!::bind(sfd, rp->ai_addr, rp->ai_addrlen)) {
-            parseIpAddr(rp->ai_addr, &localIp, &localPort);
-            log_debug("LocalAddr=%s", getAddr().c_str());
-            break;                  /* Success */
+        else if (!::bind(fd, rp->ai_addr, rp->ai_addrlen)) {
+            if (!::listen(fd, backlog)) {
+                addr = *rp->ai_addr;
+            }
+            else {
+                errfunc = "listen";
+            }
         }
-
-        ::close(sfd);
-        sfd = -1;
-    }
-
-    if (sfd >= 0 and ::listen(sfd, backlog)) {
-        errfunc = "listen";
-        goto out;
+        else
+            close();
     }
 
     ::freeaddrinfo(result);
 
-    return;
+    if (errfunc)
+        throw std::string(errfunc).append("(): ").append(::strerror(errno));
 
-out:
-    int errno_ = errno;
-    ::freeaddrinfo(result);
-    ::close(sfd);
-    sfd = -1;
-
-    throw std::string(errfunc).append("(): ").append(::strerror(errno_));
+    return fd >= 0;
 }
 
 /////////////////////////////////////////////////////////////////////////////
-TCPSocket::~TCPSocket()
+void TCPSocket::close()
 {
-    ::close(sfd);
+    if (fd >= 0)
+        ::close(fd);
+    fd = -1;
 }
 
 /////////////////////////////////////////////////////////////////////////////
 TCPSocket::operator bool() const
 {
-    return sfd >= 0;
+    return fd >= 0;
 }
 
 /////////////////////////////////////////////////////////////////////////////
 bool TCPSocket::isPendingConnection()
 {
+    if (fd < 0)
+        return false;
+
     fd_set readfds;
     FD_ZERO(&readfds);
-    FD_SET(sfd, &readfds);
-    return ::select(sfd + 1, &readfds, 0, 0, 0) > 0;
+    FD_SET(fd, &readfds);
+    return ::select(fd + 1, &readfds, 0, 0, 0) > 0;
 }
 
 /////////////////////////////////////////////////////////////////////////////
 int TCPSocket::accept(struct sockaddr *peer, socklen_t *len)
 {
-    int rv = ::accept(sfd, peer, len);
+    int rv = ::accept(fd, peer, len);
     return rv >= 0 ? rv : -errno;
-}
-
-/////////////////////////////////////////////////////////////////////////////
-std::string TCPSocket::getAddr(char sep) const
-{
-    std::ostringstream os;
-    os << localPort;
-    return localIp + sep + os.str();
 }
 
 /////////////////////////////////////////////////////////////////////////////
 void TCPSocket::reject()
 {
     ::close(accept(0, 0));
+}
+
+/////////////////////////////////////////////////////////////////////////////
+std::string TCPSocket::getAddr(char sep) const
+{
+    std::string host;
+    uint16_t port;
+    parseIpAddr(&addr, &host, &port);
+
+    std::ostringstream os;
+    os << port;
+    return host + sep + os.str();
 }
 
 /////////////////////////////////////////////////////////////////////////////

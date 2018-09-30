@@ -67,14 +67,16 @@ Server::Server(const PdServ::Main *main, const PdServ::Config &config):
         // It is difficult to multi-host in future using separate host and
         // port configurations. It is better to use one configuration
         // parameter, 'bindaddr' instead.
-        host = config["bindhost"].toString();
-        port = config["port"].toUInt();
+        const std::string host = config["bindhost"].toString();
+        const std::string port = config["port"].toString();
 
-        if (port or !host.empty())
+        if (!port.empty() or !host.empty()) {
             LOG4CPLUS_WARN_STR(log,
                     LOG4CPLUS_TEXT(
                         "'bindhost' and 'port' are deprecated. "
                         "Use 'bindaddr' instead."));
+            bindaddr = host + ':' + port;
+        }
     }
 
     itemize = config["splitvectors"].toUInt();
@@ -220,6 +222,67 @@ void Server::initial()
 {
     LOG4CPLUS_INFO_STR(log, LOG4CPLUS_TEXT("Initializing MSR server"));
     _active = true;
+
+    // Split bindaddr into interface and port
+    std::string port, interface;
+    size_t colon = bindaddr.rfind(':');
+    if (colon == std::string::npos) {
+        // No colon specified, assume bindaddr specifies port only
+        port = bindaddr;
+    }
+    else {
+        // split interface:port
+        interface = bindaddr.substr(0, colon);
+        port = bindaddr.substr(colon+1);
+    }
+
+    server = new net::TCPSocket;
+
+    if (port.empty()) {
+        for (uint16_t portnum = 2345; portnum; ++portnum) {
+            if (listenTo(interface, toString(portnum)))
+                return;
+
+            // Increment port and try again
+            LOG4CPLUS_INFO(log,
+                    LOG4CPLUS_TEXT("Port ") << portnum
+                    << LOG4CPLUS_TEXT(" is busy. Trying next one..."));
+        }
+
+        LOG4CPLUS_ERROR(log,
+                LOG4CPLUS_TEXT("Could not find any valid port to bind to"));
+    }
+    else if(!listenTo(interface, port)) {
+        LOG4CPLUS_ERROR(log,
+                LOG4CPLUS_TEXT("Port in \"")
+                << LOG4CPLUS_STRING_TO_TSTRING(bindaddr)
+                << LOG4CPLUS_TEXT("\" already in use"));
+    }
+}
+
+/////////////////////////////////////////////////////////////////////////////
+// Returns:
+//      1: successful
+//      0: could not connect because port is in use
+//     -1: some error occurred
+int Server::listenTo(const std::string& interface, const std::string& port)
+{
+    try {
+        if (!server->listenTo(interface, port, 5))
+            return 0;
+
+        LOG4CPLUS_INFO(log,
+                LOG4CPLUS_TEXT("Server started on ")
+                << LOG4CPLUS_STRING_TO_TSTRING(server->getAddr()));
+
+        return 1;
+    }
+    catch (const std::string& s) {
+        LOG4CPLUS_ERROR(log,
+                LOG4CPLUS_TEXT("Socket failure: ")
+                << LOG4CPLUS_STRING_TO_TSTRING(s));
+        return -1;
+    }
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -238,65 +301,6 @@ void Server::final()
 /////////////////////////////////////////////////////////////////////////////
 void Server::run()
 {
-    bool portSpecified = !bindaddr.empty() or port > 0;
-    std::string addr;
-
-    // Check port
-    if (!portSpecified)
-        port = 2345;
-
-    // Default host
-    if (host.empty())
-        host = "::";    // IPv6 any address
-
-    do {
-        // Select method to specify address to bind to
-        if (bindaddr.empty())
-            addr = host + ':' + toString(port);
-        else
-            addr = bindaddr;
-
-        log_debug("bindaddr=%s", addr.c_str());
-
-        try {
-            server = new net::TCPSocket(addr);
-        }
-        catch (std::string& s) {
-            LOG4CPLUS_ERROR(log,
-                    LOG4CPLUS_TEXT("Socket failure on address ")
-                    << LOG4CPLUS_STRING_TO_TSTRING(addr)
-                    << LOG4CPLUS_C_STR_TO_TSTRING(" :")
-                    << LOG4CPLUS_STRING_TO_TSTRING(s));
-            return;
-        }
-
-        // Bread out of loop if socket is successful
-        if (*server) {
-            LOG4CPLUS_INFO(log,
-                    LOG4CPLUS_TEXT("Server started on ")
-                    << LOG4CPLUS_STRING_TO_TSTRING(addr));
-            break;
-        }
-
-        // Don't need server any more
-        delete server;
-        server = 0;
-
-        // Stop trying if port was specified
-        if (portSpecified) {
-            LOG4CPLUS_ERROR(log,
-                    LOG4CPLUS_TEXT("Unable to bind to addr ")
-                    << LOG4CPLUS_STRING_TO_TSTRING(addr));
-            return;
-        }
-
-        // Increment port and try again
-        LOG4CPLUS_INFO(log,
-                LOG4CPLUS_TEXT("Port ") << port
-                << LOG4CPLUS_TEXT(" is busy. Trying next one..."));
-        ++port;
-    } while (true);
-
     while (server->isPendingConnection()) {
         if (sessions.size() == maxConnections) {
             server->reject();
@@ -311,7 +315,7 @@ void Server::run()
         }
         catch (int p_errno) {
             LOG4CPLUS_FATAL(log,
-                    LOG4CPLUS_TEXT("Socket failure: ")
+                    LOG4CPLUS_TEXT("Socket failure on accept(): ")
                     << LOG4CPLUS_C_STR_TO_TSTRING(::strerror(p_errno)));
         }
     }

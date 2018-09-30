@@ -45,49 +45,51 @@ int main(int argc, char **argv)
 {
     Counter counter;
 
-    if (argc < 2)
+    if (argc < 3)
         return 0;
 
+    net::TCPSocket socket;
     try {
-        net::TCPSocket socket(argv[1]);
-        struct timeval time = {0,0};
-        std::queue<struct timeval> timerconnectqueue;
-
-        while (socket and socket.isPendingConnection()) {
-            if (counter < 20) {
-                cout << "accept" << endl;
-                try {
-                    new session(&socket, counter);
-                }
-                catch (int i) {
-                    cout << i << ::strerror(i) << endl;
-                }
-
-                ::gettimeofday(&time, 0);
-                timerconnectqueue.push(time);
-                time.tv_sec -= 1;
-                while (timercmp(&timerconnectqueue.front(), &time, <))
-                    timerconnectqueue.pop();
-
-                if (timerconnectqueue.size() > 10) {
-                    timersub(&timerconnectqueue.back(),
-                            &timerconnectqueue.front(),
-                            &time);
-                    pthread::Thread::sleep(
-                            time.tv_sec * 1000 + time.tv_usec/1000);
-                }
-            }
-            else {
-                cout << "rejecting" << endl;
-                socket.reject();
-            }
-        }
+        if (!socket.listenTo(argv[1], argv[2], 5))
+            return 0;
     }
     catch (std::string& s) {
         cout << s << endl;
         return 1;
     }
 
+    struct timeval time = {0,0};
+    std::queue<struct timeval> timerconnectqueue;
+
+    while (socket.isPendingConnection()) {
+        if (counter < 20) {
+            cout << "accept" << endl;
+            try {
+                new session(&socket, counter);
+            }
+            catch (int i) {
+                cout << i << ::strerror(i) << endl;
+            }
+
+            ::gettimeofday(&time, 0);
+            timerconnectqueue.push(time);
+            time.tv_sec -= 1;
+            while (timercmp(&timerconnectqueue.front(), &time, <))
+                timerconnectqueue.pop();
+
+            if (timerconnectqueue.size() > 10) {
+                timersub(&timerconnectqueue.back(),
+                        &timerconnectqueue.front(),
+                        &time);
+                pthread::Thread::sleep(
+                        time.tv_sec * 1000 + time.tv_usec/1000);
+            }
+        }
+        else {
+            cout << "rejecting" << endl;
+            socket.reject();
+        }
+    }
 
     return 0;
 }
