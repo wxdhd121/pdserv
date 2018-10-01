@@ -30,8 +30,7 @@
 Event::Event( Main *main, const char* path,
         size_t nelem, const char * const *messages):
     PdServ::Event(path, nelem, messages),
-    main(main),
-    state(nelem)
+    main(main)
 {
 }
 

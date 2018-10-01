@@ -24,8 +24,6 @@
 #ifndef LIB_EVENT
 #define LIB_EVENT
 
-#include <vector>
-
 #include "../Event.h"
 
 class Main;
@@ -40,16 +38,6 @@ class Event: public PdServ::Event {
 
         void set(size_t element, Priority prio, const timespec *t);
         void reset(size_t element, const timespec *t);
-
-    private:
-
-        struct data {
-            bool value;
-            struct timespec setTime;
-            struct timespec resetTime;
-        };
-
-        std::vector<data> state;
 };
 
 #endif //LIB_EVENT
