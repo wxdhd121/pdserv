@@ -225,8 +225,8 @@ int Main::setup()
         }
 
         FD_SET(terminatePipe, &fds);
-        delay.tv_sec = 1;
-        delay.tv_usec = 0;
+        delay.tv_sec = 0;
+        delay.tv_usec = 50000;  // 20Hz
         rv = ::select(terminatePipe + 1, &fds, 0, 0, &delay);
     } while (!(rv or ipc_error));
 
