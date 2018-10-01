@@ -11,8 +11,8 @@ using namespace std;
 typedef pthread::AtomicCounter<int> Counter;
 
 struct session: net::TCPSession {
-    session(net::TCPSocket *socket, Counter &c):
-        net::TCPSession(socket), counter(c) {
+    session(net::TCPServer *server, Counter &c):
+        TCPSession(server), counter(c) {
         ++counter;
         detach();
     }
@@ -20,6 +20,14 @@ struct session: net::TCPSession {
         sleep(100);
         --counter;
 //        cout << __func__ << this << endl;
+    }
+
+    void initial() {
+        sleep(10);
+        cout << "start session " << this << endl;
+    }
+    void final() {
+        cout << "end session " << this << endl;
     }
 
     void run() {
@@ -48,9 +56,9 @@ int main(int argc, char **argv)
     if (argc < 3)
         return 0;
 
-    net::TCPSocket socket;
+    net::TCPServer server(5);
     try {
-        if (!socket.listenTo(argv[1], argv[2], 5))
+        if (!server.listenTo(argv[1], argv[2]))
             return 0;
     }
     catch (std::string& s) {
@@ -61,11 +69,15 @@ int main(int argc, char **argv)
     struct timeval time = {0,0};
     std::queue<struct timeval> timerconnectqueue;
 
-    while (socket.isPendingConnection()) {
+    while (server.isPendingConnection()) {
         if (counter < 20) {
-            cout << "accept" << endl;
             try {
-                new session(&socket, counter);
+                session* s = new session(&server, counter);
+                cout
+                    << "accept "
+                    << s->getAddr()
+                    << ' ' << s->getPeerName()
+                    << endl;
             }
             catch (int i) {
                 cout << i << ::strerror(i) << endl;
@@ -87,7 +99,7 @@ int main(int argc, char **argv)
         }
         else {
             cout << "rejecting" << endl;
-            socket.reject();
+            server.reject();
         }
     }
 

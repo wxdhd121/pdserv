@@ -41,36 +41,6 @@
 
 using namespace net;
 
-#define MAX(a,b) ((a) > (b) ? (a) : (b))
-
-/////////////////////////////////////////////////////////////////////////////
-/////////////////////////////////////////////////////////////////////////////
-void parseIpAddr(const struct sockaddr *sa, std::string *ip, uint16_t *port)
-{
-    // Select sinX_addr field and set port number depending on address family
-    char ipstr[MAX(INET6_ADDRSTRLEN, INET_ADDRSTRLEN) + 1];
-    void *addr = 0;
-    switch (sa->sa_family) {
-        case AF_INET:
-            {
-                struct sockaddr_in *s = (struct sockaddr_in*)sa;
-                addr = &s->sin_addr;
-                *port = ntohs(s->sin_port);
-            }
-            break;
-        case AF_INET6:
-            {
-                struct sockaddr_in6 *s = (struct sockaddr_in6*)sa;
-                addr = &s->sin6_addr;
-                *port = ntohs(s->sin6_port);
-            }
-            break;
-    }
-
-    if (addr and ::inet_ntop(sa->sa_family, addr, ipstr, sizeof ipstr))
-        *ip = ipstr;
-}
-
 /////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////
 TCPSocket::TCPSocket(): fd(-1)
@@ -88,7 +58,7 @@ bool TCPSocket::listenTo(
         const std::string& interface, const std::string& port, int backlog)
 {
     struct addrinfo hints;
-    ::memset(&hints, 0, sizeof(struct addrinfo));
+    ::memset(&hints, 0, sizeof hints);
     hints.ai_family = interface.empty() ? AF_INET : AF_UNSPEC;
     hints.ai_socktype = SOCK_STREAM; /* TCP socket */
     hints.ai_protocol = 0;           /* Any protocol */
@@ -124,7 +94,7 @@ bool TCPSocket::listenTo(
         // Reuse port
         int optval = 1;
         if (::setsockopt(fd,
-                    SOL_SOCKET, SO_REUSEADDR, &optval, sizeof(optval))) {
+                    SOL_SOCKET, SO_REUSEADDR, &optval, sizeof optval)) {
             errfunc = "setsockopt";
         }
         else if (!::bind(fd, rp->ai_addr, rp->ai_addrlen)) {
@@ -162,36 +132,76 @@ TCPSocket::operator bool() const
 }
 
 /////////////////////////////////////////////////////////////////////////////
-bool TCPSocket::isPendingConnection()
+bool TCPSocket::readable(struct timeval *timeout) const
 {
-    if (fd < 0)
-        return false;
-
     fd_set readfds;
     FD_ZERO(&readfds);
     FD_SET(fd, &readfds);
-    return ::select(fd + 1, &readfds, 0, 0, 0) > 0;
+    return ::select(fd + 1, &readfds, 0, 0, timeout) > 0;
 }
 
 /////////////////////////////////////////////////////////////////////////////
-int TCPSocket::accept(struct sockaddr *peer, socklen_t *len)
+std::string TCPSocket::accept(TCPSocket* server)
 {
-    int rv = ::accept(fd, peer, len);
-    return rv >= 0 ? rv : -errno;
+    struct sockaddr_storage sa;
+    socklen_t len = sizeof sa;
+    struct sockaddr* addr = (struct sockaddr*)&sa;
+
+    fd = ::accept(server->fd, addr, &len);
+    if (fd < 0)
+        throw std::string("accept() on ")
+            .append(server->getAddr())
+            .append(": ")
+            .append(strerror(errno));
+
+    this->addr = *addr;
+
+    // Set server FQDN
+    char host[NI_MAXHOST];
+    if (!::getnameinfo(addr, len,
+                host, NI_MAXHOST, 0, 0, NI_NUMERICSERV))
+        return host;
+
+    return "Unknown";
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void TCPSocket::reject()
+std::string TCPSocket::reject()
 {
-    ::close(accept(0, 0));
+    TCPSocket s;
+    std::string name = s.accept(this);
+
+    return s.getAddr().append(" (").append(name).append(1,')');
 }
 
 /////////////////////////////////////////////////////////////////////////////
 std::string TCPSocket::getAddr(char sep) const
 {
     std::string host;
-    uint16_t port;
-    parseIpAddr(&addr, &host, &port);
+    uint16_t port = 0;
+
+    switch (addr.sa_family) {
+        case AF_INET:
+            {
+                struct sockaddr_in *s = (struct sockaddr_in*)&addr;
+                char str[INET_ADDRSTRLEN];
+                if (::inet_ntop(AF_INET, &s->sin_addr, str, sizeof str)) {
+                    host = str;
+                    port = ntohs(s->sin_port);
+                }
+            }
+            break;
+        case AF_INET6:
+            {
+                struct sockaddr_in6 *s = (struct sockaddr_in6*)&addr;
+                char str[INET6_ADDRSTRLEN];
+                if (::inet_ntop(AF_INET6, &s->sin6_addr, str, sizeof str)) {
+                    host = str;
+                    port = ntohs(s->sin6_port);
+                }
+            }
+            break;
+    }
 
     std::ostringstream os;
     os << port;
@@ -199,46 +209,53 @@ std::string TCPSocket::getAddr(char sep) const
 }
 
 /////////////////////////////////////////////////////////////////////////////
-/////////////////////////////////////////////////////////////////////////////
-TCPSession::TCPSession(TCPSocket *socket)
+ssize_t TCPSocket::readData(void *buf, size_t len)
 {
-    struct sockaddr_storage sa;
-    socklen_t len;
-
-    len = sizeof sa;
-    fd = socket->accept((struct sockaddr*)&sa, &len);
-    if (fd < 0)
-        throw static_cast<int>(errno);
-
-//    len = sizeof sa;
-//    if (::getpeername(fd, (struct sockaddr*)&sa, &len))
-//        return;
-
-    peerIp = "Unknown";
-    peerPort = 0;
-    parseIpAddr((struct sockaddr*)&sa, &peerIp, &peerPort);
-    log_debug("PeerAddr=%s", getPeerAddr().c_str());
-
-    // Set server FQDN
-    peerName = "Unknown";
-    char host[NI_MAXHOST];
-    if (!::getnameinfo((struct sockaddr*)&sa, len,
-                host, NI_MAXHOST, 0, 0, NI_NUMERICSERV))
-        peerName = host;
+    int rv = ::read(fd, buf, len);
+    return rv >= 0 ? rv : -errno;;
 }
 
 /////////////////////////////////////////////////////////////////////////////
-TCPSession::~TCPSession()
+ssize_t TCPSocket::writeData(const void *buf, size_t len)
 {
-    ::close(fd);
+    int rv = ::write(fd, buf, len);
+    return rv >= 0 ? rv : -errno;;
 }
 
 /////////////////////////////////////////////////////////////////////////////
-std::string TCPSession::getPeerAddr(char sep) const
+/////////////////////////////////////////////////////////////////////////////
+TCPServer::TCPServer(int backlog): backlog(backlog)
 {
-    std::ostringstream os;
-    os << peerPort;
-    return peerIp + sep + os.str();
+}
+
+/////////////////////////////////////////////////////////////////////////////
+bool TCPServer::listenTo(
+        const std::string& interface, const std::string& port)
+{
+    return TCPSocket::listenTo(interface, port, backlog);
+}
+
+/////////////////////////////////////////////////////////////////////////////
+bool TCPServer::isPendingConnection(int msec)
+{
+    struct timeval timeout;
+    timeout.tv_sec = msec / 1000;
+    timeout.tv_usec = 1000*(msec - 1000*timeout.tv_sec);
+
+    return readable(msec < 0 ? 0 : &timeout);
+}
+
+/////////////////////////////////////////////////////////////////////////////
+std::string TCPServer::reject()
+{
+    return TCPSocket::reject();
+}
+
+/////////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////
+TCPSession::TCPSession(TCPServer *server)
+{
+    peerName = accept(server);
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -254,22 +271,17 @@ bool TCPSession::isPendingRead(int msec) const
     timeval.tv_sec = msec / 1000;
     timeval.tv_usec = (msec - timeval.tv_sec*1000) * 1000;
 
-    fd_set readfds;
-    FD_ZERO(&readfds);
-    FD_SET(fd, &readfds);
-    return ::select(fd + 1, &readfds, 0, 0, &timeval) > 0;
+    return readable(msec < -1 ? 0 : &timeval);
 }
 
 /////////////////////////////////////////////////////////////////////////////
 ssize_t TCPSession::readData(void *buf, size_t len)
 {
-    int rv = ::read(fd, buf, len);
-    return rv >= 0 ? rv : -errno;;
+    return TCPSocket::readData(buf, len);
 }
 
 /////////////////////////////////////////////////////////////////////////////
 ssize_t TCPSession::writeData(const void *buf, size_t len)
 {
-    int rv = ::write(fd, buf, len);
-    return rv >= 0 ? rv : -errno;;
+    return TCPSocket::writeData(buf, len);
 }

@@ -29,7 +29,7 @@
 #include <string>
 #include <log4cplus/logger.h>
 
-#include "../TCP.h"
+#include "../PThread.h"
 #include "../SessionStatistics.h"
 #include "../Config.h"
 #include "../DataType.h"
@@ -41,6 +41,10 @@ namespace PdServ {
     class Parameter;
     class Signal;
     class Variable;
+}
+
+namespace net {
+    class TCPServer;
 }
 
 namespace MsrProto {
@@ -112,7 +116,7 @@ class Server: public pthread::Thread {
 
         mutable pthread::Mutex mutex;
 
-        net::TCPSocket *server;
+        net::TCPServer *server;
 
         // Reimplemented from pthread::Thread
         void initial();

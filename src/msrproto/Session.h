@@ -78,7 +78,7 @@ class Session:
     public net::TCPSession,
     public PdServ::Session {
     public:
-        Session( Server *s, net::TCPSocket *socket);
+        Session( Server *s, net::TCPServer* tcp);
         ~Session();
 
         void broadcast(Session *s, const struct timespec& ts,

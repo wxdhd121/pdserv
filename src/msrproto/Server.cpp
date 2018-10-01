@@ -236,7 +236,7 @@ void Server::initial()
         port = bindaddr.substr(colon+1);
     }
 
-    server = new net::TCPSocket;
+    server = new net::TCPServer(5);
 
     if (port.empty()) {
         for (uint16_t portnum = 2345; portnum; ++portnum) {
@@ -268,7 +268,7 @@ void Server::initial()
 int Server::listenTo(const std::string& interface, const std::string& port)
 {
     try {
-        if (!server->listenTo(interface, port, 5))
+        if (!server->listenTo(interface, port))
             return 0;
 
         LOG4CPLUS_INFO(log,
@@ -292,8 +292,14 @@ void Server::final()
 
     _active = false;
 
-    while (!sessions.empty())
+    while (true) {
+        {
+            pthread::MutexLock lock(mutex);
+            if (sessions.empty())
+                break;
+        }
         Thread::sleep(100);
+    }
 
     LOG4CPLUS_INFO_STR(log, LOG4CPLUS_TEXT("Exiting MSR server"));
 }
@@ -302,21 +308,26 @@ void Server::final()
 void Server::run()
 {
     while (server->isPendingConnection()) {
+        pthread::MutexLock lock(mutex);
+
         if (sessions.size() == maxConnections) {
-            server->reject();
+            std::string name = server->reject();
+            LOG4CPLUS_WARN(log,
+                    LOG4CPLUS_TEXT("Maximum connection count reached. "
+                        "Rejecting client connection attempt from ")
+                    << LOG4CPLUS_STRING_TO_TSTRING(name));
             continue;
         }
 
         try {
             LOG4CPLUS_DEBUG_STR(log,
                     LOG4CPLUS_TEXT("New client connection"));
-            pthread::MutexLock lock(mutex);
             sessions.insert(new Session(this, server));
         }
-        catch (int p_errno) {
+        catch (const std::string& s) {
             LOG4CPLUS_FATAL(log,
-                    LOG4CPLUS_TEXT("Socket failure on accept(): ")
-                    << LOG4CPLUS_C_STR_TO_TSTRING(::strerror(p_errno)));
+                    LOG4CPLUS_TEXT("Socket failure: ")
+                    << LOG4CPLUS_STRING_TO_TSTRING(s));
         }
     }
 }

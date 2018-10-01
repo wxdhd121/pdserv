@@ -37,49 +37,62 @@ namespace net {
     // Open a server socket.
     class TCPSocket {
         public:
+            // Returns: true if file descriptor is valid
+            operator bool() const;
+
+            // return: string <IP><sep><port> of listen socket
+            std::string getAddr(char sep = ':') const;
+
+        protected:
             /// Constructor
             TCPSocket();
             ~TCPSocket();
+
+            void close();
 
             // Returns success
             // throws std::string() on error
             bool listenTo(
                     const std::string& interface, const std::string& port,
                     int backlog);
-            void close();
 
-            // Returns: true on successful bind()
-            operator bool() const;
+            // return: string of remote host
+            // thows: std::string on error
+            std::string accept(TCPSocket* server);
 
-            // Returns: true if a client connects to server
-            bool isPendingConnection();
-            
-            // Reject connection request
-            void reject();
-            
-            // return: string <IP><sep><port> of listen socket
-            std::string getAddr(char sep = ':') const;
+            std::string reject();
 
-            // Accept connection request.
-            //
-            // Returns: file descriptor of open file. Must be ::close()'d by
-            // client
-            int accept(struct sockaddr *, socklen_t *);
+            bool readable(struct timeval *timeout) const;
+            ssize_t readData (      void *buf, size_t len);
+            ssize_t writeData(const void *buf, size_t len);
 
         private:
             int fd;
             struct sockaddr addr;
     };
 
-    class TCPSession: public pthread::Thread {
+    class TCPServer: public TCPSocket {
+        public:
+            TCPServer(int backlog);
+
+            // Returns success
+            // throws std::string() on error
+            bool listenTo(
+                    const std::string& interface, const std::string& port);
+
+            bool isPendingConnection(int msec = -1);
+            std::string reject();
+
+        private:
+            int backlog;
+    };
+
+    class TCPSession: public pthread::Thread, public TCPSocket {
         public:
             // Accept a connection
-            // throws: int on error; value is taken from errno
-            TCPSession(TCPSocket *);
-            virtual ~TCPSession();
-
-            // return: string <IP><sep><port> of peer
-            std::string getPeerAddr(char sep = ':') const;
+            // throws: std::string on error
+            TCPSession(TCPServer *);
+            virtual ~TCPSession() {}
 
             // return: reverse DNS lookup peer name
             std::string getPeerName() const;
@@ -100,10 +113,6 @@ namespace net {
             ssize_t writeData(const void *buf, size_t len);
 
         private:
-            int fd;
-
-            std::string peerIp;
-            uint16_t peerPort;
             std::string peerName;
     };
 }

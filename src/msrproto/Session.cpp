@@ -50,8 +50,8 @@
 using namespace MsrProto;
 
 /////////////////////////////////////////////////////////////////////////////
-Session::Session( Server *server, net::TCPSocket *socket):
-    TCPSession(socket),
+Session::Session( Server *server, net::TCPServer* tcp):
+    TCPSession(tcp),
     PdServ::Session(server->main, server->log), server(server),
     xmlstream(static_cast<PdServ::Session*>(this))
 {
@@ -98,9 +98,9 @@ void Session::getSessionStatistics(PdServ::SessionStatistics &stats) const
 {
     std::ostringstream os;
     if (remoteHostName.empty())
-        stats.remote = getPeerAddr();
+        stats.remote = getAddr();
     else
-        stats.remote = remoteHostName + " (" + getPeerAddr() +')';
+        stats.remote = remoteHostName + " (" + getAddr() +')';
     stats.client = client;
     stats.countIn = inBytes;
     stats.countOut = outBytes;
@@ -159,7 +159,7 @@ void Session::initial()
 {
     TCPSession::initial();
 
-    log4cplus::getNDC().push(LOG4CPLUS_STRING_TO_TSTRING(getPeerAddr()));
+    log4cplus::getNDC().push(LOG4CPLUS_STRING_TO_TSTRING(getAddr()));
 
     LOG4CPLUS_INFO(server->log,
             LOG4CPLUS_TEXT("New session from ")
@@ -834,7 +834,7 @@ XmlElement Session::createElement(const char* name)
 ///////////////////////////////////////////////////////////////////////////
 std::string Session::peerAddr(char sep) const
 {
-    return getPeerAddr(sep);
+    return getAddr(sep);
 }
 
 ///////////////////////////////////////////////////////////////////////////
