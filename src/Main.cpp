@@ -561,7 +561,7 @@ void Main::newEvent(Event* event,
         eventPtr = eventList.begin();
 
     log4cplus::LogLevel log_prio;
-    switch (eventPtr->priority) {
+    switch (priority) {
         case PdServ::Event::Emergency:
         case PdServ::Event::Alert:
         case PdServ::Event::Critical:
