@@ -28,6 +28,7 @@
 #include <list>
 #include <string>
 #include <vector>
+#include <stdint.h>
 #include <log4cplus/logger.h>
 
 #include "PThread.h"
@@ -89,8 +90,8 @@ class Main {
         virtual void cleanup(const Session *session) const;
         virtual Config config(const char* section) const = 0;
 
-        EventData getEvent(Session* session) const;
-        EventData getEventHistory(Session* session) const;
+        EventData getEvent(uint32_t id) const;
+        uint32_t getCurrentEventId() const;
 
         // Setting a parameter has various steps:
         // 1) client calls parameter->setValue(session, ...)
@@ -115,8 +116,7 @@ class Main {
         unsigned int setupPersistent();
 
         void newEvent(Event* event,
-                size_t element, bool state, Event::Priority prio,
-                const struct timespec* time);
+                size_t element, int state, const struct timespec* time);
 
         // virtual functions to be implemented in derived classes
         virtual void initializeParameter(Parameter* p,
@@ -135,6 +135,7 @@ class Main {
         std::vector<EventData>::iterator eventPtr;
 
         mutable pthread::RWLock eventMutex;
+        uint32_t eventSeqNo;
 
         const log4cplus::Logger parameterLog;
         const log4cplus::Logger eventLog;

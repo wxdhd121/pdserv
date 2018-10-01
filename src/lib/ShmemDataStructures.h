@@ -53,8 +53,7 @@ struct Pdo {
 struct EventData {
     PdServ::Event *event;
     size_t index;
-    PdServ::Event::Priority priority;
-    bool state;
+    int state;  // -1: reset; >=0 Event::Priority
     timespec time;
 };
 

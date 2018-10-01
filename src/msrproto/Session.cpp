@@ -77,6 +77,7 @@ Session::Session( Server *server, net::TCPServer* tcp):
     quiet = false;
     polite = false;
     aicDelay = 0;
+    eventId = main->getCurrentEventId();
 
     xmlstream.imbue(std::locale::classic());
 
@@ -301,7 +302,8 @@ void Session::run()
                 it != subscriptionManager.end(); ++it)
             (*it)->rxPdo(quiet);
 
-        while (Event::toXml(this, main->getEvent(this)));
+        while (Event::toXml(this, main->getEvent(eventId)))
+            eventId++;
     }
 }
 
@@ -543,10 +545,11 @@ void Session::readParamValues(const XmlParser* /*parser*/)
 /////////////////////////////////////////////////////////////////////////////
 void Session::messageHistory(const XmlParser* parser)
 {
-    unsigned int limit = 1;
-    parser->getUnsigned("limit", limit);
+    unsigned num;
+    uint32_t seqNo =
+        parser->getUnsigned("seq", num) ? num : (eventId-1);
 
-    while (limit-- and Event::toXml(this, main->getEventHistory(this)));
+    Event::toXml(this, main->getEvent(seqNo));
 }
 
 /////////////////////////////////////////////////////////////////////////////

@@ -27,6 +27,7 @@
 #include <string>
 #include <ctime>
 #include <vector>
+#include <stdint.h>
 
 namespace PdServ {
 
@@ -49,6 +50,7 @@ class Event {
 
         std::vector<struct timespec> setTime;
         std::vector<struct timespec> resetTime;
+        std::vector<Priority> priority;
 
         const size_t nelem;
         const char * const * message;
@@ -60,6 +62,7 @@ struct EventData {
     EventData();
 
     const Event* event;
+    uint32_t seqNo;
     size_t index;
     Event::Priority priority;
     bool state;

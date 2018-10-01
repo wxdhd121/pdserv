@@ -105,6 +105,7 @@ class Session:
         std::ostream xmlstream;
 
         std::string commandId;
+        uint32_t eventId;
 
         // Protection for inter-session communication
         pthread::Mutex mutex;

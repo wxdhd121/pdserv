@@ -219,7 +219,7 @@ int Main::setup()
 
         while (eventData != *eventDataWp) {
             newEvent(eventData->event, eventData->index,
-                    eventData->state, eventData->priority, &eventData->time);
+                    eventData->state, &eventData->time);
             if (++eventData == eventDataEnd)
                 eventData = eventDataStart;
         }
@@ -341,8 +341,7 @@ void Main::setEvent(Event* event,
     struct EventData *eventData = *eventDataWp;
     eventData->event = event;
     eventData->index = element;
-    eventData->priority = prio;
-    eventData->state = 1;
+    eventData->state = prio;
     eventData->time  = *time;
 
     if (++eventData == eventDataEnd)
@@ -359,7 +358,7 @@ void Main::resetEvent(Event* event,
     struct EventData *eventData = *eventDataWp;
     eventData->event = event;
     eventData->index = element;
-    eventData->state = 0;
+    eventData->state = -1;
     eventData->time  = *time;
 
     if (++eventData == eventDataEnd)

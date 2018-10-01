@@ -39,6 +39,7 @@ Event::Event(const char *path, size_t nelem, const char * const *messages):
     path(path),
     setTime(nelem),
     resetTime(nelem),
+    priority(nelem),
     nelem(nelem),
     message(messages)
 {

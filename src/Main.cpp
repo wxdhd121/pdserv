@@ -538,21 +538,28 @@ void Main::savePersistent()
 
 /////////////////////////////////////////////////////////////////////////////
 void Main::newEvent(Event* event,
-        size_t index, bool state, Event::Priority priority,
-        const struct timespec* time)
+        size_t index, int i_state, const struct timespec* time)
 {
     pthread::WriteLock lock(eventMutex);
+    bool state = i_state >= 0;
 
+    Event::Priority priority;
     if (state) {
         static const timespec zero = {0,0};
 
+        priority = static_cast<Event::Priority>(i_state);
+
         event->setTime[index] = *time;
         event->resetTime[index] = zero;
+        event->priority[index] = priority;
     }
-    else
+    else {
         event->resetTime[index] = *time;
+        priority = event->priority[index];
+    }
 
     eventPtr->event = event;
+    eventPtr->seqNo = eventSeqNo++;
     eventPtr->index = index;
     eventPtr->state = state;
     eventPtr->priority = priority;
@@ -604,57 +611,31 @@ void Main::newEvent(Event* event,
 }
 
 /////////////////////////////////////////////////////////////////////////////
-EventData Main::getEvent(Session* session) const
+EventData Main::getEvent(uint32_t seqNo) const
 {
     pthread::ReadLock lock(eventMutex);
+    static const EventData nullEvent;
 
-    std::vector<EventData>::const_iterator it =
-        eventList.begin() + session->eventId;
-    if (it == eventPtr) {
-        static const EventData nullEvent;
-        return nullEvent;
-    }
+    uint32_t diff = seqNo - eventList.front().seqNo;
+    if (diff > eventList.size())
+        diff += eventList.size();
 
-    if (++session->eventId == eventList.size())
-        session->eventId = 0;
-
-    return *it;
+    const EventData& event = eventList[diff];
+    return (eventSeqNo != seqNo
+            and diff < eventList.size() and event.seqNo == seqNo)
+        ? event : nullEvent;
 }
 
 /////////////////////////////////////////////////////////////////////////////
-EventData Main::getEventHistory(Session* session) const
+uint32_t Main::getCurrentEventId() const
 {
     pthread::ReadLock lock(eventMutex);
-
-    std::vector<EventData>::const_iterator it = eventList.begin()
-        + (session->eventHistoryId
-                ? session->eventHistoryId
-                : eventList.size())
-        - 1;
-
-    // If session->eventHistoryId points to eventPtr, history is finished
-    if (it->time > session->eventHistoryTime or !it->time) {
-        static const EventData nullEvent;
-        return nullEvent;
-    }
-
-    session->eventHistoryId = it - eventList.begin();
-    session->eventHistoryTime = it->time;
-
-    return *it;
+    return eventSeqNo;
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Main::prepare(Session* session) const
+void Main::prepare(Session* /*session*/) const
 {
-    pthread::ReadLock lock(eventMutex);
-
-    session->eventId = eventPtr - eventList.begin();
-    session->eventHistoryId = session->eventId;
-    size_t ptr = 
-        (session->eventHistoryId ? session->eventHistoryId : eventList.size())
-        - 1;
-    session->eventHistoryTime = eventList[ptr].time;
 }
 
 /////////////////////////////////////////////////////////////////////////////
