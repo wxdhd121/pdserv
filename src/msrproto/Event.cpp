@@ -42,6 +42,7 @@ bool Event::toXml(Session* session, const PdServ::EventData& eventData)
         if (event->nelem > 1)
             XmlElement::Attribute(msg, "index") << eventData.index;
         XmlElement::Attribute(msg, "seq") << eventData.seqNo;
+        XmlElement::Attribute(msg, "prio") << int(eventData.priority);
         XmlElement::Attribute(msg, "time") << eventData.time;
         if (eventData.state
                 and event->message and event->message[eventData.index])

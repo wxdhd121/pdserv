@@ -549,6 +549,9 @@ void Session::messageHistory(const XmlParser* parser)
     uint32_t seqNo =
         parser->getUnsigned("seq", num) ? num : (eventId-1);
 
+    if (seqNo == eventId)
+        return;
+
     Event::toXml(this, main->getEvent(seqNo));
 }
 
@@ -599,6 +602,11 @@ void Session::remoteHost(const XmlParser* parser)
     if (parser->find("access"))
         writeAccess = parser->isEqual("access", "allow")
             or parser->isTrue("access");
+
+    if (parser->isTrue("history")) {
+        // Send out the latest message
+        Event::toXml(this, main->getEvent(eventId-1));
+    }
 
     // Check whether stream should be polite, i.e. not send any data
     // when not requested by the client.
