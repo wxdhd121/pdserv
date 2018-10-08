@@ -48,6 +48,7 @@ class Event {
 
         const std::string path;
 
+        std::vector<uint32_t> seqNo;
         std::vector<struct timespec> setTime;
         std::vector<struct timespec> resetTime;
         std::vector<Priority> priority;

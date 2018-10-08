@@ -37,6 +37,7 @@ EventData::EventData()
 ////////////////////////////////////////////////////////////////////////////
 Event::Event(const char *path, size_t nelem, const char * const *messages):
     path(path),
+    seqNo(nelem),
     setTime(nelem),
     resetTime(nelem),
     priority(nelem),

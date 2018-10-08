@@ -189,6 +189,7 @@ void Session::initial()
             ",tls"
 #endif
             << ",login" << (main->loginMandatory() ? "=mandatory" : "")
+            << ",eventid=" << eventId;
             ;
         XmlElement::Attribute(greeting, "recievebufsize") << 100000000;
     }
@@ -545,14 +546,26 @@ void Session::readParamValues(const XmlParser* /*parser*/)
 /////////////////////////////////////////////////////////////////////////////
 void Session::messageHistory(const XmlParser* parser)
 {
-    unsigned num;
-    uint32_t seqNo =
-        parser->getUnsigned("seq", num) ? num : (eventId-1);
+    uint32_t seqNo;
+    if (parser->getUnsigned("seq", seqNo)) {
+        if (parser->isTrue("initiate")) {
+            typedef std::list<PdServ::EventData> EventList;
+            EventList list;
 
-    if (seqNo == eventId)
-        return;
+            main->getActiveEvents(&list, seqNo);
 
-    Event::toXml(this, main->getEvent(seqNo));
+            if (list.empty() and main->getCurrentEventId() == seqNo)
+                Event::toXml(this, main->getEvent(seqNo-1));
+            else {
+                for (EventList::iterator it = list.begin();
+                        it != list.end(); ++it)
+                    Event::toXml(this, *it);
+            }
+        }
+        else
+            Event::toXml(this, main->getEvent(seqNo));
+    }
+
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -602,11 +615,6 @@ void Session::remoteHost(const XmlParser* parser)
     if (parser->find("access"))
         writeAccess = parser->isEqual("access", "allow")
             or parser->isTrue("access");
-
-    if (parser->isTrue("history")) {
-        // Send out the latest message
-        Event::toXml(this, main->getEvent(eventId-1));
-    }
 
     // Check whether stream should be polite, i.e. not send any data
     // when not requested by the client.

@@ -35,6 +35,9 @@
 #include <sys/time.h>   // gettimeofday()
 #include <dirent.h>     // opendir(), readdir()
 #include <iomanip>      // std::setw(), std::setfill()
+#include <algorithm>    // std::copy()
+#include <iterator>     // std::back_inserter()
+#include <set>
 
 #undef USE_GETTEXT
 #ifdef USE_GETTEXT
@@ -550,6 +553,7 @@ void Main::newEvent(Event* event,
         priority = static_cast<Event::Priority>(i_state);
 
         event->setTime[index] = *time;
+        event->seqNo[index] = eventSeqNo;
         event->resetTime[index] = zero;
         event->priority[index] = priority;
     }
@@ -608,6 +612,42 @@ void Main::newEvent(Event* event,
         os << ' ' << LOG4CPLUS_C_STR_TO_TSTRING(gettext(event->message[index]));
 
     eventLog.log(log_prio, os.str());
+}
+
+struct HistSort {
+    bool operator()(const PdServ::EventData& a, const PdServ::EventData& b) {
+        return int(a.seqNo - b.seqNo) < 0;
+    }
+};
+
+/////////////////////////////////////////////////////////////////////////////
+void Main::getActiveEvents(std::list<EventData>* list, uint32_t seqNo) const
+{
+    pthread::ReadLock lock(eventMutex);
+
+    typedef std::set<EventData, HistSort> EventDataSet;
+    EventDataSet set;
+
+    typedef std::list<const Event*> EventList;
+    EventList events = getEvents();
+    for (EventList::iterator it = events.begin(); it != events.end(); ++it) {
+        const Event* e = *it;
+        for (size_t i = 0; i < e->nelem; ++i) {
+            if (e->setTime[i].tv_sec and !e->resetTime[i].tv_sec
+                    and int(e->seqNo[i] - seqNo) < 0) {
+                EventData d;
+                d.event = e;
+                d.seqNo = e->seqNo[i];
+                d.index = i;
+                d.priority = e->priority[i];
+                d.state = true;
+                d.time = e->setTime[i];
+                set.insert(d);
+            }
+        }
+    }
+
+    std::copy(set.begin(), set.end(), std::back_inserter(*list));
 }
 
 /////////////////////////////////////////////////////////////////////////////
