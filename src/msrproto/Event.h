@@ -26,10 +26,6 @@
 
 #include "../Event.h"
 
-namespace PdServ {
-    struct EventData;
-}
-
 namespace MsrProto {
 
 class Session;

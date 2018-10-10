@@ -25,6 +25,7 @@
 #define MAIN_H
 
 #include <map>
+#include <set>
 #include <list>
 #include <string>
 #include <vector>
@@ -130,10 +131,15 @@ class Main {
                 const char* buf, size_t offset, size_t count) = 0;
 
     private:
-        std::vector<EventData> eventList;
+        struct EventInstance;
 
-        // eventPtr points to the next event that will be written
-        std::vector<EventData>::iterator eventPtr;
+        EventInstance* eventPtr;
+        std::vector<EventInstance> eventInstance;
+        std::set<EventInstance*> danglingInstances;
+
+        typedef std::vector<EventInstance*> EventInstanceVector;
+        typedef std::map<Event*, EventInstanceVector*> EventInstanceMap;
+        EventInstanceMap eventMap;
 
         mutable pthread::RWLock eventMutex;
         uint32_t eventSeqNo;
@@ -153,6 +159,7 @@ class Main {
 
         void consoleLogging();
         void syslogLogging();
+        const EventInstance* m_getEventInstance(uint32_t seqNo) const;
 
         void setupAccessControl(const Config&);
         bool m_loginMandatory;

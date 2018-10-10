@@ -77,18 +77,59 @@ log4cplus::Logger tlsLogger;
 using namespace PdServ;
 
 /////////////////////////////////////////////////////////////////////////////
-bool operator> (const struct timespec& t1, const struct timespec& t2)
+inline bool operator== (const struct timespec& t1, const struct timespec& t2)
 {
-    return (t2.tv_sec or t2.tv_nsec)
-        and (t1.tv_sec > t2.tv_sec
-                or (t1.tv_sec == t2.tv_sec and t1.tv_nsec > t2.tv_nsec));
+    return t1.tv_sec == t2.tv_sec and t1.tv_nsec == t2.tv_nsec;
+}
+
+inline bool operator< (const struct timespec& t1, const struct timespec& t2)
+{
+    return (t1.tv_sec < t2.tv_sec
+                or (t1.tv_sec == t2.tv_sec and t1.tv_nsec < t2.tv_nsec));
 }
 
 /////////////////////////////////////////////////////////////////////////////
-bool operator! (const struct timespec& t)
+inline bool operator! (const struct timespec& t)
 {
     return !(t.tv_sec or t.tv_nsec);
 }
+
+/////////////////////////////////////////////////////////////////////////////
+struct Main::EventInstance {
+    PdServ::Event* event;
+    size_t index;
+    Event::Priority priority;
+    uint32_t seqNo;
+    struct timespec time;
+    bool state;
+
+    bool operator()(const EventInstance* a, const EventInstance* b) const {
+        return a->time < b->time
+            or (a->time == b->time and int(a->seqNo - b->seqNo) < 0);
+    }
+
+    operator EventData() const {
+        EventData d = {
+            this->event,
+            this->seqNo,
+            this->index,
+            this->priority,
+            this->state,
+            this->time
+        };
+        return d;
+    }
+
+    friend std::ostream& operator<<(std::ostream& os, const EventInstance& i) {
+        os
+            << i.event
+            << ' ' << i.index
+            << ' ' << i.priority
+            << ' ' << i.seqNo
+            << ' ' << i.state;
+        return os;
+    }
+};
 
 namespace std {
     std::ostream& operator<< (std::ostream& os, const timespec& ts)
@@ -125,6 +166,13 @@ Main::~Main()
 #ifdef GNUTLS_FOUND
     destroyTLS();
 #endif
+    for (std::set<EventInstance*>::iterator it = danglingInstances.begin();
+            it != danglingInstances.end(); ++it)
+        delete *it;
+
+    for (EventInstanceMap::iterator it = eventMap.begin();
+            it != eventMap.end(); ++it)
+        delete it->second;
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -135,15 +183,8 @@ void Main::setupLogging()
 #endif
 
     unsigned int history = config("eventhistory").toUInt(100);
-    eventList.resize(history);
-    eventPtr = eventList.begin();
-
-    // Set up a sentinel for getEventHistory() to indicate end of list
-    {
-        struct timespec& t = eventList.rbegin()->time;
-        t.tv_sec = 0;
-        t.tv_nsec = 0;
-    }
+    eventInstance.resize(history);
+    eventPtr = &eventInstance[0];
 
     if (config("logging")) {
         typedef std::basic_istringstream<log4cplus::tchar> tistringstream;
@@ -544,32 +585,53 @@ void Main::newEvent(Event* event,
         size_t index, int i_state, const struct timespec* time)
 {
     pthread::WriteLock lock(eventMutex);
+
     bool state = i_state >= 0;
+    EventInstanceVector*& vec = eventMap[event];
+    if (!vec)
+        vec = new EventInstanceVector(event->nelem);
 
-    Event::Priority priority;
-    if (state) {
-        static const timespec zero = {0,0};
+    EventInstance*& instance = vec->at(index);
 
-        priority = static_cast<Event::Priority>(i_state);
+    if (!state and !instance)
+        return;
 
-        event->setTime[index] = *time;
-        event->seqNo[index] = eventSeqNo;
-        event->resetTime[index] = zero;
-        event->priority[index] = priority;
+    Event::Priority priority = state
+        ? static_cast<Event::Priority>(i_state)
+        : instance->priority;
+
+    // Check whether instance has been outcast from eventInstance and
+    // lives in separate memory
+    if (instance
+            and instance != m_getEventInstance(instance->seqNo)) {
+        danglingInstances.erase(instance);
+        delete instance;
     }
-    else {
-        event->resetTime[index] = *time;
-        priority = event->priority[index];
+
+    // Let instance point to new event
+    instance = state ? eventPtr : 0;
+
+    // Make sure that the event in history list has been reset.
+    // Otherwise separate it out and make it dangling
+    if (eventPtr->event and eventPtr->state) {
+        EventInstance*& instPtrRef =
+            eventMap[eventPtr->event]->at(eventPtr->index);
+        if (instPtrRef == eventPtr) {
+            instPtrRef = new EventInstance;
+            *instPtrRef = *eventPtr;
+            danglingInstances.insert(instPtrRef);
+        }
     }
 
     eventPtr->event = event;
-    eventPtr->seqNo = eventSeqNo++;
     eventPtr->index = index;
-    eventPtr->state = state;
     eventPtr->priority = priority;
+    eventPtr->seqNo = eventSeqNo++;
     eventPtr->time = *time;
-    if (++eventPtr == eventList.end())
-        eventPtr = eventList.begin();
+    eventPtr->state = state;
+
+    if (eventPtr++ == &eventInstance.back())
+        eventPtr = &eventInstance.front();
 
     log4cplus::LogLevel log_prio;
     switch (priority) {
@@ -609,61 +671,64 @@ void Main::newEvent(Event* event,
         os << '[' << index << ']';
 
     if (state and event->message and event->message[index])
-        os << ' ' << LOG4CPLUS_C_STR_TO_TSTRING(gettext(event->message[index]));
+        os << ' '
+            << LOG4CPLUS_C_STR_TO_TSTRING(gettext(event->message[index]));
 
     eventLog.log(log_prio, os.str());
 }
 
-struct HistSort {
-    bool operator()(const PdServ::EventData& a, const PdServ::EventData& b) {
-        return int(a.seqNo - b.seqNo) < 0;
-    }
-};
+/////////////////////////////////////////////////////////////////////////////
+const Main::EventInstance* Main::m_getEventInstance(uint32_t seqNo) const
+{
+    size_t ptr = size_t(seqNo) - eventInstance.front().seqNo;
+    size_t len = eventInstance.size();
+
+    if (ptr >= len)
+        ptr += len;
+
+    return ptr < len ? &eventInstance[ptr] : 0;
+}
 
 /////////////////////////////////////////////////////////////////////////////
 void Main::getActiveEvents(std::list<EventData>* list, uint32_t seqNo) const
 {
     pthread::ReadLock lock(eventMutex);
 
-    typedef std::set<EventData, HistSort> EventDataSet;
+    // A set of sorted instances
+    typedef std::set<const EventInstance*, EventInstance> EventDataSet;
     EventDataSet set;
 
-    typedef std::list<const Event*> EventList;
-    EventList events = getEvents();
-    for (EventList::iterator it = events.begin(); it != events.end(); ++it) {
-        const Event* e = *it;
-        for (size_t i = 0; i < e->nelem; ++i) {
-            if (e->setTime[i].tv_sec and !e->resetTime[i].tv_sec
-                    and int(e->seqNo[i] - seqNo) < 0) {
-                EventData d;
-                d.event = e;
-                d.seqNo = e->seqNo[i];
-                d.index = i;
-                d.priority = e->priority[i];
-                d.state = true;
-                d.time = e->setTime[i];
-                set.insert(d);
-            }
+    for (EventInstanceMap::const_iterator it = eventMap.begin();
+            it != eventMap.end(); ++it) {
+        const EventInstanceVector* vec = it->second;
+        for (EventInstanceVector::const_iterator it2 = vec->begin();
+                it2 != vec->end(); ++it2) {
+            const EventInstance* instance = *it2;
+
+            if (instance and instance->state
+                    and int32_t(instance->seqNo - seqNo) < 0)
+                set.insert(instance);
         }
     }
 
-    std::copy(set.begin(), set.end(), std::back_inserter(*list));
+    // Add last event as well
+    const EventInstance* last = m_getEventInstance(seqNo-1);
+    if (last)
+        set.insert(last);
+
+    for (EventDataSet::iterator it = set.begin(); it != set.end(); ++it)
+        list->push_back(**it);
 }
 
 /////////////////////////////////////////////////////////////////////////////
 EventData Main::getEvent(uint32_t seqNo) const
 {
     pthread::ReadLock lock(eventMutex);
-    static const EventData nullEvent;
+    static EventData nullEvent;
 
-    uint32_t diff = seqNo - eventList.front().seqNo;
-    if (diff > eventList.size())
-        diff += eventList.size();
+    const EventInstance* e = m_getEventInstance(seqNo);
 
-    const EventData& event = eventList[diff];
-    return (eventSeqNo != seqNo
-            and diff < eventList.size() and event.seqNo == seqNo)
-        ? event : nullEvent;
+    return e and e->event and e->seqNo == seqNo ? *e : nullEvent;
 }
 
 /////////////////////////////////////////////////////////////////////////////

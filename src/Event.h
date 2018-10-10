@@ -26,15 +26,9 @@
 
 #include <string>
 #include <ctime>
-#include <vector>
 #include <stdint.h>
 
 namespace PdServ {
-
-class Session;
-class SessionTask;
-class Config;
-class Event;
 
 class Event {
     public:
@@ -48,11 +42,6 @@ class Event {
 
         const std::string path;
 
-        std::vector<uint32_t> seqNo;
-        std::vector<struct timespec> setTime;
-        std::vector<struct timespec> resetTime;
-        std::vector<Priority> priority;
-
         const size_t nelem;
         const char * const * message;
 
@@ -60,8 +49,6 @@ class Event {
 };
 
 struct EventData {
-    EventData();
-
     const Event* event;
     uint32_t seqNo;
     size_t index;

@@ -37,6 +37,7 @@
 #include "../Signal.h"
 #include "../Parameter.h"
 #include "../DataType.h"
+#include "../Event.h"
 
 #include "Session.h"
 #include "Server.h"
@@ -548,7 +549,7 @@ void Session::messageHistory(const XmlParser* parser)
 {
     uint32_t seqNo;
     if (parser->getUnsigned("seq", seqNo)) {
-        if (parser->isTrue("initiate")) {
+        if (parser->isTrue("init")) {
             typedef std::list<PdServ::EventData> EventList;
             EventList list;
 
