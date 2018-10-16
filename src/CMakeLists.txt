@@ -173,15 +173,16 @@ ADD_LIBRARY( ${PROJECT_NAME} SHARED
 # Library target properties
 SET_TARGET_PROPERTIES ( ${PROJECT_NAME} PROPERTIES
     COMPILE_DEFINITIONS "${DEFS}"
-    SOVERSION "${MAJOR_VERSION}.${MINOR_VERSION}"
     CLEAN_DIRECT_OUTPUT 1)
-IF (DEFINED Package_HG_ID)
+IF (DEFINED Package_HG_ID AND NOT USESOVERSION)
     # When installing from hg repository, use the repository id as version
     # information. This makes tracking easier
+    MESSAGE("Setting library version to ${Package_HG_ID}")
     SET_TARGET_PROPERTIES ( ${PROJECT_NAME} PROPERTIES
         VERSION ${Package_HG_ID})
 ELSE()
     SET_TARGET_PROPERTIES ( ${PROJECT_NAME} PROPERTIES
+        SOVERSION "${MAJOR_VERSION}.${MINOR_VERSION}"
         VERSION "${MAJOR_VERSION}.${MINOR_VERSION}.${PATCH_LEVEL}")
 ENDIF()
 IF (CMAKE_USE_PTHREADS_INIT)

@@ -34,6 +34,11 @@
 #       -DCMAKE_INSTALL_LIBDIR=<${CMAKE_INSTALL_PREFIX}/lib>
 #       -DCMAKE_INSTALL_DOCDIR=<${CMAKE_INSTALL_PREFIX}/share/doc/pdserv>
 #
+#  When a mercurial directory is detected, the library name will be set
+#  to the repository ID. This prevents incompatabilites during development
+#  and/or intermediate versions. To disable this, set
+#       -DUSESOVERSION=1
+#  
 #  For debugging, use
 #
 #       -DCMAKE_BUILD_TYPE=Debug|Release|RelWithDebInfo|MinSizeRel
@@ -155,6 +160,8 @@ SET  (PDS_DEBUG ${DEBUG})
 if (DEBUG)
     string(LENGTH "${PROJECT_SOURCE_DIR}/src/" SRC_PATH_LENGTH)
 endif (DEBUG)
+
+OPTION ( USESOVERSION "Set soversion to MAJOR.MINOR" OFF )
 
 CONFIGURE_FILE (
     "${PROJECT_SOURCE_DIR}/config.h.in"
