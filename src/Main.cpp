@@ -603,13 +603,11 @@ void Main::newEvent(Event* event,
     // Check whether instance has been outcast from eventInstance and
     // lives in separate memory
     if (instance
-            and instance != m_getEventInstance(instance->seqNo)) {
+            and (instance < &eventInstance.front()
+                or instance > &eventInstance.back())) {
         danglingInstances.erase(instance);
         delete instance;
     }
-
-    // Let instance point to new event
-    instance = state ? eventPtr : 0;
 
     // Make sure that the event in history list has been reset.
     // Otherwise separate it out and make it dangling
@@ -622,6 +620,9 @@ void Main::newEvent(Event* event,
             danglingInstances.insert(instPtrRef);
         }
     }
+
+    // Let instance point to new event
+    instance = state ? eventPtr : 0;
 
     eventPtr->event = event;
     eventPtr->index = index;
@@ -690,7 +691,7 @@ const Main::EventInstance* Main::m_getEventInstance(uint32_t seqNo) const
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Main::getActiveEvents(std::list<EventData>* list, uint32_t seqNo) const
+void Main::getActiveEvents(std::list<EventData>* list) const
 {
     pthread::ReadLock lock(eventMutex);
 
@@ -705,14 +706,13 @@ void Main::getActiveEvents(std::list<EventData>* list, uint32_t seqNo) const
                 it2 != vec->end(); ++it2) {
             const EventInstance* instance = *it2;
 
-            if (instance and instance->state
-                    and int32_t(instance->seqNo - seqNo) < 0)
+            if (instance and instance->state)
                 set.insert(instance);
         }
     }
 
     // Add last event as well
-    const EventInstance* last = m_getEventInstance(seqNo-1);
+    const EventInstance* last = m_getEventInstance(eventSeqNo-1);
     if (last)
         set.insert(last);
 

@@ -29,11 +29,13 @@
 namespace MsrProto {
 
 class Session;
+class XmlElement;
 
 class Event {
     public:
         static bool toXml(Session* session,
-                const PdServ::EventData& eventData);
+                const PdServ::EventData& eventData,
+                XmlElement* parent = 0);
 
     private:
         static const char* levelString(PdServ::Event::Priority p);

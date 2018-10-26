@@ -29,14 +29,16 @@
 using namespace MsrProto;
 
 /////////////////////////////////////////////////////////////////////////////
-bool Event::toXml(Session* session, const PdServ::EventData& eventData)
+bool Event::toXml(Session* session, const PdServ::EventData& eventData,
+        XmlElement* parent)
 {
     const PdServ::Event* event = eventData.event;
 
     if (event) {
         const char* tag =
             eventData.state ? levelString(eventData.priority) : "reset";
-        XmlElement msg(session->createElement(tag));
+        XmlElement msg(
+                parent ? parent->createChild(tag) : session->createElement(tag));
 
         XmlElement::Attribute(msg, "name").setEscaped(event->path);
         if (event->nelem > 1)

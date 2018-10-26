@@ -91,7 +91,7 @@ class Main {
         virtual void cleanup(const Session *session) const;
         virtual Config config(const char* section) const = 0;
 
-        void getActiveEvents(std::list<EventData>*, uint32_t seqNo) const;
+        void getActiveEvents(std::list<EventData>*) const;
         EventData getEvent(uint32_t id) const;
         uint32_t getCurrentEventId() const;
 

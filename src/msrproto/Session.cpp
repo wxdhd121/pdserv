@@ -548,25 +548,23 @@ void Session::readParamValues(const XmlParser* /*parser*/)
 void Session::messageHistory(const XmlParser* parser)
 {
     uint32_t seqNo;
-    if (parser->getUnsigned("seq", seqNo)) {
-        if (parser->isTrue("init")) {
-            typedef std::list<PdServ::EventData> EventList;
-            EventList list;
 
-            main->getActiveEvents(&list, seqNo);
+    if (parser->isTrue("active")) {
+        // <message_history>
+        //   ... list of all active messages
+        // </message_history>
+        typedef std::list<PdServ::EventData> EventList;
+        EventList list;
 
-            if (list.empty() and main->getCurrentEventId() == seqNo)
-                Event::toXml(this, main->getEvent(seqNo-1));
-            else {
-                for (EventList::iterator it = list.begin();
-                        it != list.end(); ++it)
-                    Event::toXml(this, *it);
-            }
-        }
-        else
-            Event::toXml(this, main->getEvent(seqNo));
+        main->getActiveEvents(&list);
+
+        XmlElement xml(createElement("message_history"));
+        for (EventList::iterator it = list.begin();
+                it != list.end(); ++it)
+            Event::toXml(this, *it, &xml);
     }
-
+    else if (parser->getUnsigned("seq", seqNo))
+        Event::toXml(this, main->getEvent(seqNo));
 }
 
 /////////////////////////////////////////////////////////////////////////////
