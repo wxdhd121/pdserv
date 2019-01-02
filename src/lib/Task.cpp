@@ -343,13 +343,13 @@ void Task::update(const struct timespec *t)
 void Task::processPollRequest(const struct timespec *t)
 {
     // Rewind pointers
-    if (txPdo->data + poll->length >= txMemEnd) {
+    if (&txPdo->data + poll->length >= txMemEnd) {
         txPdo = txMemBegin;
         txPdo->type = Pdo::Empty;
         txPdo->next = 0;
     }
 
-    char *dst = txPdo->data;
+    char *dst = &txPdo->data;
 
     if (t)
         poll->time = *t;
@@ -366,7 +366,7 @@ void Task::processPollRequest(const struct timespec *t)
 
     txPdo = ptr_align<Pdo>(dst);
 
-    if (poll->addr == txMemBegin->data) {
+    if (poll->addr == &txMemBegin->data) {
         txPdo->next = 0;
         txPdo->type = Pdo::Empty;
         txMemBegin->next = txPdo;
@@ -422,14 +422,14 @@ void Task::calculateCopyList()
 {
     size_t n = std::accumulate(signalTypeCount, signalTypeCount + 4, 0);
 
-    if ((txPdo->signal + n) >= txMemEnd)
+    if ((&txPdo->signalIdx + n) >= txMemEnd)
         txPdo = txMemBegin;
 
     txPdo->next = 0;
     txPdo->type = Pdo::Empty;
     txPdo->signalListId = signalListId;
     txPdo->count = n;
-    size_t *sp = txPdo->signal;
+    size_t *sp = &txPdo->signalIdx;
     for (int i = 0; i < 4; i++) {
         for (CopyList *cl = copyList[i]; cl->src; ++cl)
             *sp++ = cl->signal->index;
@@ -449,7 +449,7 @@ void Task::calculateCopyList()
 /////////////////////////////////////////////////////////////////////////////
 void Task::copyData(const struct timespec *t)
 {
-    if ( txPdo->data + signalMemSize >= txMemEnd)
+    if ( &txPdo->data + signalMemSize >= txMemEnd)
         txPdo = txMemBegin;
 
     txPdo->next = 0;
@@ -465,7 +465,7 @@ void Task::copyData(const struct timespec *t)
     else
         txPdo->time.tv_sec = txPdo->time.tv_nsec = 0;
 
-    char *p = txPdo->data;
+    char *p = &txPdo->data;
     for (int i = 0; i < 4; ++i) {
         for (CopyList *cl = copyList[i]; cl->src; ++cl) {
             std::copy(cl->src, cl->src + cl->len, p);
@@ -474,7 +474,7 @@ void Task::copyData(const struct timespec *t)
     }
 
     txPdo->type = Pdo::Data;
-    txPdo->count = p - txPdo->data;
+    txPdo->count = p - &txPdo->data;
 
 #ifdef __GNUC__
     __sync_synchronize();       // write memory barrier
