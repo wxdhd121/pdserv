@@ -508,12 +508,12 @@ int Session::flush(bool partial)
     pbump(pbase() - buf);
 
     // Calculate EOF
-    if (state == NoTLS)
-        p_eof |= result <= 0 and result != -EAGAIN and result != -EINTR;
+    p_eof |= !result
+        or (result < 0 and (state == NoTLS
 #ifdef GNUTLS_FOUND
-    else if (gnutls_error_is_fatal(result) or !result)
-        p_eof = true;
+        or gnutls_error_is_fatal(result)
 #endif
+        ));
 
     if (!p_eof)
         return 0;
@@ -600,12 +600,12 @@ std::streamsize Session::xsgetn(char* s, std::streamsize n)
         return result;
 
     // Calculate EOF
-    if (state == NoTLS)
-        p_eof |= result <= 0 and result != -EAGAIN and result != -EINTR;
+    if (!result or state == NoTLS
 #ifdef GNUTLS_FOUND
-    else if (gnutls_error_is_fatal(result) or !result)
-        p_eof = true;
+            or gnutls_error_is_fatal(result)
 #endif
+       )
+        p_eof = true;
 
     // Interpret EOF
     if (p_eof) {
