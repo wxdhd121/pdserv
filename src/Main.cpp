@@ -1071,6 +1071,12 @@ void Main::parseCertConfigItem(log4cplus::Logger& logger, Config config,
 }
 
 /////////////////////////////////////////////////////////////////////////////
+bool Main::tlsReady() const
+{
+    return tls;
+}
+
+/////////////////////////////////////////////////////////////////////////////
 void Main::initTlsSessionData(gnutls_session_t session,
         const Blacklist** blacklist) const
 {

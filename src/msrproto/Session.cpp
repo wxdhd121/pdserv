@@ -187,7 +187,7 @@ void Session::initial()
         XmlElement::Attribute(greeting, "version") << MSR_VERSION;
         XmlElement::Attribute(greeting, "features") << MSR_FEATURES
 #ifdef GNUTLS_FOUND
-            ",tls"
+            << (main->tlsReady() ? ",tls" : "")
 #endif
             << ",login" << (main->loginMandatory() ? "=mandatory" : "")
             << ",eventid=" << eventId;

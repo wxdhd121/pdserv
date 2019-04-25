@@ -403,6 +403,9 @@ int Session::startTLS()
 
     state = InitTLS;
 
+    LOG4CPLUS_INFO_STR(log,
+            LOG4CPLUS_TEXT("Started TLS handshake"));
+
     return 0;
 #else
     return -1;
@@ -569,9 +572,17 @@ std::streamsize Session::xsgetn(char* s, std::streamsize n)
             state = RunTLS;
             sync();
 
+            {
+                char *info = gnutls_session_get_desc(tls_session);
+                LOG4CPLUS_INFO(log,
+                        LOG4CPLUS_TEXT("TLS handshake finished: ")
+                        << LOG4CPLUS_C_STR_TO_TSTRING(info)
+                        );
+                gnutls_free(info);
+            }
+
             // return successfully if there is no data available
-            n = gnutls_record_check_pending(tls_session);
-            if (!n)
+            if (!gnutls_record_check_pending(tls_session))
                 return 0;
 
             /* FALLTHRU */
@@ -598,7 +609,13 @@ std::streamsize Session::xsgetn(char* s, std::streamsize n)
 
     // Interpret EOF
     if (p_eof) {
-        if (!result)
+        if (!result
+#ifdef GNUTLS_FOUND
+                or result == GNUTLS_E_PREMATURE_TERMINATION
+                or result == GNUTLS_E_UNEXPECTED_PACKET_LENGTH
+                or result == GNUTLS_E_SESSION_EOF
+#endif
+                )
             LOG4CPLUS_INFO_STR(log,
                     LOG4CPLUS_TEXT("Client closed connection"));
         else if (state == NoTLS)
@@ -817,6 +834,7 @@ ssize_t Session::gnutls_pull_func(
     if (result >= 0)
         return result;
 
+    // Session::read() returns a negative value for errno
     gnutls_transport_set_errno (session->tls_session, -result);
 
     return -1;

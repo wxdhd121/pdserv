@@ -76,6 +76,7 @@ class Main {
         bool loginMandatory() const;
 
 #ifdef GNUTLS_FOUND
+        bool tlsReady() const;
         void initTlsSessionData(gnutls_session_t,
                 const Blacklist** blacklist) const;
 #endif
