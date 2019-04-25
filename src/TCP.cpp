@@ -218,7 +218,7 @@ ssize_t TCPSocket::readData(void *buf, size_t len)
 /////////////////////////////////////////////////////////////////////////////
 ssize_t TCPSocket::writeData(const void *buf, size_t len)
 {
-    int rv = ::write(fd, buf, len);
+    int rv = ::send(fd, buf, len, MSG_NOSIGNAL);
     return rv >= 0 ? rv : -errno;;
 }
 
