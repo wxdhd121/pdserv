@@ -121,7 +121,7 @@ int Main::setup()
     struct timeval timeout, now, delay;
 
     readConfiguration();
-    setupLogging();
+    setupLogging(configFile);
     persistTimeout = setupPersistent();
 
     // Initialize library
@@ -267,6 +267,7 @@ int Main::readConfiguration()
                 << " specified in environment variable PDSERV_CONFIG: "
                 << err << std::endl;
         else {
+            configFile = env;
             log_debug("Loaded ENV config %s", env);
         }
     }
@@ -282,6 +283,7 @@ int Main::readConfiguration()
                 << std::endl;
         }
         else {
+            configFile = f;
             log_debug("Loaded default configuration file %s", f);
         }
     }

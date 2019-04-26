@@ -176,7 +176,7 @@ Main::~Main()
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Main::setupLogging()
+void Main::setupLogging(const std::string& configFile)
 {
 #ifdef PDS_DEBUG
     consoleLogging();
@@ -201,6 +201,11 @@ void Main::setupLogging()
             << LOG4CPLUS_STRING_TO_TSTRING(name)
             << LOG4CPLUS_TEXT(", Version ")
             << LOG4CPLUS_STRING_TO_TSTRING(version));
+
+    if (!configFile.empty())
+        LOG4CPLUS_INFO(log4cplus::Logger::getRoot(),
+                LOG4CPLUS_TEXT("Using configuration: ")
+                << LOG4CPLUS_STRING_TO_TSTRING(configFile));
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -667,9 +672,10 @@ void Main::newEvent(Event* event,
     if (!state)
         os << LOG4CPLUS_TEXT("RESET ");
 
-    os << LOG4CPLUS_STRING_TO_TSTRING(event->path);
+    os << '/' << LOG4CPLUS_STRING_TO_TSTRING(event->path);
     if (event->nelem > 1)
         os << '[' << index << ']';
+    os << '/' << '/';
 
     if (state and event->message and event->message[index])
         os << ' '

@@ -82,7 +82,7 @@ int Main::serve()
     struct timeval timeout, now;
     int photoPtr;
 
-    setupLogging();
+    setupLogging(std::string());
     postfork_nrt_setup();
     persistTimeout = setupPersistent();
     readPointer = ioctl(fd, RESET_BLOCKIO_RP);
