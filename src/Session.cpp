@@ -218,18 +218,54 @@ bool Session::saslProcess(
             LOG4CPLUS_TEXT("Login: result ")
             << result << ' ' << (void*)out << ' ' << outlen);
 
-    if (result != SASL_OK and result != SASL_CONTINUE) {
-        std::ostringstream os;
+    if (result == SASL_OK) {
         const char* str;
-        if (SASL_OK == sasl_getprop(conn, SASL_USERNAME, (const void**)&str)
-                and str)
-            os << str;
-        else
-            os << "unknown_user";
+        const void** strp = (const void**)&str;
+
+        const char* userName =
+            (SASL_OK == sasl_getprop(conn, SASL_USERNAME, strp) and str)
+            ? str : "unknown_user";
+
+        LOG4CPLUS_INFO(log,
+                LOG4CPLUS_TEXT("Successfully logged in ")
+                << LOG4CPLUS_C_STR_TO_TSTRING(userName));
+
+        if (log.isEnabledFor(log4cplus::DEBUG_LOG_LEVEL)) {
+            std::ostringstream os;
+
+            if (SASL_OK == sasl_getprop(conn, SASL_AUTHUSER, strp) and str)
+                os << "     authname=" << str;
+
+            if (SASL_OK == sasl_getprop(conn, SASL_MECHNAME, strp) and str)
+                os << " mechanism=" << str;
+
+            if (SASL_OK == sasl_getprop(conn, SASL_DEFUSERREALM, strp) and str)
+                os << " realm=" << str;
+
+            if (SASL_OK == sasl_getprop(conn, SASL_IPREMOTEPORT, strp) and str)
+                os << " remoteip=" << str;
+
+            log.forcedLog(log4cplus::DEBUG_LOG_LEVEL,
+                    LOG4CPLUS_STRING_TO_TSTRING(os.str()));
+        }
+    }
+    else if (result != SASL_CONTINUE) {
+        const char* str;
+        const void** sptr = (const void**)&str;
+
+        const char* userName =
+            (SASL_OK == sasl_getprop(conn, SASL_USERNAME, sptr) and str)
+            ? str : "unknown_user";
+
+        const char* authSrc =
+            (SASL_OK == sasl_getprop(conn, SASL_AUTHSOURCE, sptr) and str)
+            ? str : "unknown";
 
         LOG4CPLUS_ERROR(log,
                 LOG4CPLUS_TEXT("Login failed for user ")
-                << LOG4CPLUS_STRING_TO_TSTRING(os.str())
+                << LOG4CPLUS_C_STR_TO_TSTRING(userName)
+                << LOG4CPLUS_TEXT(" using ")
+                << LOG4CPLUS_C_STR_TO_TSTRING(authSrc)
                 << LOG4CPLUS_TEXT(": ")
                 << LOG4CPLUS_C_STR_TO_TSTRING(sasl_errdetail(conn)));
         return false;
@@ -250,33 +286,6 @@ bool Session::saslProcess(
         LOG4CPLUS_TRACE(log,
                 LOG4CPLUS_TEXT("SASL: Sending challenge ")
                 << LOG4CPLUS_STRING_TO_TSTRING(std::string(out,outlen)));
-    }
-
-    if (result == SASL_OK and !mech) {
-        std::ostringstream os;
-        const char* str;
-        const void** strp = (const void**)&str;
-
-        if (SASL_OK == sasl_getprop(conn, SASL_USERNAME, strp) and str)
-            os << str;
-        else
-            os << "unknown_user";
-
-        if (SASL_OK == sasl_getprop(conn, SASL_AUTHUSER, strp) and str)
-            os << " authname=" << str;
-
-        if (SASL_OK == sasl_getprop(conn, SASL_MECHNAME, strp) and str)
-            os << " mechanism=" << str;
-
-        if (SASL_OK == sasl_getprop(conn, SASL_DEFUSERREALM, strp) and str)
-            os << " realm=" << str;
-
-        if (SASL_OK == sasl_getprop(conn, SASL_IPREMOTEPORT, strp) and str)
-            os << " remoteip=" << str;
-
-        LOG4CPLUS_INFO(log,
-                LOG4CPLUS_TEXT("Successfully logged in ")
-                << LOG4CPLUS_STRING_TO_TSTRING(os.str()));
     }
 
     return result == SASL_OK;
