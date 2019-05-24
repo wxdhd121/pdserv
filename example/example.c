@@ -1,0 +1,362 @@
+/*****************************************************************************
+ *
+ * $Id$
+ *
+ * vim: tw=78
+ *
+ * This is a very simple single tasking example.
+ *
+ * It demonstrates:
+ *  - signals
+ *  - sub-rated signals (signal that is calculated every N-th cycle)
+ *  - parameters
+ *  - events
+ *
+ * In the cyclic calculation, an oscillator producing a sine and cosine
+ * signal with variable amplitude and frequency is calculated.
+ *
+ * With a decimation of 10 (subrating), a saw tooth signal is also produced
+ *
+ ****************************************************************************/
+
+#include "../include/pdserv.h"
+
+#include <stdio.h>
+#include <memory.h>
+#include <time.h>
+#include <pthread.h>
+#include <sys/mman.h>
+#include <getopt.h>
+#include <errno.h>
+#include <stdlib.h>
+#include <stdint.h>
+
+/****************************************************************************/
+
+#define MAX_SAFE_STACK (8 * 1024) /** The maximum stack size which is
+                                    guranteed safe to access without faulting.
+                                   */
+
+#define NSEC_PER_SEC (1000000000)
+#define DIFF_NS(A, B) (((long long) (B).tv_sec - (A).tv_sec) * NSEC_PER_SEC \
+        + (B).tv_nsec - (A).tv_nsec)
+
+/****************************************************************************/
+
+/* Command-line option variables.  */
+
+int priority = -1;      /**< Task priority, -1 means RT (maximum). */
+int daemonize = 0;      /**< Become a daemon. */
+
+
+/***************************************************************************
+ * Support functions
+ ***************************************************************************/
+
+/** Increment the time.
+ * Arguments:
+ *  - t: timespec pointer
+ *  - dt_ns: increment in nanoseconds
+ */
+struct timespec* timer_add(struct timespec *t, unsigned int dt_ns)
+{
+    t->tv_nsec += dt_ns;
+    while (t->tv_nsec >= NSEC_PER_SEC) {
+        t->tv_nsec -= NSEC_PER_SEC;
+        t->tv_sec++;
+    }
+    return t;
+}
+
+/** Return the current system time.
+ *
+ * This is a callback needed by pdserv.
+ */
+int gettime(struct timespec *time)
+{
+    return clock_gettime(CLOCK_REALTIME, time);
+}
+
+/** Cause a stack fault before entering cyclic operation.
+ */
+void stack_prefault(void)
+{
+    unsigned char dummy[MAX_SAFE_STACK];
+
+    memset(dummy, 0, MAX_SAFE_STACK);
+}
+
+/** Output the usage.
+ */
+void usage(FILE *f, const char *base_name)
+{
+    fprintf(f,
+            "Usage: %s [OPTIONS]\n"
+            "Options:\n"
+            "  --priority       -p <PRIO>  Set task priority. Default: RT.\n"
+            "  --help           -h         Show this help.\n",
+            base_name);
+}
+
+/** Get the command-line options.
+ */
+void get_options(int argc, char **argv)
+{
+    int c, arg_count;
+
+    static struct option longOptions[] = {
+        //name,           has_arg,           flag, val
+        {"priority",      required_argument, NULL, 'p'},
+        {"help",          no_argument,       NULL, 'h'},
+        {NULL,            no_argument,       NULL,   0}
+    };
+
+    do {
+        c = getopt_long(argc, argv, "p:h", longOptions, NULL);
+
+        switch (c) {
+            case 'p':
+                if (!strcmp(optarg, "RT")) {
+                    priority = -1;
+                } else {
+                    char *end;
+                    priority = strtoul(optarg, &end, 10);
+                    if (!*optarg || *end) {
+                        fprintf(stderr, "Invalid priority: %s\n", optarg);
+                        exit(1);
+                    }
+                }
+                break;
+
+            case 'h':
+                usage(stdout, argv[0]);
+                exit(0);
+
+            case '?':
+                usage(stderr, argv[0]);
+                exit(1);
+
+            default:
+                break;
+        }
+    }
+    while (c != -1);
+
+    arg_count = argc - optind;
+
+    if (arg_count) {
+        fprintf(stderr, "%s takes no arguments!\n", argv[0]);
+        usage(stderr, argv[0]);
+        exit(1);
+    }
+}
+
+int limit_test(const struct pdvariable* param,
+        void *dst, const void* src, size_t len,
+        struct timespec *time, void* priv_data)
+{
+    double value = *(double*)src;
+    double limit = *(double*)priv_data;
+    (void)time;
+    (void)param;
+
+    if (value > limit || value < -limit)
+        return -EINVAL;
+
+    memcpy(dst, src, len);
+    return 0;
+}
+
+/****************************************************************************
+ * Main function 
+ ****************************************************************************/
+int main(int argc, char **argv)
+{
+    struct pdserv* pdserv;
+    struct pdtask* pdtask;
+    struct pdevent* event;
+    unsigned int tsample_ns = (uint64_t)(0.01e9);   // 10ms
+    const char* err = NULL;
+    int running = 1;
+    double exec_time, cycle_time;
+    unsigned int overruns = 0;
+    struct timespec monotonic_time, world_time;
+    struct timespec start_time, end_time, last_start_time;
+
+    // Variables for real time task: sin/cos oscillator and saw tooth generator
+    // Parameters:
+    double omega = 1.2;
+    double omega_limit = 5.0;
+    double amplitude = 10.0;
+    // Signals:
+    double sin = 0.0, cos = 1.0;
+    double d_sin, d_cos, ampl_err;
+    uint8_t counter;
+    int decimation_counter = 1;
+    int limit_state[2] = {0,0};
+
+    get_options(argc, argv);
+
+    /////////////////////// setup pdserv //////////////////////////////
+
+    /* Create a pdserv instance */
+    if (!(pdserv = pdserv_create("PdServ Test", "1.234", gettime))) {
+        err = "Failed to init pdserv.";
+        goto out;
+    }
+
+    /* Create a task */
+    if (!(pdtask = pdserv_create_task(pdserv, 1.0e-9*tsample_ns, NULL))) {
+        err = "Failed to create task.";
+        goto out;
+    }
+
+    /* Register parameters */
+    pdserv_parameter(pdserv, "/osc/omega",
+            0666, pd_double_T, &omega, 1, 0, limit_test, &omega_limit);
+    pdserv_parameter(pdserv, "/osc/amplitude",
+            0666, pd_double_T, &amplitude, 1, 0, 0, 0);
+
+    /* Register signals */
+    pdserv_signal(pdtask, 1, "/osc/cos",
+            pd_double_T, &cos, 1, 0, 0, 0);
+    pdserv_signal(pdtask, 1, "/osc/sin",
+            pd_double_T, &sin, 1, 0, 0, 0);
+    pdserv_signal(pdtask, 1, "/osc/AmplitudeError",
+            pd_double_T, &ampl_err, 1, 0, 0, 0);
+
+    /* This signal is updated every 10th calculation cycle. This has no
+     * consequence to pdserv, it is only an indication to the clients
+     * that the signal is decimated */
+    pdserv_signal(pdtask, 10, "/SawTooth",
+            pd_uint8_T, &counter, 1, 0, 0, 0);
+
+    /* Register an event with 2 elements */
+    event = pdserv_event(pdserv, "/Limit", 2);
+    {
+        static const char *text[] = {
+            "Upper limit exceeded",
+            "Lower limit exceeded",
+        };
+        pdserv_event_set_text(event, text);
+    }
+
+    /* At this time, the setup for pdserv is finished. Up to now
+     *  - pdserv instance and pdserv tasks were created
+     *  - signals, parameters and events were registered.
+     *
+     * Now tell pdserv to prepare itself. Here it prepares the non-real time
+     * interface (network sockets), support threads, restore persistent
+     * parameters, etc
+     */
+    pdserv_prepare(pdserv);
+
+    ///////////////////// setup real time task /////////////////////////
+
+    // Only _atfter_ pdserv_prepare() was called, the real time setup, like
+    // locking memory, prefaulting the stack, setting scheduler and priority,
+    // etc, is done. This is important, otherwise the real time setup will
+    // leak into non-real time tasks which is not a good idea.
+
+    /* Lock all memory forever - prevents it from being swapped out. */
+    if (mlockall(MCL_CURRENT | MCL_FUTURE))
+        fprintf(stderr, "mlockall() failed: %s\n", strerror(errno));
+
+    /* Provoke the first stack fault before cyclic operation. */
+    stack_prefault();
+
+    /* Set task priority and scheduler. */
+    {
+        struct sched_param param = {
+            .sched_priority = (priority == -1
+                    ? sched_get_priority_max(SCHED_FIFO)
+                    : priority),
+        };
+
+        if (sched_setscheduler(0, SCHED_FIFO, &param) == -1) {
+            fprintf(stderr,
+                    "Setting SCHED_FIFO with priority %i failed: %s\n",
+                    param.sched_priority, strerror(errno));
+
+            /* Reset priority, so that sub-threads start */
+            priority = -1;
+        }
+    }
+
+    ///////////////////// cyclic task //////////////////////////////////
+
+    clock_gettime(CLOCK_MONOTONIC, &monotonic_time);
+    last_start_time = monotonic_time;
+    while (running) {
+        clock_gettime(CLOCK_MONOTONIC, &start_time);
+        clock_gettime(CLOCK_REALTIME, &world_time);
+
+        /* Calculation sin/cos oscillator at base rate */
+        ampl_err = 0.2*((sin*sin + cos*cos)/(amplitude*amplitude) - 1);
+        d_cos = -omega*sin - ampl_err*cos;
+        d_sin =  omega*cos - ampl_err*sin;
+        cos += 1.0e-9*tsample_ns*d_cos;
+        sin += 1.0e-9*tsample_ns*d_sin;
+
+        /* Sub-rating task for saw tooth */
+        if (!--decimation_counter) {
+            decimation_counter = 10;    // Reset decimation counter
+
+            ++counter;  // Sawtooth with natural wrap
+
+            // Do limit upper limit testing on saw tooth
+            if (counter > 200) {
+                if (!limit_state[0])
+                    pdserv_event_set(event, 0, ERROR_EVENT, &world_time);
+                limit_state[0] = 1;
+            }
+            else if (limit_state[0]) {
+                pdserv_event_reset(event, 0, &world_time);
+                limit_state[0] = 0;
+            }
+
+            // Do lower upper limit testing on saw tooth
+            if (counter < 20) {
+                if (!limit_state[1])
+                    pdserv_event_set(event, 1, ERROR_EVENT, &world_time);
+                limit_state[1] = 1;
+            }
+            else if (limit_state[1]) {
+                pdserv_event_reset(event, 1, &world_time);
+                limit_state[1] = 0;
+            }
+        }
+
+        /* Call at end of calculation task, so that pdserv updates itself */
+        pdserv_update(pdtask, &world_time);
+
+        /* Calculate timing statistics */
+        cycle_time = 1.0e-9 * DIFF_NS(last_start_time, start_time);
+        exec_time  = 1.0e-9 * DIFF_NS(last_start_time, end_time);
+        last_start_time = start_time;
+        pdserv_update_statistics(pdtask, exec_time, cycle_time, overruns);
+
+        timer_add(&monotonic_time, tsample_ns);  // Increment timer
+
+        clock_gettime(CLOCK_MONOTONIC, &end_time);
+
+        overruns += DIFF_NS(monotonic_time, end_time) > 0;
+
+        /* Wait for next cycle */
+        clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &monotonic_time, 0);
+    }
+
+    ///////////////////// clean up /////////////////////////////////////
+
+    /* Clean up */
+    pdserv_exit(pdserv);
+
+out:
+    if (err) {
+        fprintf(stderr, "Fatal error: %s\n", err);
+        return 1;
+    }
+    return 0;
+}
+
+/****************************************************************************/
