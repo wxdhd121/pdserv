@@ -6,6 +6,9 @@
  *
  * This is a very simple single tasking example.
  *
+ * Copyright (C) 2017,2018 Richard Hacker <lerichi at gmx dot net>
+ * License: LGPLv3
+ *
  * It demonstrates:
  *  - signals
  *  - sub-rated signals (signal that is calculated every N-th cycle)
@@ -19,17 +22,18 @@
  *
  ****************************************************************************/
 
-#include "../include/pdserv.h"
+#include <pdserv.h>     // obviously!
 
 #include <stdio.h>
-#include <memory.h>
-#include <time.h>
-#include <pthread.h>
-#include <sys/mman.h>
-#include <getopt.h>
-#include <errno.h>
-#include <stdlib.h>
 #include <stdint.h>
+#include <errno.h>
+#include <getopt.h>     // getopt()
+#include <unistd.h>     // getopt()
+#include <string.h>     // memset(), strcmp(), strerror()
+#include <time.h>       // clock_gettime(), clock_nanosleep()
+#include <sys/mman.h>   // mlockall()
+#include <sched.h>      // sched_setscheduler()
+#include <stdlib.h>     // strtoul(), exit()
 
 /****************************************************************************/
 
@@ -175,6 +179,7 @@ int main(int argc, char **argv)
     struct pdserv* pdserv;
     struct pdtask* pdtask;
     struct pdevent* event;
+    struct pdvariable* var;
     unsigned int tsample_ns = (uint64_t)(0.01e9);   // 10ms
     const char* err = NULL;
     int running = 1;
@@ -186,11 +191,16 @@ int main(int argc, char **argv)
     // Variables for real time task: sin/cos oscillator and saw tooth generator
     // Parameters:
     double omega = 1.2;
+    char enable = 1;
+    char reset = 0;
     double omega_limit = 5.0;
-    double amplitude = 10.0;
+    double amplitude_set = 10.0;
+    double ampl_limit = 20.0;
     // Signals:
-    double sin = 0.0, cos = 1.0;
-    double d_sin, d_cos, ampl_err;
+    double sin = 0.0, cos = amplitude_set;
+    double amplitude;
+    double ampl_modulation;
+    double derivative[2];
     uint8_t counter;
     int decimation_counter = 1;
     int limit_state[2] = {0,0};
@@ -214,16 +224,28 @@ int main(int argc, char **argv)
     /* Register parameters */
     pdserv_parameter(pdserv, "/osc/omega",
             0666, pd_double_T, &omega, 1, 0, limit_test, &omega_limit);
-    pdserv_parameter(pdserv, "/osc/amplitude",
-            0666, pd_double_T, &amplitude, 1, 0, 0, 0);
+    pdserv_parameter(pdserv, "/osc/amplitude/Setpoint",
+            0666, pd_double_T, &amplitude_set, 1, 0, 0, 0);
+    pdserv_parameter(pdserv, "/osc/enable",
+            0666, pd_sint8_T, &enable, 1, 0, 0, 0);
+    pdserv_parameter(pdserv, "/osc/reset",
+            0666, pd_sint8_T, &reset, 1, 0, 0, 0);
+    pdserv_parameter(pdserv, "/osc/amplitude/Limit",
+            0666, pd_double_T, &ampl_limit, 1, 0, 0, 0);
 
     /* Register signals */
     pdserv_signal(pdtask, 1, "/osc/cos",
             pd_double_T, &cos, 1, 0, 0, 0);
     pdserv_signal(pdtask, 1, "/osc/sin",
             pd_double_T, &sin, 1, 0, 0, 0);
-    pdserv_signal(pdtask, 1, "/osc/AmplitudeError",
-            pd_double_T, &ampl_err, 1, 0, 0, 0);
+    pdserv_signal(pdtask, 1, "/osc/amplitude",
+            pd_double_T, &amplitude, 1, 0, 0, 0);
+    pdserv_signal(pdtask, 1, "/osc/amplitude/Modulation",
+            pd_double_T, &ampl_modulation, 1, 0, 0, 0);
+    var = pdserv_signal(pdtask, 1, "/osc/derivative",
+            pd_double_T, derivative, 2, 0, 0, 0);
+    pdserv_set_comment(var,
+            "Derivative of [cos,sin]");
 
     /* This signal is updated every 10th calculation cycle. This has no
      * consequence to pdserv, it is only an indication to the clients
@@ -292,11 +314,35 @@ int main(int argc, char **argv)
         clock_gettime(CLOCK_REALTIME, &world_time);
 
         /* Calculation sin/cos oscillator at base rate */
-        ampl_err = 0.2*((sin*sin + cos*cos)/(amplitude*amplitude) - 1);
-        d_cos = -omega*sin - ampl_err*cos;
-        d_sin =  omega*cos - ampl_err*sin;
-        cos += 1.0e-9*tsample_ns*d_cos;
-        sin += 1.0e-9*tsample_ns*d_sin;
+        if (reset) {
+            cos = amplitude_set;
+            sin = 0.0;
+        }
+        else if (enable) {
+            // Calculate amplitude
+            amplitude = cos*cos + sin*sin;
+
+            // Amplitude error, limiting upper value (for very small
+            // amplitudes)
+            ampl_modulation = 1.0/3.1415
+                * (amplitude/amplitude_set/amplitude_set - 1);
+            if (ampl_modulation > 1.0)
+                ampl_modulation = 1.0;
+
+            // Calculate derivatives
+            derivative[0] = -omega*sin - ampl_modulation*cos;
+            derivative[1] =  omega*cos - ampl_modulation*sin;
+
+            // Integrate
+            cos += 1.0e-9*tsample_ns*derivative[0];
+            sin += 1.0e-9*tsample_ns*derivative[1];
+
+            // Check amplitude
+            if (cos >  ampl_limit) cos =  ampl_limit;
+            if (cos < -ampl_limit) cos = -ampl_limit;
+            if (sin >  ampl_limit) sin =  ampl_limit;
+            if (sin < -ampl_limit) sin = -ampl_limit;
+        }
 
         /* Sub-rating task for saw tooth */
         if (!--decimation_counter) {
