@@ -151,7 +151,10 @@ Main::Main(const std::string& name, const std::string& version):
     eventLog(log4cplus::Logger::getInstance(LOG4CPLUS_TEXT("event")))
 {
     msrproto = 0;
+
+#ifdef GNUTLS_FOUND
     tlsSessionDB = 0;
+#endif
 
 #ifdef USE_GETTEXT
     // for gettext()
