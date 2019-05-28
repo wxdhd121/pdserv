@@ -142,8 +142,10 @@ IF (UNIX)
     ADD_CUSTOM_TARGET (etags DEPENDS tags)
 ENDIF ()
 
-ADD_DEFINITIONS (-Wall -Wextra -Wno-overloaded-virtual)
-
+IF (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    ADD_COMPILE_OPTIONS (-Wall -Wextra)
+ENDIF ()
+    
 ADD_SUBDIRECTORY (src)
 ADD_SUBDIRECTORY (doc)
 
