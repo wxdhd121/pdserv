@@ -33,6 +33,9 @@
 #       -DCMAKE_INSTALL_BINDIR=<${CMAKE_INSTALL_PREFIX}/bin>
 #       -DCMAKE_INSTALL_LIBDIR=<${CMAKE_INSTALL_PREFIX}/lib>
 #       -DCMAKE_INSTALL_DOCDIR=<${CMAKE_INSTALL_PREFIX}/share/doc/pdserv>
+
+#       -DENABLE_EXAMPLE=<1>      # Compile examples
+#       -DINSTALL_EXAMPLE=<0>     # Install examples
 #
 #  When a mercurial directory is detected, the library name will be set
 #  to the repository ID. This prevents incompatabilites during development
