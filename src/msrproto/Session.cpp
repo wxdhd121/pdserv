@@ -27,6 +27,7 @@
 #include <unistd.h>     // gethostname
 #include <log4cplus/ndc.h>
 #include <log4cplus/loggingmacros.h>
+#include <endian.h>
 
 #include "config.h"
 
@@ -188,6 +189,12 @@ void Session::initial()
         XmlElement::Attribute(greeting, "features") << MSR_FEATURES
 #ifdef GNUTLS_FOUND
             << (main->tlsReady() ? ",tls" : "")
+#endif
+#if __BYTE_ORDER == __BIG_ENDIAN
+            << ",endian=big"
+#endif
+#if __BYTE_ORDER == __LITTLE_ENDIAN
+            << ",endian=little"
 #endif
             << ",login" << (main->loginMandatory() ? "=mandatory" : "")
             << ",eventid=" << eventId;
