@@ -190,13 +190,16 @@ void Session::initial()
 #ifdef GNUTLS_FOUND
             << (main->tlsReady() ? ",tls" : "")
 #endif
+            << ",eventid=" << eventId;
+            ;
+
+        XmlElement::Attribute(greeting, "endian")
 #if __BYTE_ORDER == __BIG_ENDIAN
-            << ",endian=big"
+            << "big"
 #endif
 #if __BYTE_ORDER == __LITTLE_ENDIAN
-            << ",endian=little"
+            << "little"
 #endif
-            << ",eventid=" << eventId;
             ;
 
         if (main->loginMandatory())
