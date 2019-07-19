@@ -187,10 +187,10 @@ void Session::initial()
         XmlElement::Attribute(greeting, "appversion") << main->version;
         XmlElement::Attribute(greeting, "version") << MSR_VERSION;
         XmlElement::Attribute(greeting, "features") << MSR_FEATURES
+            << ",login,history"
 #ifdef GNUTLS_FOUND
             << (main->tlsReady() ? ",tls" : "")
 #endif
-            << ",eventid=" << eventId;
             ;
 
         XmlElement::Attribute(greeting, "endian")
