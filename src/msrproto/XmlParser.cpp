@@ -331,30 +331,25 @@ bool XmlParser::isEqual(const char *name, const char *s) const
 /////////////////////////////////////////////////////////////////////////////
 bool XmlParser::isTrue(const char *name) const
 {
-    const char *value;
+    bool val;
+    return getBool(name, &val) and val;
+}
 
-    if (!(find(name, &value)))
+/////////////////////////////////////////////////////////////////////////////
+bool XmlParser::getBool(const char *name, bool* val) const
+{
+    const char *str;
+
+    if (!(find(name, &str)))
         return false;
 
     // Binary attribute, e.g <xsad sync>
-    if (!value)
-        return true;
+    *val = !(str
+            and strcasecmp(str, "1")    // Binary attribute, e.g <xsad sync="1">
+            and strcasecmp(str, "true") // Binary attribute, e.g <xsad sync="true">
+            and strcasecmp(str, "on")); // Binary attribute, e.g <xsad sync="on">
 
-    size_t len = strlen(value);
-
-    // Binary attribute, e.g <xsad sync=1>
-    if (len == 1)
-        return *value == '1';
-
-    // Binary attribute, e.g <xsad sync="true">
-    if (len == 4)
-        return !strncasecmp(value, "true", 4);
-
-    // Binary attribute, e.g <xsad sync='on'/>
-    if (len == 2)
-        return !strncasecmp(value, "on", 2);
-
-    return false;
+    return true;
 }
 
 /////////////////////////////////////////////////////////////////////////////

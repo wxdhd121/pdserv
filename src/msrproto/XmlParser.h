@@ -46,6 +46,7 @@ class XmlParser {
         bool find(const char *name, const char **value = 0) const;
         bool isEqual(const char *name, const char *s) const;
         bool isTrue(const char *name) const;
+        bool getBool(const char *name, bool* val) const;
         bool getString(const char *name, std::string &s) const;
         bool getUnsigned(const char *name, unsigned int &i) const;
         bool getUnsignedList(const char *name,
