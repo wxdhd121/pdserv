@@ -196,11 +196,17 @@ void Session::initial()
 #if __BYTE_ORDER == __LITTLE_ENDIAN
             << ",endian=little"
 #endif
-            << ",login" << (main->loginMandatory() ? "=mandatory" : "")
             << ",eventid=" << eventId;
             ;
+
+        if (main->loginMandatory())
+            XmlElement::Attribute(greeting, "login") << "mandatory";
+
         XmlElement::Attribute(greeting, "recievebufsize") << 100000000;
     }
+
+    if (main->loginMandatory())
+        authenticate(0);
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -826,9 +832,13 @@ void Session::authenticate(const XmlParser* parser)
 
     const char* mech = 0;
     const char* clientdata = 0;
+    bool logout = false;
 
-    parser->find("clientdata", &clientdata);
-    parser->find("mech", &mech);
+    if (parser) {
+        parser->find("clientdata", &clientdata);
+        parser->find("mech", &mech);
+        logout = parser->isTrue("logout");
+    }
 
     if (mech or clientdata) {
         const std::string* serverdata;
@@ -841,7 +851,7 @@ void Session::authenticate(const XmlParser* parser)
         if (serverdata)
             XmlElement::Attribute(auth, "serverdata") << *serverdata;
     }
-    else if (parser->isTrue("logout")) {
+    else if (logout) {
         saslDispose();
     }
     else {
