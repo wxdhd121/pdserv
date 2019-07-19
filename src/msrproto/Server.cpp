@@ -397,9 +397,9 @@ const Server::Channels& Server::getChannels() const
 
 /////////////////////////////////////////////////////////////////////////////
 void Server::listDir(PdServ::Session *session,
-        XmlElement& xml, const std::string& path) const
+        XmlElement& xml, const std::string& path, bool hex) const
 {
-    variableDirectory.list(session, xml, path);
+    variableDirectory.list(session, xml, path, 0, hex);
 }
 
 /////////////////////////////////////////////////////////////////////////////

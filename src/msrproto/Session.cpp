@@ -424,6 +424,8 @@ void Session::readChannel(const XmlParser* parser)
             return;
     }
 
+    bool hex = parser->isTrue("hex");
+
     // A single signal was requested
     if (c) {
         char buf[c->signal->memSize];
@@ -432,7 +434,7 @@ void Session::readChannel(const XmlParser* parser)
             ->getValue(this, buf, &time);
 
         XmlElement channel(createElement("channel"));
-        c->setXmlAttributes(channel, shortReply, rv ? 0 : buf, 16, &time);
+        c->setXmlAttributes(channel, shortReply, hex, rv ? 0 : buf, 16, &time);
 
         return;
     }
@@ -446,7 +448,7 @@ void Session::readChannel(const XmlParser* parser)
             continue;
 
         XmlElement el(channels.createChild("channel"));
-        (*it)->setXmlAttributes( el, shortReply, 0, 16, 0);
+        (*it)->setXmlAttributes( el, shortReply, false, 0, 16, 0);
     }
 }
 
@@ -458,8 +460,10 @@ void Session::listDirectory(const XmlParser* parser)
     if (!parser->find("path", &path))
         return;
 
+    bool hex = parser->isTrue("hex");
+
     XmlElement element(createElement("listing"));
-    server->listDir(this, element, path);
+    server->listDir(this, element, path, hex);
 }
 
 /////////////////////////////////////////////////////////////////////////////

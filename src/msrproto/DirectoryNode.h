@@ -44,7 +44,7 @@ class DirectoryNode {
         virtual ~DirectoryNode();
 
         void list(PdServ::Session *, XmlElement& parent,
-                const std::string& path, size_t pos = 0) const;
+                const std::string& path, size_t pos, bool hex) const;
         std::string path() const;
 
         void dump() const;

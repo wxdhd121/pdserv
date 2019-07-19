@@ -41,7 +41,7 @@ class Channel: public Variable {
                 const PdServ::DataType::DimType& dim,
                 size_t offset);
 
-        void setXmlAttributes(XmlElement&, bool shortReply,
+        void setXmlAttributes(XmlElement&, bool shortReply, bool hex,
                 const char *signalBuf, std::streamsize precision,
                 struct timespec* time) const;
 

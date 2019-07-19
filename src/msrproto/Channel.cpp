@@ -41,7 +41,7 @@ Channel::Channel(const PdServ::Signal *s, size_t index,
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Channel::setXmlAttributes( XmlElement &element, bool shortReply,
+void Channel::setXmlAttributes( XmlElement &element, bool shortReply, bool hex,
         const char *data, std::streamsize precision, struct timespec* time) const
 {
     setAttributes(element, shortReply);
@@ -67,9 +67,14 @@ void Channel::setXmlAttributes( XmlElement &element, bool shortReply,
     if (time)
         XmlElement::Attribute(element, "time") << *time;
 
-    if (data)
-        XmlElement::Attribute(element, "value").csv(this,
-                data + offset, 1, precision);
+    if (data) {
+        if (hex)
+            XmlElement::Attribute(element, "hexvalue")
+                .hexDec(data + offset, memSize);
+        else
+            XmlElement::Attribute(element, "value")
+                .csv(this, data + offset, 1, precision);
+    }
 
     if (!shortReply)
         addCompoundFields(element, dtype);

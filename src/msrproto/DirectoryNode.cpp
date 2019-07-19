@@ -204,7 +204,7 @@ void DirectoryNode::rename (const std::string* name, DirectoryNode *parent)
 
 /////////////////////////////////////////////////////////////////////////////
 void DirectoryNode::list( PdServ::Session *session, XmlElement& parent,
-        const std::string& path, size_t pos) const
+        const std::string& path, size_t pos, bool hex) const
 {
     std::string name;
     ChildMap::const_iterator it;
@@ -217,7 +217,7 @@ void DirectoryNode::list( PdServ::Session *session, XmlElement& parent,
         it = children.find(name);
         if (!name.empty()) {
             if (it != children.end())
-                it->second->list(session, parent, path, pos);
+                it->second->list(session, parent, path, pos, hex);
             return;
         }
     }
@@ -231,13 +231,13 @@ void DirectoryNode::list( PdServ::Session *session, XmlElement& parent,
             param->mainParam->getValue(session, buf, &ts);
 
             XmlElement xml(parent.createChild("parameter"));
-            param->setXmlAttributes(xml, buf, ts, 0, 0, 16);
+            param->setXmlAttributes(xml, buf, ts, 0, hex, 16);
         }
 
         const Channel *channel = dynamic_cast<const Channel   *>(it->second);
         if (channel and !channel->hidden) {
             XmlElement xml(parent.createChild("channel"));
-            channel->setXmlAttributes(xml, 0, 0, 0, 0);
+            channel->setXmlAttributes(xml, 0, hex, 0, 0, 0);
         }
 
         // If there are children, report this node as a directory
