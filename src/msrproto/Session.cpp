@@ -129,21 +129,18 @@ void Session::broadcast(Session *, const struct timespec& ts,
 {
     pthread::MutexLock lock(mutex);
 
-    if (!polite) {
-        Broadcast *b = new Broadcast;
-        b->ts = ts;
-        b->action = action;
-        b->message = message;
-        broadcastList.push_back(b);
-    }
+    Broadcast *b = new Broadcast;
+    b->ts = ts;
+    b->action = action;
+    b->message = message;
+    broadcastList.push_back(b);
 }
 
 /////////////////////////////////////////////////////////////////////////////
 void Session::setAIC(const Parameter *p)
 {
     pthread::MutexLock lock(mutex);
-    if (!polite)
-        aic.insert(p->mainParam);
+    aic.insert(p->mainParam);
 
     if (!aicDelay)
         aicDelay = 5;  // 2Hz AIC
@@ -153,8 +150,7 @@ void Session::setAIC(const Parameter *p)
 void Session::parameterChanged(const Parameter *p)
 {
     pthread::MutexLock lock(mutex);
-    if (!polite)
-        changedParameter.insert(p);
+    changedParameter.insert(p);
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -268,7 +264,16 @@ void Session::run()
         // Collect all asynchronous events while holding mutex
         ParameterSet cp;
         BroadcastList broadcastList;
-        {
+        if (polite) {
+            pthread::MutexLock lock(mutex);
+            changedParameter.clear();
+            aic.clear();
+            while (!broadcastList.empty()) {
+                delete broadcastList.front();
+                broadcastList.pop_front();
+            }
+        }
+        else {
             // Create an environment for mutex lock. This lock should be kept
             // as short as possible, and especially not when writing to the
             // output stream
@@ -639,18 +644,7 @@ void Session::remoteHost(const XmlParser* parser)
     // when not requested by the client.
     // This is used for passive clients that do not check their streams
     // on a regular basis causing the TCP stream to congest.
-    {
-        pthread::MutexLock lock(mutex);
-        polite = parser->isTrue("polite");
-        if (polite) {
-            changedParameter.clear();
-            aic.clear();
-            while (!broadcastList.empty()) {
-                delete broadcastList.front();
-                broadcastList.pop_front();
-            }
-        }
-    }
+    parser->getBool("polite", &polite);
 
     LOG4CPLUS_INFO(server->log,
             LOG4CPLUS_TEXT("Logging in ")
