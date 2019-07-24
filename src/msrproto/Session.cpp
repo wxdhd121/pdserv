@@ -266,7 +266,7 @@ void Session::run()
 
         // Collect all asynchronous events while holding mutex
         ParameterSet cp;
-        BroadcastList broadcastList;
+        BroadcastList bl;
         if (polite) {
             pthread::MutexLock lock(mutex);
             changedParameter.clear();
@@ -294,7 +294,7 @@ void Session::run()
                 }
             }
 
-            std::swap(this->broadcastList, broadcastList);
+            std::swap(broadcastList, bl);
         }
 
         // Write all asynchronous events to the client
@@ -305,8 +305,8 @@ void Session::run()
                 XmlElement::Attribute(pu, "index") << (*it)->index;
             }
 
-            for ( BroadcastList::const_iterator it = broadcastList.begin();
-                    it != broadcastList.end(); ++it) {
+            for ( BroadcastList::const_iterator it = bl.begin();
+                    it != bl.end(); ++it) {
 
                 XmlElement broadcast(createElement("broadcast"));
 
