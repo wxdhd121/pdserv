@@ -83,7 +83,7 @@ class Session:
 
         void broadcast(Session *s, const struct timespec& ts,
                 const std::string &action, const std::string &element);
-        void parameterChanged(const Parameter*);
+        bool parameterChanged(const Parameter*);
         void setAIC(const Parameter* p);
         void getSessionStatistics(PdServ::SessionStatistics &stats) const;
         XmlElement createElement(const char *name);
@@ -158,6 +158,7 @@ class Session:
         bool quiet;
         bool polite;
         bool echoOn;
+        bool noderived;
         std::string remoteHostName;
         std::string client;
 

@@ -204,7 +204,7 @@ void DirectoryNode::rename (const std::string* name, DirectoryNode *parent)
 
 /////////////////////////////////////////////////////////////////////////////
 void DirectoryNode::list( PdServ::Session *session, XmlElement& parent,
-        const std::string& path, size_t pos, bool hex) const
+        const std::string& path, size_t pos, bool hex, bool noderived) const
 {
     std::string name;
     ChildMap::const_iterator it;
@@ -217,27 +217,31 @@ void DirectoryNode::list( PdServ::Session *session, XmlElement& parent,
         it = children.find(name);
         if (!name.empty()) {
             if (it != children.end())
-                it->second->list(session, parent, path, pos, hex);
+                it->second->list(session, parent, path, pos, hex, noderived);
             return;
         }
     }
 
     for (it = children.begin(); it != children.end(); ++it) {
         const Parameter *param = dynamic_cast<const Parameter *>(it->second);
-        if (param and !param->hidden) {
+        if (param and !param->hidden
+                and (!noderived
+                    or param->variable->memSize == param->memSize)) {
             char buf[param->mainParam->memSize];
             struct timespec ts;
 
             param->mainParam->getValue(session, buf, &ts);
 
             XmlElement xml(parent.createChild("parameter"));
-            param->setXmlAttributes(xml, buf, ts, 0, hex, 16);
+            param->setXmlAttributes(xml, buf, ts, 0, hex, noderived, 16);
         }
 
         const Channel *channel = dynamic_cast<const Channel   *>(it->second);
-        if (channel and !channel->hidden) {
+        if (channel and !channel->hidden
+                and (!noderived
+                    or channel->variable->memSize == channel->memSize)) {
             XmlElement xml(parent.createChild("channel"));
-            channel->setXmlAttributes(xml, 0, hex, 0, 0, 0);
+            channel->setXmlAttributes(xml, 0, hex, noderived, 0, 0, 0);
         }
 
         // If there are children, report this node as a directory
@@ -247,6 +251,17 @@ void DirectoryNode::list( PdServ::Session *session, XmlElement& parent,
                 .setEscaped(this->path() + '/' + it->first);
         }
     }
+}
+
+/////////////////////////////////////////////////////////////////////////////
+bool DirectoryNode::isNotDerived(const Variable* var) const
+{
+    for (ChildMap::const_iterator it = children.begin();
+            it != children.end(); ++it)
+        if (it->second->isNotDerived(var))
+            return true;
+
+    return false;
 }
 
 /////////////////////////////////////////////////////////////////////////////

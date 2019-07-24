@@ -78,6 +78,7 @@ Session::Session( Server *server, net::TCPServer* tcp):
     echoOn = false;     // FIXME: echoOn is not yet implemented
     quiet = false;
     polite = false;
+    noderived = false;
     aicDelay = 0;
     eventId = main->getCurrentEventId();
 
@@ -147,10 +148,12 @@ void Session::setAIC(const Parameter *p)
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Session::parameterChanged(const Parameter *p)
+bool Session::parameterChanged(const Parameter *p)
 {
     pthread::MutexLock lock(mutex);
     changedParameter.insert(p);
+
+    return noderived;
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -446,6 +449,8 @@ void Session::readChannel(const XmlParser* parser)
     }
 
     bool hex = parser->isTrue("hex");
+    bool _noderived = noderived;
+    parser->getBool("noderived", &_noderived);
 
     // A single signal was requested
     if (c) {
@@ -455,7 +460,8 @@ void Session::readChannel(const XmlParser* parser)
             ->getValue(this, buf, &time);
 
         XmlElement channel(createElement("channel"));
-        c->setXmlAttributes(channel, shortReply, hex, rv ? 0 : buf, 16, &time);
+        c->setXmlAttributes(
+                channel, shortReply, hex, _noderived, rv ? 0 : buf, 16, &time);
 
         return;
     }
@@ -465,11 +471,13 @@ void Session::readChannel(const XmlParser* parser)
     XmlElement channels(createElement("channels"));
     for (Server::Channels::const_iterator it = chanList.begin();
             it != chanList.end(); it++) {
-        if ((*it)->hidden)
+        const Channel* c = *it;
+        if (c->hidden
+                or (_noderived and c->variable->memSize != c->memSize))
             continue;
 
         XmlElement el(channels.createChild("channel"));
-        (*it)->setXmlAttributes( el, shortReply, false, 0, 16, 0);
+        c->setXmlAttributes( el, shortReply, false, _noderived, 0, 16, 0);
     }
 }
 
@@ -482,9 +490,11 @@ void Session::listDirectory(const XmlParser* parser)
         return;
 
     bool hex = parser->isTrue("hex");
+    bool _noderived = noderived;
+    parser->getBool("noderived", &_noderived);
 
     XmlElement element(createElement("listing"));
-    server->listDir(this, element, path, hex);
+    server->listDir(this, element, path, hex, _noderived);
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -507,6 +517,9 @@ void Session::readParameter(const XmlParser* parser)
             return;
     }
 
+    bool _noderived = noderived;
+    parser->getBool("noderived", &_noderived);
+
     if (p) {
         char buf[p->mainParam->memSize];
         struct timespec ts;
@@ -517,7 +530,7 @@ void Session::readParameter(const XmlParser* parser)
         parser->getString("id", id);
 
         XmlElement xml(createElement("parameter"));
-        p->setXmlAttributes(xml, buf, ts, shortReply, hex, 16);
+        p->setXmlAttributes(xml, buf, ts, shortReply, hex, _noderived, 16);
 
         return;
     }
@@ -527,20 +540,24 @@ void Session::readParameter(const XmlParser* parser)
     const Server::Parameters& parameters = server->getParameters();
     Server::Parameters::const_iterator it = parameters.begin();
     while ( it != parameters.end()) {
-        const PdServ::Parameter* mainParam = (*it)->mainParam;
+        const Parameter* p = *it;
+        const PdServ::Parameter* mainParam = p->mainParam;
         char buf[mainParam->memSize];
         struct timespec ts;
 
-        if ((*it)->hidden) {
+        if (p->hidden
+                or (_noderived and mainParam->memSize != p->memSize)) {
             ++it;
             continue;
         }
 
         mainParam->getValue(this, buf, &ts);
 
-        while (it != parameters.end() and mainParam == (*it)->mainParam) {
+        while (it != parameters.end() and mainParam == (*it)->mainParam
+            and (!_noderived or mainParam->memSize == (*it)->memSize)) {
             XmlElement xml(parametersElement.createChild("parameter"));
-            (*it++)->setXmlAttributes(xml, buf, ts, shortReply, hex, 16);
+            (*it++)->setXmlAttributes(
+                    xml, buf, ts, shortReply, hex, _noderived, 16);
         }
     }
 }

@@ -77,7 +77,9 @@ bool Parameter::inform(Session* session, size_t begin, size_t end) const
     else if (offset >= end)
         return true;
 
-    session->parameterChanged(this);
+    if (session->parameterChanged(this))
+        return true;
+
     for (List::const_iterator it = children.begin();
             it != children.end(); ++it) {
         if ((*it)->inform(session, begin, end))
@@ -95,7 +97,8 @@ void Parameter::addChild(const Parameter* child)
 
 /////////////////////////////////////////////////////////////////////////////
 void Parameter::setXmlAttributes(XmlElement &element, const char *valueBuf,
-        struct timespec const& mtime, bool shortReply, bool hex,
+        struct timespec const& mtime,
+        bool shortReply, bool hex, bool noderived,
         std::streamsize precision) const
 {
     unsigned int flags = MSR_R | MSR_W | MSR_WOP;
@@ -103,7 +106,7 @@ void Parameter::setXmlAttributes(XmlElement &element, const char *valueBuf,
     // <parameter name="/lan/Control/EPC/EnableMotor/Value/2"
     //            index="30" value="0"/>
 
-    setAttributes(element, shortReply);
+    setAttributes(element, shortReply, noderived);
 
     if (!shortReply) {
         XmlElement::Attribute(element, "flags")

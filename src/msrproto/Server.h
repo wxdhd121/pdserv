@@ -82,8 +82,8 @@ class Server: public pthread::Thread {
 
         const Channels& getChannels() const;
         const Channel * getChannel(size_t) const;
-        void listDir(PdServ::Session *,
-                XmlElement& xml, const std::string& path, bool hex) const;
+        void listDir(PdServ::Session *, XmlElement& xml,
+                const std::string& path, bool hex, bool noderived) const;
 
         const Parameters& getParameters() const;
         const Parameter * getParameter(size_t) const;

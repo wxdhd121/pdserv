@@ -51,9 +51,11 @@ class Variable: public DirectoryNode {
         bool hidden;
 
         void setAttributes(XmlElement &element,
-                bool shortReply) const;
+                bool shortReply, bool noderived) const;
         void addCompoundFields(XmlElement &element,
                 const PdServ::DataType& ) const;
+
+        bool isNotDerived(const Variable*) const;
 
     private:
         void setDataType(XmlElement &element, const PdServ::DataType& dtype,

@@ -41,10 +41,11 @@ Channel::Channel(const PdServ::Signal *s, size_t index,
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Channel::setXmlAttributes( XmlElement &element, bool shortReply, bool hex,
-        const char *data, std::streamsize precision, struct timespec* time) const
+void Channel::setXmlAttributes( XmlElement &element,
+        bool shortReply, bool hex, bool noderived, const char *data,
+        std::streamsize precision, struct timespec* time) const
 {
-    setAttributes(element, shortReply);
+    setAttributes(element, shortReply, noderived);
 
     if (!shortReply) {
         // <channel name="/lan/World Time" alias="" index="0" typ="TDBL"

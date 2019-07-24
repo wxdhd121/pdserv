@@ -44,7 +44,8 @@ class DirectoryNode {
         virtual ~DirectoryNode();
 
         void list(PdServ::Session *, XmlElement& parent,
-                const std::string& path, size_t pos, bool hex) const;
+                const std::string& path, size_t pos, bool hex,
+                bool noderived) const;
         std::string path() const;
 
         void dump() const;
@@ -63,6 +64,8 @@ class DirectoryNode {
         const DirectoryNode* find(const std::string&, size_t pos) const;
 
     protected:
+
+        virtual bool isNotDerived(const Variable* parent) const;
 
         size_t childCount() const {
             return children.size();

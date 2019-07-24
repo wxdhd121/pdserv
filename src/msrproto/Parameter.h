@@ -44,8 +44,9 @@ class Parameter: public Variable {
                 size_t offset, Parameter* parent);
 
         void setXmlAttributes(XmlElement&, const char *buf,
-                struct timespec const& ts, bool shortReply,
-                bool hex, std::streamsize precision) const;
+                struct timespec const& ts,
+                bool shortReply, bool hex, bool noderived,
+                std::streamsize precision) const;
 
         bool inform(Session* session, size_t begin, size_t end) const;
         void addChild(const Parameter* child);
