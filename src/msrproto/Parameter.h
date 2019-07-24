@@ -48,7 +48,8 @@ class Parameter: public Variable {
                 bool shortReply, bool hex, bool noderived,
                 std::streamsize precision) const;
 
-        bool inform(Session* session, size_t begin, size_t end) const;
+        bool inform(Session* session, size_t begin, size_t end,
+                const char* data, const struct timespec* time) const;
         void addChild(const Parameter* child);
 
         int setHexValue(const Session *,

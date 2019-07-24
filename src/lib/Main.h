@@ -126,7 +126,8 @@ class Main: public PdServ::Main, public pthread::Thread {
         PdServ::Parameter* findParameter(const std::string& path) const;
         PdServ::Config config(const char*) const;
         int setValue(const PdServ::ProcessParameter* p,
-                const char* buf, size_t offset, size_t count);
+                const char* buf, size_t offset, size_t count,
+                const char** value, const struct timespec**);
 
         // Reimplemented from pthread::Thread
         void run();

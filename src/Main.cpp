@@ -299,11 +299,13 @@ int Main::setValue(const ProcessParameter* p, const Session* /*session*/,
         const char* buf, size_t offset, size_t count)
 {
     // Ask the implementation to change value.
-    int rv = setValue(p, buf, offset, count);
+    const char* data;
+    const struct timespec* time;
+    int rv = setValue(p, buf, offset, count, &data, &time);
     if (rv)
         return rv;
 
-    msrproto->parameterChanged(p, offset, count);
+    msrproto->parameterChanged(p, offset, count, data, time);
 
     PersistentMap::iterator it = persistentMap.find(p);
     bool persistent = it != persistentMap.end();
@@ -325,14 +327,9 @@ int Main::setValue(const ProcessParameter* p, const Session* /*session*/,
 
     // Save persistent parameter
     if (persistent) {
-        char data[p->memSize];
-        struct timespec time;
-
-        p->copyValue(data, &time);
-
         PdServ::Database(persistentLog,
                 persistentConfig["database"].toString())
-            .save(p, data, &time);
+            .save(p, data, time);
 
         if (persistentLogTraceOn)
             LOG4CPLUS_INFO_STR(persistentLogTrace,

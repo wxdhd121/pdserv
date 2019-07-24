@@ -373,14 +373,15 @@ void Server::setAic(const Parameter *p)
 
 /////////////////////////////////////////////////////////////////////////////
 void Server::parameterChanged(const PdServ::Parameter *mainParam,
-        size_t offset, size_t count)
+        size_t offset, size_t count,
+        const char* data, const struct timespec* time)
 {
     const Parameter *p = find(mainParam);
 
     pthread::MutexLock lock(mutex);
     for (std::set<Session*>::iterator it = sessions.begin();
             it != sessions.end(); ++it)
-        p->inform(*it, offset, offset + count);
+        p->inform(*it, offset, offset + count, data, time);
 }
 
 /////////////////////////////////////////////////////////////////////////////

@@ -370,7 +370,8 @@ void Main::resetEvent(Event* event,
 
 /////////////////////////////////////////////////////////////////////////////
 int Main::setValue(const PdServ::ProcessParameter* p,
-        const char* buf, size_t offset, size_t count)
+        const char* buf, size_t offset, size_t count,
+        const char** value, const struct timespec** time)
 {
     pthread::MutexLock lock(sdoMutex);
     const Parameter* param = static_cast<const Parameter*>(p);
@@ -407,6 +408,9 @@ int Main::setValue(const PdServ::ProcessParameter* p,
     else
         // Write failure. Restore data
         std::copy(backup, backup + count, shmAddr);
+
+    *value = shmAddr;
+    *time = &param->mtime;
 
     return sdo.paramChangeAck.rv;
 }

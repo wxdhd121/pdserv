@@ -66,7 +66,8 @@ class Server: public pthread::Thread {
 
         void setAic(const Parameter*);
         void parameterChanged(const PdServ::Parameter*,
-                size_t startIndex, size_t n);
+                size_t startIndex, size_t n,
+                const char* data, const struct timespec* time);
 
         void sessionClosed(Session *s);
 

@@ -57,9 +57,8 @@
 
 #include <vector>
 #include <set>
+#include <queue>
 #include <cstdio>
-
-struct timespec;
 
 namespace PdServ {
     class Task;
@@ -67,6 +66,8 @@ namespace PdServ {
     struct TaskStatistics;
     struct SessionStatistics;
 }
+
+class ParameterData;
 
 namespace MsrProto {
 
@@ -83,7 +84,8 @@ class Session:
 
         void broadcast(Session *s, const struct timespec& ts,
                 const std::string &action, const std::string &element);
-        bool parameterChanged(const Parameter*);
+        bool parameterChanged(const Parameter*,
+                const char* data, const struct timespec*);
         void setAIC(const Parameter* p);
         void getSessionStatistics(PdServ::SessionStatistics &stats) const;
         XmlElement createElement(const char *name);
@@ -113,6 +115,11 @@ class Session:
         // List of parameters that have changed
         typedef std::set<const Parameter*> ParameterSet;
         ParameterSet changedParameter;
+
+        bool parameterMonitor;
+        bool hexParameterMonitor;
+        ParameterSet parameterMonitorSet;
+        std::queue<ParameterData*> parameterMonitorData;
 
         // Asynchronous input channels.
         // These are actually parameters that are misused as input streams.
@@ -177,6 +184,8 @@ class Session:
         void writeParameter(const XmlParser*);
         void xsad(const XmlParser*);
         void xsod(const XmlParser*);
+        void xsap(const XmlParser*);
+        void xsop(const XmlParser*);
         void authenticate(const XmlParser*);
 };
 

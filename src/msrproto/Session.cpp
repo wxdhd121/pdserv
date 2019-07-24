@@ -51,6 +51,19 @@
 
 using namespace MsrProto;
 
+struct ParameterData {
+    ParameterData(const Parameter* p,
+            const char* buf, const struct timespec* t)
+        : parameter(p), data(new char[p->memSize]), time(*t) {
+            std::copy(buf, buf + p->memSize, data);
+    }
+    ~ParameterData() { delete[] data; }
+
+    const Parameter* const parameter;
+    char * const data;
+    const struct timespec time;
+};
+
 /////////////////////////////////////////////////////////////////////////////
 Session::Session( Server *server, net::TCPServer* tcp):
     TCPSession(tcp),
@@ -80,6 +93,8 @@ Session::Session( Server *server, net::TCPServer* tcp):
     polite = false;
     noderived = false;
     aicDelay = 0;
+    parameterMonitor = false;
+    hexParameterMonitor = false;
     eventId = main->getCurrentEventId();
 
     xmlstream.imbue(std::locale::classic());
@@ -148,10 +163,16 @@ void Session::setAIC(const Parameter *p)
 }
 
 /////////////////////////////////////////////////////////////////////////////
-bool Session::parameterChanged(const Parameter *p)
+bool Session::parameterChanged(const Parameter *p,
+                const char* data, const struct timespec* time)
 {
     pthread::MutexLock lock(mutex);
-    changedParameter.insert(p);
+
+    if (parameterMonitor or !parameterMonitorSet.empty()) {
+        if (parameterMonitorSet.find(p) != parameterMonitorSet.end())
+            parameterMonitorData.push(new ParameterData(p, data, time));
+    } else
+        changedParameter.insert(p);
 
     return noderived;
 }
@@ -186,7 +207,7 @@ void Session::initial()
         XmlElement::Attribute(greeting, "appversion") << main->version;
         XmlElement::Attribute(greeting, "version") << MSR_VERSION;
         XmlElement::Attribute(greeting, "features") << MSR_FEATURES
-            << ",login,history"
+            << ",login,history,xsap"
 #ifdef GNUTLS_FOUND
             << (main->tlsReady() ? ",tls" : "")
 #endif
@@ -267,6 +288,7 @@ void Session::run()
         // Collect all asynchronous events while holding mutex
         ParameterSet cp;
         BroadcastList bl;
+        std::queue<ParameterData*> pmd;
         if (polite) {
             pthread::MutexLock lock(mutex);
             changedParameter.clear();
@@ -274,6 +296,10 @@ void Session::run()
             while (!broadcastList.empty()) {
                 delete broadcastList.front();
                 broadcastList.pop_front();
+            }
+            while (!parameterMonitorData.empty()) {
+                delete parameterMonitorData.front();
+                parameterMonitorData.pop();
             }
         }
         else {
@@ -294,6 +320,17 @@ void Session::run()
                 }
             }
 
+            while (!parameterMonitorData.empty()) {
+                ParameterData* d = parameterMonitorData.front();
+                if (parameterMonitor
+                        or (parameterMonitorSet.find(d->parameter)
+                            != parameterMonitorSet.end()))
+                    pmd.push(d);
+                else
+                    delete d;
+                parameterMonitorData.pop();
+            }
+
             std::swap(broadcastList, bl);
         }
 
@@ -305,8 +342,19 @@ void Session::run()
                 XmlElement::Attribute(pu, "index") << (*it)->index;
             }
 
-            for ( BroadcastList::const_iterator it = bl.begin();
-                    it != bl.end(); ++it) {
+            while (!pmd.empty()) {
+                ParameterData* d = pmd.front();
+
+                XmlElement xml(createElement("parameter"));
+                d->parameter->setXmlAttributes(xml, d->data, d->time,
+                        false, hexParameterMonitor, true, 16);
+                XmlElement::Attribute(xml, "pm") << 1;
+                delete d;
+                pmd.pop();
+            }
+
+            for ( BroadcastList::const_iterator it = broadcastList.begin();
+                    it != broadcastList.end(); ++it) {
 
                 XmlElement broadcast(createElement("broadcast"));
 
@@ -351,6 +399,8 @@ void Session::processCommand(const XmlParser* parser)
         { 2, "rp",                      &Session::readParameter         },
         { 4, "xsad",                    &Session::xsad                  },
         { 4, "xsod",                    &Session::xsod                  },
+        { 4, "xsap",                    &Session::xsap                  },
+        { 4, "xsop",                    &Session::xsop                  },
         { 4, "echo",                    &Session::echo                  },
 
         // Now comes the rest
@@ -663,6 +713,8 @@ void Session::remoteHost(const XmlParser* parser)
     // on a regular basis causing the TCP stream to congest.
     parser->getBool("polite", &polite);
 
+    parser->getBool("noderived", &noderived);
+
     LOG4CPLUS_INFO(server->log,
             LOG4CPLUS_TEXT("Logging in ")
             << LOG4CPLUS_STRING_TO_TSTRING(remoteHostName)
@@ -717,7 +769,10 @@ void Session::writeParameter(const XmlParser* parser)
 
     if (errnum) {
         // If an error occurred, tell this client to reread the value
-        parameterChanged(p);
+        char buf[p->memSize];
+        struct timespec time;
+        p->mainParam->getValue(this, buf, &time);
+        parameterChanged(p, buf, &time);
     }
 }
 
@@ -837,6 +892,52 @@ void Session::xsod(const XmlParser* parser)
         for (SubscriptionManagerVector::iterator it = subscriptionManager.begin();
                 it != subscriptionManager.end(); ++it)
             (*it)->clear();
+}
+
+/////////////////////////////////////////////////////////////////////////////
+void Session::xsap(const XmlParser* parser)
+{
+    pthread::MutexLock lock(mutex);
+
+    if (parser->isTrue("monitor")) {
+        parameterMonitor = true;
+        parser->getBool("hex", &hexParameterMonitor);
+    }
+
+    std::list<unsigned int> indexList;
+    if (parser->getUnsignedList("parameters", indexList)) {
+        const Server::Parameters& parameter = server->getParameters();
+
+        for (std::list<unsigned int>::const_iterator it = indexList.begin();
+                it != indexList.end(); it++) {
+            unsigned int idx = *it;
+            if (idx < parameter.size())
+                parameterMonitorSet.insert(parameter[idx]);
+        }
+    }
+}
+
+/////////////////////////////////////////////////////////////////////////////
+void Session::xsop(const XmlParser* parser)
+{
+    pthread::MutexLock lock(mutex);
+
+    std::list<unsigned int> indexList;
+    if (!parser->getBool("monitor", &parameterMonitor)
+            and !parser->getUnsignedList("parameters", indexList)) {
+        parameterMonitor = false;
+        parameterMonitorSet.clear();
+    }
+    else {
+        const Server::Parameters& parameter = server->getParameters();
+
+        for (std::list<unsigned int>::const_iterator it = indexList.begin();
+                it != indexList.end(); it++) {
+            unsigned int idx = *it;
+            if (idx < parameter.size())
+                parameterMonitorSet.erase(parameter[idx]);
+        }
+    }
 }
 
 /////////////////////////////////////////////////////////////////////////////

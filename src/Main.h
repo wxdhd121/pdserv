@@ -129,7 +129,8 @@ class Main {
                 char* buf, struct timespec* time) = 0;
         virtual Parameter* findParameter(const std::string& path) const = 0;
         virtual int setValue(const ProcessParameter* p,
-                const char* buf, size_t offset, size_t count) = 0;
+                const char* buf, size_t offset, size_t count,
+                const char** value, const struct timespec**) = 0;
 
     private:
         struct EventInstance;

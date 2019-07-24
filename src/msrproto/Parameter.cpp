@@ -70,19 +70,20 @@ Parameter::Parameter(const PdServ::Parameter *p, size_t index,
 }
 
 /////////////////////////////////////////////////////////////////////////////
-bool Parameter::inform(Session* session, size_t begin, size_t end) const
+bool Parameter::inform(Session* session, size_t begin, size_t end,
+        const char* data, const struct timespec* time) const
 {
     if (begin >= offset + memSize)
         return false;
     else if (offset >= end)
         return true;
 
-    if (session->parameterChanged(this))
+    if (session->parameterChanged(this, data, time))
         return true;
 
     for (List::const_iterator it = children.begin();
             it != children.end(); ++it) {
-        if ((*it)->inform(session, begin, end))
+        if ((*it)->inform(session, begin, end, data, time))
             break;
     }
 
