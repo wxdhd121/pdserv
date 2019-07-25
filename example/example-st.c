@@ -34,6 +34,7 @@
 #include <sys/mman.h>   // mlockall()
 #include <sched.h>      // sched_setscheduler()
 #include <stdlib.h>     // strtoul(), exit()
+#include <semaphore.h>  // sem_wait(), sem_post()
 
 /****************************************************************************/
 
@@ -155,12 +156,13 @@ void get_options(int argc, char **argv)
     }
 }
 
+/* Callback to test the limit of a parameter to be set */
 int limit_test(const struct pdvariable* param,
         void *dst, const void* src, size_t len,
         struct timespec *time, void* priv_data)
 {
     double value = *(double*)src;
-    double limit = *(double*)priv_data;
+    double limit = *(double*)priv_data; /* pointer to limit of double */
     (void)time;
     (void)param;
 
@@ -168,6 +170,29 @@ int limit_test(const struct pdvariable* param,
         return -EINVAL;
 
     memcpy(dst, src, len);
+    return 0;
+}
+
+/* Callback to copy a signal during poll */
+int read_signal(
+        const struct pdvariable* signal,
+        void *dst,
+        const void *src,
+        size_t len,
+        struct timespec *time,
+        void *priv_data)
+{
+    (void)signal;
+
+    sem_t *sem = priv_data;
+
+    sem_wait(sem);
+    memcpy(dst, src, len);
+    sem_post(sem);
+
+    if (time)
+        clock_gettime(CLOCK_REALTIME, time);
+
     return 0;
 }
 
@@ -183,6 +208,7 @@ int main(int argc, char **argv)
     unsigned int tsample_ns = (uint64_t)(0.01e9);   // 10ms
     const char* err = NULL;
     int running = 1;
+    sem_t sem;
     double exec_time, cycle_time;
     unsigned int overruns = 0;
     struct timespec monotonic_time, world_time;
@@ -196,6 +222,7 @@ int main(int argc, char **argv)
     double omega_limit = 5.0;
     double amplitude_set = 10.0;
     double ampl_limit = 20.0;
+    unsigned char event_parameter[5] = {0,0,0,0,0};
     // Signals:
     double sin = 0.0, cos = amplitude_set;
     double amplitude;
@@ -203,9 +230,13 @@ int main(int argc, char **argv)
     double derivative[2];
     uint8_t counter;
     int decimation_counter = 1;
-    int limit_state[2] = {0,0};
+    unsigned char event_state[5] = {0,0,0,0,0};
+    int i;
 
     get_options(argc, argv);
+
+    if (sem_init(&sem, 0, 1))
+        perror("sem_init()");
 
     /////////////////////// setup pdserv //////////////////////////////
 
@@ -232,18 +263,23 @@ int main(int argc, char **argv)
             0666, pd_sint8_T, &reset, 1, 0, 0, 0);
     pdserv_parameter(pdserv, "/osc/amplitude/Limit",
             0666, pd_double_T, &ampl_limit, 1, 0, 0, 0);
+    pdserv_parameter(pdserv, "/Event/State",
+            0666, pd_uint8_T, &event_parameter, 5, 0, 0, 0);
 
     /* Register signals */
     pdserv_signal(pdtask, 1, "/osc/cos",
-            pd_double_T, &cos, 1, 0, 0, 0);
+            pd_double_T, &cos, 1, 0);
     pdserv_signal(pdtask, 1, "/osc/sin",
-            pd_double_T, &sin, 1, 0, 0, 0);
+            pd_double_T, &sin, 1, 0);
     pdserv_signal(pdtask, 1, "/osc/amplitude",
-            pd_double_T, &amplitude, 1, 0, 0, 0);
+            pd_double_T, &amplitude, 1, 0);
     pdserv_signal(pdtask, 1, "/osc/amplitude/Modulation",
-            pd_double_T, &ampl_modulation, 1, 0, 0, 0);
-    var = pdserv_signal(pdtask, 1, "/osc/derivative",
-            pd_double_T, derivative, 2, 0, 0, 0);
+            pd_double_T, &ampl_modulation, 1, 0);
+
+    /* This signal will use the read callback to do some locking. It
+     * communicates the semaphore to the callback using priv_data */
+    var = pdserv_signal_cb(pdtask, 1, "/osc/derivative",
+            pd_double_T, derivative, 2, 0, read_signal, &sem);
     pdserv_set_comment(var,
             "Derivative of [cos,sin]");
 
@@ -251,14 +287,17 @@ int main(int argc, char **argv)
      * consequence to pdserv, it is only an indication to the clients
      * that the signal is decimated */
     pdserv_signal(pdtask, 10, "/SawTooth",
-            pd_uint8_T, &counter, 1, 0, 0, 0);
+            pd_uint8_T, &counter, 1, 0);
 
     /* Register an event with 2 elements */
-    event = pdserv_event(pdserv, "/Limit", 2);
+    event = pdserv_event(pdserv, "/Limit", 5);
     {
         static const char *text[] = {
-            "Upper limit exceeded",
-            "Lower limit exceeded",
+            "Event message 1",
+            "Event message 2",
+            "Event message 3",
+            "Event message 4",
+            "Event message 5",
         };
         pdserv_event_set_text(event, text);
     }
@@ -313,6 +352,8 @@ int main(int argc, char **argv)
         clock_gettime(CLOCK_MONOTONIC, &start_time);
         clock_gettime(CLOCK_REALTIME, &world_time);
 
+        sem_wait(&sem);
+
         /* Calculation sin/cos oscillator at base rate */
         if (reset) {
             cos = amplitude_set;
@@ -349,29 +390,21 @@ int main(int argc, char **argv)
             decimation_counter = 10;    // Reset decimation counter
 
             ++counter;  // Sawtooth with natural wrap
+        }
 
-            // Do limit upper limit testing on saw tooth
-            if (counter > 200) {
-                if (!limit_state[0])
-                    pdserv_event_set(event, 0, ERROR_EVENT, &world_time);
-                limit_state[0] = 1;
-            }
-            else if (limit_state[0]) {
-                pdserv_event_reset(event, 0, &world_time);
-                limit_state[0] = 0;
-            }
+        for (i = 0; i < 5; ++i) {
+            if (event_state[i] != event_parameter[i]) {
+                if (event_parameter[i])
+                    pdserv_event_set(
+                            event, i, event_parameter[i], &world_time);
+                else
+                    pdserv_event_reset(event, i, &world_time);
 
-            // Do lower upper limit testing on saw tooth
-            if (counter < 20) {
-                if (!limit_state[1])
-                    pdserv_event_set(event, 1, ERROR_EVENT, &world_time);
-                limit_state[1] = 1;
-            }
-            else if (limit_state[1]) {
-                pdserv_event_reset(event, 1, &world_time);
-                limit_state[1] = 0;
+                event_state[i] = event_parameter[i];
             }
         }
+
+        sem_post(&sem);
 
         /* Call at end of calculation task, so that pdserv updates itself */
         pdserv_update(pdtask, &world_time);
@@ -396,6 +429,8 @@ int main(int argc, char **argv)
 
     /* Clean up */
     pdserv_exit(pdserv);
+
+    sem_destroy(&sem);
 
 out:
     if (err) {

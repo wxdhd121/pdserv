@@ -215,38 +215,6 @@ void pdserv_compound_add_field(
         const size_t *dim       /**< Dimensions */
         );
 
-/** Callback on a signal value poll
- *
- * This function is responsible for copying the data from \b src to \b dst.
- *
- * Since a signal poll is asynchronous to the real time task calculating the
- * signal, it is prudent to serialize access to the signal by using semaphores
- * to guarantee consistency. Essentially the function should execute the
- * following:
- *      \code{.c}
- *      lock(task);
- *      memcpy(dst, src, len);
- *      unlock(task);
- *      \endcode
- *
- * @param signal Handle to signal
- * @param dst Destination to copy to 
- * @param src Source to copy from
- * @param len Bytes to copy
- * @param time Current time
- * @param priv_data Private data pointer passed to pdserv_signal()
- *
- * \returns 0 on success
- */
-typedef int (*read_signal_t)(
-        const struct pdvariable *signal,
-        void *dst,
-        const void *src,
-        size_t len,
-        struct timespec* time,
-        void *priv_data
-        );
-
 /** Register a signal
  *
  * This call registers a signal, i.e. Variables that are calculated during
@@ -295,11 +263,73 @@ struct pdvariable *pdserv_signal(
         size_t n,               /**< Element count.
                                  * If \b dim != NULL, this is the number
                                  * elements in \b dim */
-        const size_t *dim,      /**< Dimensions. If NULL, consider the
+        const size_t *dim       /**< Dimensions. If NULL, consider the
                                  * parameter to be a vector of length \b n */
+        );
+            
+/** Callback on a signal value poll
+ *
+ * This function is responsible for copying the data from \b src to \b dst.
+ *
+ * Since a signal poll is asynchronous to the real time task calculating the
+ * signal, it is prudent to serialize access to the signal by using semaphores
+ * to guarantee consistency. Essentially the function should execute the
+ * following:
+ *      \code{.c}
+ *      lock(task);
+ *      memcpy(dst, src, len);
+ *      unlock(task);
+ *      \endcode
+ *
+ * @param signal Handle to signal
+ * @param dst Destination to copy to 
+ * @param src Source to copy from
+ * @param len Bytes to copy
+ * @param time Current time
+ * @param priv_data Private data pointer passed
+ *      during pdserv_signal_set_read_cb()
+ *
+ * \returns 0 on success
+ */
+typedef int (*read_signal_t)(
+        const struct pdvariable *signal, /**< Handle to signal */
+        void *dst,                      /**< Destination to copy to  */
+        const void *src,                /**< Source to copy from */
+        size_t len,                     /**< Bytes to copy */
+        struct timespec* time,          /**< Current time */
+        void *priv_data                 /**< Private data pointer passed
+                                         * to pdserv_signal() */
+        );
+
+/** Set polling read callback for signal
+ *
+ * See read_signal_t for details
+ */
+void pdserv_signal_set_read_cb(
+        struct pdvariable* signal,      /**< Handle to signal */
         read_signal_t read_signal_cb, /**< read signal callback */
         void* priv_data         /**< private data pointer for user
-                                 * passed when calling read_signal_cb() */
+                                 * passed when calling \c read_signal_cb */
+        );
+
+/** Register a signal with read callback
+ *
+ * The same as pdserv_signal() + pdserv_signal_set_read_cb()
+ *
+ * For details, see those functions
+ */
+struct pdvariable *pdserv_signal_cb(
+        struct pdtask* pdtask,    /**< Handle to pdtask */
+        unsigned int decimation,  /**< Decimation with which the signal is
+                                   * calculated */
+        const char *path,       /**< Signal path */
+        int datatype,           /**< Signal data type identifier */
+        const void *addr,       /**< Signal address */
+        size_t n,               /**< Element count */
+        const size_t *dim,      /**< Dimensions */
+        read_signal_t read_signal_cb, /**< read signal callback */
+        void* priv_data         /**< private data pointer for user
+                                 * passed when calling \c read_signal_cb */
         );
 
 /**
@@ -413,16 +443,16 @@ void pdserv_event_reset(
  * @param len   Bytes to copy
  * @param time  Current time
  * @param priv_data Private data pointer passed during pdserv_parameter()
-
+ *
  * \returns 0 on success
  */
 typedef int (*write_parameter_t)(
-        const struct pdvariable *param, /**< Handle to parameter */
-        void *dst,              /**< Destination address @addr */
-        const void *src,        /**< Data source */
-        size_t len,             /**< Data length in bytes */
-        struct timespec* time,  /**< Current time */
-        void *priv_data         /**< Optional user variable */
+        const struct pdvariable *param,
+        void *dst,
+        const void *src,
+        size_t len,
+        struct timespec* time,
+        void *priv_data
         );
 
 /** Register a parameter

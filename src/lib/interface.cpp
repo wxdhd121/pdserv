@@ -172,21 +172,50 @@ struct pdvariable *pdserv_signal(
         int datatype,
         const void *addr,
         size_t n,
-        const size_t *dim,
-        read_signal_t read_cb,
-        void* priv_data
+        const size_t *dim
         )
 {
     Task *task = reinterpret_cast<Task*>(pdtask);
 
     Signal *s = task->addSignal(
             decimation, path, getDataType(datatype), addr, n, dim);
-    if (read_cb)
-        s->read_cb = read_cb;
-    s->priv_data = priv_data;
 
     return reinterpret_cast<struct pdvariable *>(
             static_cast<PdServ::Variable*>(s));
+}
+
+/////////////////////////////////////////////////////////////////////////////
+void pdserv_signal_set_read_cb(
+        struct pdvariable* var,
+        read_signal_t read_cb,
+        void* priv_data
+        )
+{
+    Signal* s = 
+        static_cast<Signal*>(reinterpret_cast<PdServ::Variable*>(var));
+
+    if (read_cb)
+        s->read_cb = read_cb;
+    s->priv_data = priv_data;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+struct pdvariable *pdserv_signal_cb(
+        struct pdtask* pdtask,
+        unsigned int decimation,
+        const char *path,
+        int datatype,
+        const void *addr,
+        size_t n,
+        const size_t *dim,
+        read_signal_t read_cb,
+        void* priv_data
+        )
+{
+    struct pdvariable* var =
+        pdserv_signal(pdtask, decimation, path, datatype, addr, n, dim);
+    pdserv_signal_set_read_cb(var, read_cb, priv_data);
+    return var;
 }
 
 /////////////////////////////////////////////////////////////////////////////
