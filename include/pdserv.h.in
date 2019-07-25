@@ -1,6 +1,7 @@
 /*****************************************************************************
  *
  *  $Id: pdserv.h,v fa0afd9f0a9e 2015/12/21 10:02:02 lerichi $
+ *  vim:ft=c:tw=78
  *
  *  Copyright 2010 - 2016  Richard Hacker (lerichi at gmx dot net)
  *
@@ -18,8 +19,6 @@
  *
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
- *
- *  vim:tw=78
  *
  *****************************************************************************/
 
@@ -115,8 +114,21 @@ extern const char* pdserv_version_str;
 #define pd_uint64_T     9
 #define pd_sint64_T     10
 #define pd_boolean_T    11
+#define pd_schar_T      12
+#define pd_char_T       13
+#define pd_uchar_T      14
+#define pd_short_T      15
+#define pd_ushort_T     16
+#define pd_int_T        17
+#define pd_uint_T       18
+#define pd_long_T       19
+#define pd_ulong_T      20
+#define pd_longlong_T   21
+#define pd_ulonglong_T  22
+#define pd_ssize_T      23
+#define pd_size_T       24
 /** \cond Doxygen must ignore pd_datatype_end */
-#define pd_datatype_end 12
+#define pd_datatype_end 25
 /** \endcond */
 
 /* Structure declarations.

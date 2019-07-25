@@ -27,7 +27,7 @@
 #include "Event.h"
 #include "Parameter.h"
 #include "../DataType.h"
-#include "pdserv.h"
+#include "include/pdserv.h"
 
 typedef std::vector<PdServ::DataType*> CompoundVector;
 CompoundVector compoundType;
@@ -100,6 +100,50 @@ void pdserv_update(struct pdtask* task, const struct timespec *t)
 }
 
 /////////////////////////////////////////////////////////////////////////////
+static const PdServ::DataType& getExtendedDataType(int dt)
+{
+    int size = 0;
+    switch (dt) {
+        case pd_schar_T:     size = sizeof(signed char); break;         // 12
+        case pd_char_T:      size = sizeof(char); break;                // 13
+        case pd_uchar_T:     size = sizeof(unsigned char); break;       // 14
+        case pd_short_T:     size = sizeof(short); break;               // 15
+        case pd_ushort_T:    size = sizeof(unsigned short); break;      // 16
+        case pd_int_T:       size = sizeof(int); break;                 // 17
+        case pd_uint_T:      size = sizeof(unsigned int); break;        // 18
+        case pd_long_T:      size = sizeof(long); break;                // 19
+        case pd_ulong_T:     size = sizeof(unsigned long); break;       // 20
+        case pd_longlong_T:  size = sizeof(long long); break;           // 21
+        case pd_ulonglong_T: size = sizeof(unsigned long long); break;  // 22
+        case pd_ssize_T:     size = sizeof(ssize_t); break;             // 23
+        case pd_size_T:      size = sizeof(size_t); break;              // 24
+    }
+
+    int sign = 0;
+    switch (dt) {
+        case pd_uchar_T:
+        case pd_ushort_T:
+        case pd_uint_T:
+        case pd_ulong_T:
+        case pd_ulonglong_T:
+        case pd_size_T:          sign = 1; break;
+    }
+
+    switch (size) {
+        case 1: return sign
+                ? PdServ::DataType::uint8 : PdServ::DataType::int8;
+        case 2: return sign
+                ? PdServ::DataType::uint16 : PdServ::DataType::int16;
+        case 4: return sign
+                ? PdServ::DataType::uint32 : PdServ::DataType::int32;
+        case 8: return sign
+                ? PdServ::DataType::uint64 : PdServ::DataType::int64;
+        default:
+            return *compoundType[dt - pd_datatype_end];
+    }
+}
+
+/////////////////////////////////////////////////////////////////////////////
 static const PdServ::DataType& getDataType(int dt)
 {
     switch (dt) {
@@ -115,7 +159,7 @@ static const PdServ::DataType& getDataType(int dt)
         case pd_double_T:  return PdServ::DataType::float64;
         case pd_single_T:  return PdServ::DataType::float32;
         default:
-                           return *compoundType[dt - pd_datatype_end];
+                           return getExtendedDataType(dt);
     }
 }
 
