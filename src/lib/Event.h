@@ -33,11 +33,18 @@ class Event: public PdServ::Event {
     public:
         Event( Main *main, const char* path,
                 size_t nelem, const char * const *messages);
+        ~Event();
 
         Main * const main;
 
         void set(size_t element, Priority prio, const timespec *t) const;
         void reset(size_t element, const timespec *t) const;
+
+        void setState(const unsigned int* prio, const timespec *t) const;
+
+    private:
+
+        unsigned int* const m_state;
 };
 
 #endif //LIB_EVENT

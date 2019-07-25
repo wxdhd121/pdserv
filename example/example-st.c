@@ -222,7 +222,7 @@ int main(int argc, char **argv)
     double omega_limit = 5.0;
     double amplitude_set = 10.0;
     double ampl_limit = 20.0;
-    unsigned char event_parameter[5] = {0,0,0,0,0};
+    unsigned int event_state[5] = {0,0,0,0,0};
     // Signals:
     double sin = 0.0, cos = amplitude_set;
     double amplitude;
@@ -230,8 +230,6 @@ int main(int argc, char **argv)
     double derivative[2];
     uint8_t counter;
     int decimation_counter = 1;
-    unsigned char event_state[5] = {0,0,0,0,0};
-    int i;
 
     get_options(argc, argv);
 
@@ -264,7 +262,7 @@ int main(int argc, char **argv)
     pdserv_parameter(pdserv, "/osc/amplitude/Limit",
             0666, pd_double_T, &ampl_limit, 1, 0, 0, 0);
     pdserv_parameter(pdserv, "/Event/State",
-            0666, pd_uint8_T, &event_parameter, 5, 0, 0, 0);
+            0666, pd_uint_T, &event_state, 5, 0, 0, 0);
 
     /* Register signals */
     pdserv_signal(pdtask, 1, "/osc/cos",
@@ -392,17 +390,7 @@ int main(int argc, char **argv)
             ++counter;  // Sawtooth with natural wrap
         }
 
-        for (i = 0; i < 5; ++i) {
-            if (event_state[i] != event_parameter[i]) {
-                if (event_parameter[i])
-                    pdserv_event_set(
-                            event, i, event_parameter[i], &world_time);
-                else
-                    pdserv_event_reset(event, i, &world_time);
-
-                event_state[i] = event_parameter[i];
-            }
-        }
+        pdserv_event_set_state(event, event_state, &world_time);
 
         sem_post(&sem);
 

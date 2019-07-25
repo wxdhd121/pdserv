@@ -209,6 +209,13 @@ void pdserv_event_reset(const struct pdevent *event,
 }
 
 /////////////////////////////////////////////////////////////////////////////
+void pdserv_event_set_state(const struct pdevent *event,
+         const unsigned int* prio, const timespec *t)
+{
+    reinterpret_cast<const Event*>(event)->setState(prio, t);
+}
+
+/////////////////////////////////////////////////////////////////////////////
 struct pdvariable *pdserv_signal(
         struct pdtask* pdtask,
         unsigned int decimation,

@@ -250,20 +250,11 @@ void pdserv_compound_add_field(
         int compound,           /**< Compound data type identifier */
         const char *name,       /**< Data type name */
         int data_type,          /**< Field data type identifier:
-                                 * - #pd_double_T
-                                 * - #pd_single_T
-                                 * - #pd_uint8_T
-                                 * - #pd_uint16_T
-                                 * - #pd_uint32_T
-                                 * - #pd_uint64_T
-                                 * - #pd_sint8_T
-                                 * - #pd_sint16_T
-                                 * - #pd_sint32_T
-                                 * - #pd_sint64_T
-                                 * - #pd_boolean_T
-                                 * - compound identifier */
+                                 * - pd_*_T
+                                 * - compound identifier from
+                                 *   pdserv_create_compound() */
         size_t offset,          /**< Offset of field; use offsetof() */
-        size_t ndim,            /**< Number of dimensions in \b dim */
+        size_t ndim,            /**< Number of dimensions in \p dim */
         const size_t *dim       /**< Dimensions */
         );
 
@@ -272,7 +263,7 @@ void pdserv_compound_add_field(
  * This call registers a signal, i.e. Variables that are calculated during
  * a task's execution.
  *
- * Arguments \b n and \b dim are used to specify the shape:
+ * Arguments \p n and \p dim are used to specify the shape:
  *  - For scalars:
  *    * n: 1
  *    * dim: NULL
@@ -290,7 +281,7 @@ void pdserv_compound_add_field(
  *    * n: 3
  *    * dim: array_dim
  *
- * Argument \b decimation specifies calculation decimation of the signal within
+ * Argument \p decimation specifies calculation decimation of the signal within
  * the task if it is not calculated every time.
  */
 struct pdvariable *pdserv_signal(
@@ -298,39 +289,30 @@ struct pdvariable *pdserv_signal(
         unsigned int decimation,  /**< Decimation with which the signal is
                                    * calculated */
         const char *path,       /**< Signal path */
-        int datatype,           /**< Signal data type identifier:
-                                 * - #pd_double_T
-                                 * - #pd_single_T
-                                 * - #pd_uint8_T
-                                 * - #pd_uint16_T
-                                 * - #pd_uint32_T
-                                 * - #pd_uint64_T
-                                 * - #pd_sint8_T
-                                 * - #pd_sint16_T
-                                 * - #pd_sint32_T
-                                 * - #pd_sint64_T
-                                 * - #pd_boolean_T
-                                 * - compound identifier */
+        int datatype,           /**< Signal data type identifier
+                                 * - pd_*_T
+                                 * - compound identifier from
+                                 *   pdserv_create_compound() */
         const void *addr,       /**< Signal address */
         size_t n,               /**< Element count.
-                                 * If \b dim != NULL, this is the number
-                                 * elements in \b dim */
+                                 * If \p dim != NULL, this is the number
+                                 * elements in \p dim */
         const size_t *dim       /**< Dimensions. If NULL, consider the
-                                 * parameter to be a vector of length \b n */
+                                 * parameter to be a vector of length \p n */
         );
             
 /** Callback on a signal value poll
  *
- * This function is responsible for copying the data from \b src to \b dst.
+ * This function is responsible for copying the data from \p src to \p dst.
  *
  * Since a signal poll is asynchronous to the real time task calculating the
  * signal, it is prudent to serialize access to the signal by using semaphores
  * to guarantee consistency. Essentially the function should execute the
  * following:
  *      \code{.c}
- *      lock(task);
+ *      lock(priv_data);
  *      memcpy(dst, src, len);
- *      unlock(task);
+ *      unlock(priv_data);
  *      \endcode
  *
  * @param signal Handle to signal
@@ -339,7 +321,7 @@ struct pdvariable *pdserv_signal(
  * @param len Bytes to copy
  * @param time Current time
  * @param priv_data Private data pointer passed
- *      during pdserv_signal_set_read_cb()
+ *      when calling pdserv_signal_set_read_cb()
  *
  * \returns 0 on success
  */
@@ -361,7 +343,7 @@ void pdserv_signal_set_read_cb(
         struct pdvariable* signal,      /**< Handle to signal */
         read_signal_t read_signal_cb, /**< read signal callback */
         void* priv_data         /**< private data pointer for user
-                                 * passed when calling \c read_signal_cb */
+                                 * passed when calling \p read_signal_cb */
         );
 
 /** Register a signal with read callback
@@ -381,7 +363,7 @@ struct pdvariable *pdserv_signal_cb(
         const size_t *dim,      /**< Dimensions */
         read_signal_t read_signal_cb, /**< read signal callback */
         void* priv_data         /**< private data pointer for user
-                                 * passed when calling \c read_signal_cb */
+                                 * passed when calling \p read_signal_cb */
         );
 
 /**
@@ -475,18 +457,53 @@ void pdserv_event_reset(
         const struct timespec *t /**< Current time */
         );
 
+/** Set the state of event vector.
+ *
+ * This function is used to set an event to the given state. Setting the event
+ * causes the corresponding message to be printed to log and all clients.
+ *
+ * This call is similar to pdserv_event_set(), except that its state state is
+ * stored internally.  Only when \p level changes will the event be generated
+ * or reset. Thus this function can be called continuously from the cyclic
+ * task.
+ *
+ * Do not mix the calls to pdserv_event_set_state()
+ * and pdserv_event_set() pdserv_event_reset() pair
+ */
+void pdserv_event_set_state(
+        const struct pdevent *event,  /**< Opage event structure */
+        const unsigned int * level,  /**< One of:
+                                 *   * 0: reset
+                                 *   * 1: DEBUG
+                                 *   * 2: INFO
+                                 *   * 3: NOTICE
+                                 *   * 4: WARN
+                                 *   * 5: ERROR
+                                 *   * 6: CRIT
+                                 *   * 7: ALERT
+                                 *
+                                 *   Note that these values are numerical and
+                                 *   are not the same as those for
+                                 *   pdserv_event_set()
+                                 *
+                                 *   The vector length must be the same as
+                                 *   that specified when calling pdserv_event()
+                                 */
+        const struct timespec *t /**< Current time */
+        );
+
 /** Callback on a parameter update event
  *
- * This function is responsible for copying the data from \b src to \b dst.
+ * This function is responsible for copying the data from \p src to \p dst.
  *
  * The function allows the user to synchronize his application to
  * the external events of setting a parameter.
  *
  * Essentially the function should execute the following:
  * \code{.c}
- *      lock();
+ *      lock(priv_data);
  *      memcpy(dst, src, len);
- *      unlock();
+ *      unlock(priv_data);
  * \endcode
  *
  * @param param Handle to parameter
@@ -494,7 +511,7 @@ void pdserv_event_reset(
  * @param src   Copy source address
  * @param len   Bytes to copy
  * @param time  Current time
- * @param priv_data Private data pointer passed during pdserv_parameter()
+ * @param priv_data Private data pointer passed when calling pdserv_parameter()
  *
  * \returns 0 on success
  */
@@ -513,30 +530,34 @@ typedef int (*write_parameter_t)(
  * of similar function arguments.
  *
  * During the registration of a parameter, the caller can supply a callback
- * function \b write_cb of type ::write_parameter_t that is called with data
- * source and destination addresses when a parameter is changed. \b write_cb
+ * function \p write_cb of type ::write_parameter_t that is called with data
+ * source and destination addresses when a parameter is changed. \p write_cb
  * is responsible to copy the data, usually using memcpy(). Since a parameter
  * change is asynchronous with respoct to the real time task, it is highly
  * prudent to prevent access to the parameter by the real time task during
  * copying by using semaphores.
  *
- * By default memcpy() will be used automatically for a null \b write_cb,
- * but this use is highly discouraged!
+ * By default memcpy() will be used automatically when \p write_cb is NULL, but
+ * this use is highly discouraged as it likely to copy inconsistent data,
+ * especially when vectors are concerned.
  */
 struct pdvariable *pdserv_parameter(
         struct pdserv* pdserv,    /**< Handle to pdserv */
         const char *path,         /**< Parameter path */
         unsigned int mode,        /**< Access mode, same as Unix file mode */
-        int datatype,             /**< Parameter data type */
+        int datatype,             /**< Parameter data type identifier:
+                                   * - pd_*_T
+                                   * - compound identifier from
+                                   *   pdserv_create_compound() */
         void *addr,               /**< Parameter address */
         size_t n,                 /**< Parameter element count.
-                                   * If \b dim != NULL, this
-                                   * is the number elements in \b dim */
+                                   * If \p dim != NULL, this
+                                   * is the number elements in \p dim */
         const size_t *dim,        /**< Dimensions. If NULL, the parameter
-                                   * is a vector of length \b n */
+                                   * is a vector of length \p n */
         write_parameter_t write_cb, /**< Callback for updating the parameter
                                      * inside real time context */
-        void *priv_data           /**< Arbitrary pointer passed to \b write_cb
+        void *priv_data           /**< Arbitrary pointer passed to \p write_cb
                                    * when it is called */
         );
 
