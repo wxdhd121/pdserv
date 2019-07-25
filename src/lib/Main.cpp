@@ -335,7 +335,7 @@ Parameter* Main::addParameter( const char *path,
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Main::setEvent(Event* event,
+void Main::setEvent(const Event* event,
         size_t element, PdServ::Event::Priority prio, const timespec *time)
 {
     pthread::MutexLock lock(eventMutex);
@@ -352,7 +352,7 @@ void Main::setEvent(Event* event,
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Main::resetEvent(Event* event,
+void Main::resetEvent(const Event* event,
         size_t element, const timespec *time)
 {
     pthread::MutexLock lock(eventMutex);

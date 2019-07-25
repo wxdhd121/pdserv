@@ -51,7 +51,7 @@ struct Pdo {
 
 /////////////////////////////////////////////////////////////////////////////
 struct EventData {
-    PdServ::Event *event;
+    const PdServ::Event *event;
     size_t index;
     int state;  // -1: reset; >=0 Event::Priority
     timespec time;

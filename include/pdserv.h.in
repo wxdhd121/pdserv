@@ -397,7 +397,7 @@ void pdserv_event_set_text(
  * causes the corresponding message to be printed to log and all clients.
  */
 void pdserv_event_set(
-        struct pdevent *event,  /**< Opage event structure */
+        const struct pdevent *event,  /**< Opage event structure */
         size_t element,         /**< Event element */
         int priority,           /**< One of:
                                  *   * #EMERG_EVENT
@@ -418,7 +418,7 @@ void pdserv_event_set(
  * message to be printed to log and all clients.
  */
 void pdserv_event_reset(
-        struct pdevent *event,  /**< Opage event structure */
+        const struct pdevent *event,  /**< Opage event structure */
         size_t element,         /**< Event element */
         const struct timespec *t /**< Current time */
         );

@@ -96,7 +96,7 @@ inline bool operator! (const struct timespec& t)
 
 /////////////////////////////////////////////////////////////////////////////
 struct Main::EventInstance {
-    PdServ::Event* event;
+    const PdServ::Event* event;
     size_t index;
     Event::Priority priority;
     uint32_t seqNo;
@@ -586,7 +586,7 @@ void Main::savePersistent()
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Main::newEvent(Event* event,
+void Main::newEvent(const Event* event,
         size_t index, int i_state, const struct timespec* time)
 {
     pthread::WriteLock lock(eventMutex);

@@ -35,13 +35,13 @@ Event::Event( Main *main, const char* path,
 }
 
 //////////////////////////////////////////////////////////////////////
-void Event::set(size_t elem, Priority prio, const timespec *t)
+void Event::set(size_t elem, Priority prio, const timespec *t) const
 {
     main->setEvent(this, elem, prio, t);
 }
 
 //////////////////////////////////////////////////////////////////////
-void Event::reset(size_t elem, const timespec *t)
+void Event::reset(size_t elem, const timespec *t) const
 {
     main->resetEvent(this, elem, t);
 }

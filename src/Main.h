@@ -118,7 +118,7 @@ class Main {
         void savePersistent();
         unsigned int setupPersistent();
 
-        void newEvent(Event* event,
+        void newEvent(const Event* event,
                 size_t element, int state, const struct timespec* time);
 
         // virtual functions to be implemented in derived classes
@@ -140,7 +140,7 @@ class Main {
         std::set<EventInstance*> danglingInstances;
 
         typedef std::vector<EventInstance*> EventInstanceVector;
-        typedef std::map<Event*, EventInstanceVector*> EventInstanceMap;
+        typedef std::map<const Event*, EventInstanceVector*> EventInstanceMap;
         EventInstanceMap eventMap;
 
         mutable pthread::RWLock eventMutex;

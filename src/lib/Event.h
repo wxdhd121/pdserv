@@ -36,8 +36,8 @@ class Event: public PdServ::Event {
 
         Main * const main;
 
-        void set(size_t element, Priority prio, const timespec *t);
-        void reset(size_t element, const timespec *t);
+        void set(size_t element, Priority prio, const timespec *t) const;
+        void reset(size_t element, const timespec *t) const;
 };
 
 #endif //LIB_EVENT

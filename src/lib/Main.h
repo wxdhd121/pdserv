@@ -56,9 +56,9 @@ class Main: public PdServ::Main, public pthread::Thread {
 
         Event* addEvent(const char *path, 
                 size_t nelem, const char * const *messages);
-        void setEvent(Event* event, size_t element,
+        void setEvent(const Event* event, size_t element,
                 PdServ::Event::Priority prio, const timespec* t);
-        void resetEvent(Event* event, size_t element, const timespec* t);
+        void resetEvent(const Event* event, size_t element, const timespec* t);
 
         Parameter* addParameter( const char *path,
                 unsigned int mode, const PdServ::DataType& datatype,
