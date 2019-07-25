@@ -641,7 +641,9 @@ void Session::messageHistory(const XmlParser* parser)
 {
     uint32_t seqNo;
 
-    if (parser->isTrue("active")) {
+    if (parser->getUnsigned("seq", seqNo)) {
+        Event::toXml(this, main->getEvent(seqNo));
+    } else {
         // <message_history>
         //   ... list of all active messages
         // </message_history>
@@ -655,8 +657,6 @@ void Session::messageHistory(const XmlParser* parser)
                 it != list.end(); ++it)
             Event::toXml(this, *it, &xml);
     }
-    else if (parser->getUnsigned("seq", seqNo))
-        Event::toXml(this, main->getEvent(seqNo));
 }
 
 /////////////////////////////////////////////////////////////////////////////
