@@ -128,19 +128,19 @@ int main(int argc, const char *argv[])
 
     task[0] = pdserv_create_task(pdserv, 0.1, "Task1");
 
-    assert(pdserv_signal(task[0], 1, "/s1", s1_t, &s1, 1, NULL, NULL, NULL));
-    assert(pdserv_signal(task[0], 1, "/s2", s2_t, s2, 2, NULL, NULL, NULL));
+    assert(pdserv_signal_cb(task[0], 1, "/s1", s1_t, &s1, 1, NULL, NULL, NULL));
+    assert(pdserv_signal_cb(task[0], 1, "/s2", s2_t, s2, 2, NULL, NULL, NULL));
 
     event = pdserv_event(pdserv,"/Event/path",5);
     pdserv_event_set_text(event, room_mapping);
 
-    assert(pdserv_signal(task[0], 1, "/path<lksjdf/to>ljk/double",
+    assert(pdserv_signal_cb(task[0], 1, "/path<lksjdf/to>ljk/double",
             pd_double_T, dbl, 3, NULL, NULL, NULL));
 
-    assert(pdserv_signal(task[0], 1, "/Tme",
+    assert(pdserv_signal_cb(task[0], 1, "/Tme",
             pd_double_T, &dbltime, 1, NULL, NULL, NULL));
 
-    assert(pdserv_signal(task[0], 1, "/path //to/ var2",
+    assert(pdserv_signal_cb(task[0], 1, "/path //to/ var2",
             pd_uint16_T, var1, 3, var1_dims, NULL, NULL));
 
     struct pdvariable *p3 = pdserv_parameter(pdserv, "/path //to/ mdimparam",
