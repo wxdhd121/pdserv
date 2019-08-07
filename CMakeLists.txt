@@ -33,9 +33,8 @@
 #       -DCMAKE_INSTALL_BINDIR=<${CMAKE_INSTALL_PREFIX}/bin>
 #       -DCMAKE_INSTALL_LIBDIR=<${CMAKE_INSTALL_PREFIX}/lib>
 #       -DCMAKE_INSTALL_DOCDIR=<${CMAKE_INSTALL_PREFIX}/share/doc/pdserv>
-
-#       -DENABLE_EXAMPLE=<1>      # Compile examples
-#       -DINSTALL_EXAMPLE=<0>     # Install examples
+#
+#       -DENABLE_EXAMPLE=<0>      # Compile examples
 #
 #  When a mercurial directory is detected, the library name will be set
 #  to the repository ID. This prevents incompatabilites during development
@@ -52,7 +51,7 @@
 #  option
 #
 #  To build documentation, doxygen must be installed:
-#       -DBUILD_DOCUMENTATION=<${DOXYGEN_FOUND}>
+#       -DBUILD_DOCUMENTATION=<0>
 #
 #
 ##############################################################################
@@ -159,9 +158,7 @@ IF (ENABLE_TEST)
     ADD_SUBDIRECTORY (test)
 ENDIF ()
 
-OPTION (ENABLE_EXAMPLE "Compile examples subdirectory" ON)
-CMAKE_DEPENDENT_OPTION (INSTALL_EXAMPLE "Install examples" OFF
-    "ENABLE_EXAMPLE" OFF)
+OPTION (ENABLE_EXAMPLE "Compile examples subdirectory" OFF)
 IF (ENABLE_EXAMPLE)
     ADD_SUBDIRECTORY (example)
 ENDIF ()
