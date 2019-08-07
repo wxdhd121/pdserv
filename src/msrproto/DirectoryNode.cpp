@@ -223,7 +223,9 @@ void DirectoryNode::list( PdServ::Session *session, XmlElement& parent,
     }
 
     for (it = children.begin(); it != children.end(); ++it) {
-        const Parameter *param = dynamic_cast<const Parameter *>(it->second);
+        const DirectoryNode* node = it->second;
+
+        const Parameter *param = dynamic_cast<const Parameter *>(node);
         if (param and !param->hidden
                 and (!noderived
                     or param->variable->memSize == param->memSize)) {
@@ -236,7 +238,7 @@ void DirectoryNode::list( PdServ::Session *session, XmlElement& parent,
             param->setXmlAttributes(xml, buf, ts, 0, hex, noderived, 16);
         }
 
-        const Channel *channel = dynamic_cast<const Channel   *>(it->second);
+        const Channel *channel = dynamic_cast<const Channel   *>(node);
         if (channel and !channel->hidden
                 and (!noderived
                     or channel->variable->memSize == channel->memSize)) {
@@ -245,7 +247,9 @@ void DirectoryNode::list( PdServ::Session *session, XmlElement& parent,
         }
 
         // If there are children, report this node as a directory
-        if (!channel and !param) {
+        if (!channel and !param
+                and (!noderived or node->isNotDerived(
+                        dynamic_cast<const Variable*>(this)))) {
             XmlElement el(parent.createChild("dir"));
             XmlElement::Attribute(el, "path")
                 .setEscaped(this->path() + '/' + it->first);
