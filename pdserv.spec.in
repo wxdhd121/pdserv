@@ -26,6 +26,9 @@
 %define pkgname @PROJECT_NAME@
 %define libname lib%{pkgname}@MAJOR_VERSION@_@MINOR_VERSION@
 
+%{!?make_jobs: %global make_jobs %__make %{?_smp_mflags} VERBOSE=1}
+%{!?cmake_install: %global cmake_install DESTDIR=%{buildroot} %__make install -C _top_builddir}
+
 Name:           %{pkgname}
 Version:        @MAJOR_VERSION@.@MINOR_VERSION@.@PATCH_LEVEL@
 Release:        0
@@ -73,11 +76,7 @@ application based on PdCom can act as a client.
     -DENABLE_EXAMPLE=1 \
     -DBUILD_DOCUMENTATION=1
 
-%if 0%{?cmake_build:1}
-%cmake_build
-%else
-%__make %{?_smp_mflags}
-%endif
+%make_jobs
 
 %__make doc
 %fdupes -s doc/html
@@ -86,11 +85,7 @@ application based on PdCom can act as a client.
 %__ln_s -f $PWD %{_builddir}/%{buildsubdir}/_top_builddir
 
 %install
-%if 0%{?cmake_install:1}
 %cmake_install
-%else
-DESTDIR=%{buildroot} %__make install -C _top_builddir
-%endif
 
 %{__mv} %{buildroot}/%{_sysconfdir}/pdserv.conf.orig %{buildroot}/%{_sysconfdir}/pdserv.conf
 
