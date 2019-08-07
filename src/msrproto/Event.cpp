@@ -2,7 +2,7 @@
  *
  *  $Id$
  *
- *  Copyright 2010 Richard Hacker (lerichi at gmx dot net)
+ *  Copyright 2010-2019 Richard Hacker (lerichi at gmx dot net)
  *
  *  This file is part of the pdserv library.
  *
@@ -21,7 +21,6 @@
  *
  *****************************************************************************/
 
-#include "../Event.h"
 #include "Session.h"
 #include "Event.h"
 #include "XmlElement.h"
@@ -36,7 +35,7 @@ bool Event::toXml(Session* session, const PdServ::EventData& eventData,
 
     if (event) {
         const char* tag =
-            eventData.state ? levelString(eventData.priority) : "reset";
+            eventData.state ? getTagName(eventData.priority) : "reset";
         XmlElement msg(
                 parent ? parent->createChild(tag) : session->createElement(tag));
 
@@ -44,7 +43,9 @@ bool Event::toXml(Session* session, const PdServ::EventData& eventData,
         if (event->nelem > 1)
             XmlElement::Attribute(msg, "index") << eventData.index;
         XmlElement::Attribute(msg, "seq") << eventData.seqNo;
-        XmlElement::Attribute(msg, "prio") << (int(eventData.priority)-1);
+        if (eventData.state)
+            XmlElement::Attribute(msg, "prio")
+                << getPrioInt(eventData.priority);
         XmlElement::Attribute(msg, "time") << eventData.time;
         if (eventData.state
                 and event->message and event->message[eventData.index])
@@ -56,25 +57,70 @@ bool Event::toXml(Session* session, const PdServ::EventData& eventData,
 }
 
 /////////////////////////////////////////////////////////////////////////////
-const char *Event::levelString(PdServ::Event::Priority priority)
+const char *Event::getTagName(PdServ::Event::Priority priority)
 {
-    switch (priority)
-    {
-        case PdServ::Event::Emergency:
-        case PdServ::Event::Alert:
-        case PdServ::Event::Critical:
-            return "crit_error";
-        case PdServ::Event::Error:
-            return "error";
-        case PdServ::Event::Warning:
-            return "warn";
-        case PdServ::Event::Notice:
-        case PdServ::Event::Info:
-        case PdServ::Event::Debug:
-            return "info";
-        default:
-            break;
-    }
+    struct Map: std::map<PdServ::Event::Priority, const char*> {
+        Map() {
+            const char* crit_error = "crit_error";
+            const char* error = "error";
+            const char* warn = "warn";
+            const char* info = "info";
 
-    return "message";
+            insert(std::make_pair(PdServ::Event::Emergency, crit_error));
+            insert(std::make_pair(PdServ::Event::Alert,    crit_error));
+            insert(std::make_pair(PdServ::Event::Critical, crit_error));
+            insert(std::make_pair(PdServ::Event::Error,    error));
+            insert(std::make_pair(PdServ::Event::Warning,  warn));
+            insert(std::make_pair(PdServ::Event::Notice,   info));
+            insert(std::make_pair(PdServ::Event::Info,     info));
+            insert(std::make_pair(PdServ::Event::Debug,    info));
+        }
+    };
+
+    static const Map map;
+
+    Map::const_iterator it = map.find(priority);
+    return it != map.end() ? it->second : "message";
+}
+
+/////////////////////////////////////////////////////////////////////////////
+const char *Event::getPrioStr(PdServ::Event::Priority priority)
+{
+    struct Map: std::map<PdServ::Event::Priority, const char*> {
+        Map() {
+            insert(std::make_pair(PdServ::Event::Emergency, "emergency"));
+            insert(std::make_pair(PdServ::Event::Alert,    "alert"));
+            insert(std::make_pair(PdServ::Event::Critical, "critical"));
+            insert(std::make_pair(PdServ::Event::Error,    "error"));
+            insert(std::make_pair(PdServ::Event::Warning,  "warning"));
+            insert(std::make_pair(PdServ::Event::Notice,   "notice"));
+            insert(std::make_pair(PdServ::Event::Info,     "info"));
+            insert(std::make_pair(PdServ::Event::Debug,    "debug"));
+        }
+    };
+    static const Map map;
+
+    Map::const_iterator it = map.find(priority);
+    return it != map.end() ? it->second : "unknown";
+}
+
+/////////////////////////////////////////////////////////////////////////////
+int Event::getPrioInt(PdServ::Event::Priority priority)
+{
+    struct Map: std::map<PdServ::Event::Priority, int> {
+        Map() {
+            insert(std::make_pair(PdServ::Event::Emergency, 0));
+            insert(std::make_pair(PdServ::Event::Alert,    1));
+            insert(std::make_pair(PdServ::Event::Critical, 2));
+            insert(std::make_pair(PdServ::Event::Error,    3));
+            insert(std::make_pair(PdServ::Event::Warning,  4));
+            insert(std::make_pair(PdServ::Event::Notice,   5));
+            insert(std::make_pair(PdServ::Event::Info,     6));
+            insert(std::make_pair(PdServ::Event::Debug,    7));
+        }
+    };
+    static const Map map;
+
+    Map::const_iterator it = map.find(priority);
+    return it != map.end() ? it->second : 7;
 }

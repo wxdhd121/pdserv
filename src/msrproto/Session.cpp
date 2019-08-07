@@ -642,7 +642,10 @@ void Session::messageHistory(const XmlParser* parser)
     uint32_t seqNo;
 
     if (parser->getUnsigned("seq", seqNo)) {
-        Event::toXml(this, main->getEvent(seqNo));
+        if (!Event::toXml(this, main->getEvent(seqNo))) {
+            XmlElement tag(createElement("nomessage"));
+            XmlElement::Attribute(tag, "seq") << seqNo;
+        }
     } else {
         // <message_history>
         //   ... list of all active messages
