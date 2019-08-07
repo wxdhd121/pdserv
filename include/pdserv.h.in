@@ -22,7 +22,9 @@
  *
  *****************************************************************************/
 
-/** @file */
+/** @file
+ * @example example-st.c
+ */
 
 #ifndef PDSERV_H
 #define PDSERV_H
