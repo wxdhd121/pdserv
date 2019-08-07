@@ -70,16 +70,12 @@ application based on PdCom can act as a client.
 
 %build
 %cmake --no-warn-unused-cli \
-    -DCMAKE_INSTALL_SYSCONFDIR=%{_sysconfdir} \
-    -DCMAKE_INSTALL_INCLUDEDIR=%{_includedir} \
-    -DCMAKE_INSTALL_BINDIR=%{_bindir} \
-    -DCMAKE_INSTALL_LIBDIR=%{_libdir} \
     -DBUILD_DOCUMENTATION=1
 
-%if 0%{?make_jobs:1}
-%make_jobs
+%if 0%{?cmake_build:1}
+%cmake_build
 %else
-%__make %{?_smp_mflags} VERBOSE=1
+%__make %{?_smp_mflags}
 %endif
 
 %__make doc
