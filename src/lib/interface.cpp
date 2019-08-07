@@ -181,38 +181,38 @@ void pdserv_event_set_text (struct pdevent* event, const char * const *text)
 
 /////////////////////////////////////////////////////////////////////////////
 void pdserv_event_set(const struct pdevent *event,
-        size_t element, int _prio, const timespec *t)
+        size_t element, int prio, const timespec *t)
 {
-    PdServ::Event::Priority prio;
-    switch (_prio) {
-        case ALERT_EVENT:  prio = PdServ::Event::Alert;       break;
-        case CRIT_EVENT:   prio = PdServ::Event::Critical;    break;
-        case ERROR_EVENT:  prio = PdServ::Event::Error;       break;
-        case WARN_EVENT:   prio = PdServ::Event::Warning;     break;
-        case NOTICE_EVENT: prio = PdServ::Event::Notice;      break;
-        case INFO_EVENT:   prio = PdServ::Event::Info;        break;
-        default:
-            prio = _prio <= 0
-                ? PdServ::Event::Emergency
-                : PdServ::Event::Debug;
-    }
+    static const Event::Priority map[] = {
+        Event::Reset,
+        Event::Emergency,
+        Event::Alert,
+        Event::Critical,
+        Event::Error,
+        Event::Warning,
+        Event::Notice,
+        Event::Info,
+        Event::Debug,
+    };
 
-
-    reinterpret_cast<const Event*>(event)->set(element, prio, t);
+    reinterpret_cast<const Event*>(event)->set(
+            element, prio < 9 ? map[prio] : Event::Debug, t);
 }
 
 /////////////////////////////////////////////////////////////////////////////
 void pdserv_event_reset(const struct pdevent *event,
         size_t element, const timespec *t)
 {
-    reinterpret_cast<const Event*>(event)->reset(element, t);
+    pdserv_event_set(event, element, RESET_EVENT, t);
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void pdserv_event_set_state(const struct pdevent *event,
+void pdserv_event_set_all(const struct pdevent *event,
          const unsigned int* prio, const timespec *t)
 {
-    reinterpret_cast<const Event*>(event)->setState(prio, t);
+    size_t count = reinterpret_cast<const Event*>(event)->nelem;
+    for (size_t i = 0; i < count; ++i)
+        pdserv_event_set(event, i, *prio++, t);
 }
 
 /////////////////////////////////////////////////////////////////////////////

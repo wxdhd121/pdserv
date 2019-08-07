@@ -33,7 +33,7 @@ namespace PdServ {
 class Event {
     public:
         enum Priority {
-            Emergency, Alert, Critical, Error, Warning, Notice, Info, Debug
+            Reset, Emergency, Alert, Critical, Error, Warning, Notice, Info, Debug
         };
 
         Event(const char *path, size_t nelem, const char * const *messages);

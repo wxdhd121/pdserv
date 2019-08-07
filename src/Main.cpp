@@ -669,8 +669,10 @@ void Main::newEvent(const Event* event,
         << std::setw(0)
         << LOG4CPLUS_TEXT(": ");
 
-    if (!state)
+    if (!state) {
+        log_prio = log4cplus::INFO_LOG_LEVEL;
         os << LOG4CPLUS_TEXT("RESET ");
+    }
 
     os << '/' << LOG4CPLUS_STRING_TO_TSTRING(event->path);
     if (event->nelem > 1)

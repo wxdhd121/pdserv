@@ -26,16 +26,14 @@
 #include "Event.h"
 #include "Main.h"
 
-#include <algorithm>
-
 //////////////////////////////////////////////////////////////////////
 Event::Event( Main *main, const char* path,
         size_t nelem, const char * const *messages):
     PdServ::Event(path, nelem, messages),
     main(main),
-    m_state(new unsigned int[nelem])
+    m_state(new Priority[nelem])
 {
-    std::fill_n(m_state, nelem, 0);
+    std::fill_n(m_state, nelem, Reset);
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -47,39 +45,19 @@ Event::~Event()
 //////////////////////////////////////////////////////////////////////
 void Event::set(size_t elem, Priority prio, const timespec *t) const
 {
-    main->setEvent(this, elem, prio, t);
+    if (m_state[elem] == prio)
+        return;
+
+    if (prio == Reset)
+        main->resetEvent(this, elem, t);
+    else
+        main->setEvent(this, elem, prio, t);
+
+    m_state[elem] = prio;
 }
 
 //////////////////////////////////////////////////////////////////////
 void Event::reset(size_t elem, const timespec *t) const
 {
-    main->resetEvent(this, elem, t);
-}
-
-//////////////////////////////////////////////////////////////////////
-void Event::setState(const unsigned int *state, const timespec *t) const
-{
-    for (size_t i = 0; i < nelem; ++i, ++state) {
-        if (*state != m_state[i]) {
-            m_state[i] = *state;
-
-            if (*state) {
-                static const PdServ::Event::Priority prio[] = {
-                    PdServ::Event::Debug,       // dummy
-                    PdServ::Event::Debug,
-                    PdServ::Event::Info,
-                    PdServ::Event::Notice,
-                    PdServ::Event::Warning,
-                    PdServ::Event::Error,
-                    PdServ::Event::Critical,
-                    PdServ::Event::Alert,
-                };
-
-                main->setEvent(this, i, prio[std::min(*state, 7U)], t);
-            }
-            else {
-                main->resetEvent(this, i, t);
-            }
-        }
-    }
+    set(elem, Reset, t);
 }

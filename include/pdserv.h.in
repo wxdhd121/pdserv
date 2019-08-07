@@ -390,15 +390,19 @@ struct pdvariable *pdserv_signal_cb(
  *
  * \def DEBUG_EVENT
  * \brief Debug event
+ *
+ * \def RESET_EVENT
+ * \brief Reset the event
  */
-#define EMERG_EVENT     0
-#define ALERT_EVENT     1
-#define CRIT_EVENT      2
-#define ERROR_EVENT     3
-#define WARN_EVENT      4
-#define NOTICE_EVENT    5
-#define INFO_EVENT      6
-#define DEBUG_EVENT     7
+#define RESET_EVENT     0
+#define EMERG_EVENT     1
+#define ALERT_EVENT     2
+#define CRIT_EVENT      3
+#define ERROR_EVENT     4
+#define WARN_EVENT      5
+#define NOTICE_EVENT    6
+#define INFO_EVENT      7
+#define DEBUG_EVENT     8
 
 /** Register an event channel
  *
@@ -470,21 +474,18 @@ void pdserv_event_reset(
  * Do not mix the calls to pdserv_event_set_state()
  * and pdserv_event_set() pdserv_event_reset() pair
  */
-void pdserv_event_set_state(
+void pdserv_event_set_all(
         const struct pdevent *event,  /**< Opage event structure */
         const unsigned int * level,  /**< One of:
-                                 *   * 0: reset
-                                 *   * 1: DEBUG
-                                 *   * 2: INFO
-                                 *   * 3: NOTICE
-                                 *   * 4: WARN
-                                 *   * 5: ERROR
-                                 *   * 6: CRIT
-                                 *   * 7: ALERT
-                                 *
-                                 *   Note that these values are numerical and
-                                 *   are not the same as those for
-                                 *   pdserv_event_set()
+                                 *   *#EMERG_EVENT
+                                 *   *#ALERT_EVENT
+                                 *   *#CRIT_EVENT
+                                 *   *#ERROR_EVENT
+                                 *   *#WARN_EVENT
+                                 *   *#NOTICE_EVENT
+                                 *   *#INFO_EVENT
+                                 *   *#DEBUG_EVENT
+                                 *   *#RESET_EVENT
                                  *
                                  *   The vector length must be the same as
                                  *   that specified when calling pdserv_event()

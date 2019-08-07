@@ -390,7 +390,7 @@ int main(int argc, char **argv)
             ++counter;  // Sawtooth with natural wrap
         }
 
-        pdserv_event_set_state(event, event_state, &world_time);
+        pdserv_event_set_all(event, event_state, &world_time);
 
         sem_post(&sem);
 
