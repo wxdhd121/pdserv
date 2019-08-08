@@ -476,7 +476,11 @@ void Session::echo(const XmlParser* parser)
 /////////////////////////////////////////////////////////////////////////////
 void Session::ping(const XmlParser* /*parser*/)
 {
-    createElement("ping");
+    struct timespec time;
+
+    XmlElement e(createElement("ping"));
+    if (!clock_gettime(CLOCK_REALTIME, &time))
+        XmlElement::Attribute(e, "time") << time;
 }
 
 /////////////////////////////////////////////////////////////////////////////
