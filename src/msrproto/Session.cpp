@@ -350,8 +350,8 @@ void Session::run()
                 pmd.pop();
             }
 
-            for ( BroadcastList::const_iterator it = broadcastList.begin();
-                    it != broadcastList.end(); ++it) {
+            for ( BroadcastList::const_iterator it = bl.begin();
+                    it != bl.end(); ++it) {
 
                 XmlElement broadcast(createElement("broadcast"));
 
