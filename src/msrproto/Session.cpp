@@ -91,10 +91,8 @@ Session::Session( Server *server, net::TCPServer* tcp):
     echoOn = false;     // FIXME: echoOn is not yet implemented
     quiet = false;
     polite = false;
-    noderived = false;
     aicDelay = 0;
     parameterMonitor = false;
-    hexParameterMonitor = false;
     eventId = main->getCurrentEventId();
 
     xmlstream.imbue(std::locale::classic());
@@ -163,18 +161,17 @@ void Session::setAIC(const Parameter *p)
 }
 
 /////////////////////////////////////////////////////////////////////////////
-bool Session::parameterChanged(const Parameter *p,
+void Session::parameterChanged(const Parameter *p,
                 const char* data, const struct timespec* time)
 {
     pthread::MutexLock lock(mutex);
 
-    if (parameterMonitor or !parameterMonitorSet.empty()) {
-        if (parameterMonitorSet.find(p) != parameterMonitorSet.end())
-            parameterMonitorData.push(new ParameterData(p, data, time));
-    } else
+    if (!parameterMonitor and parameterMonitorSet.empty())
         changedParameter.insert(p);
-
-    return noderived;
+    else if (p->memSize == p->variable->memSize
+            and (parameterMonitorSet.find(p) != parameterMonitorSet.end()
+                or parameterMonitor))
+        parameterMonitorData.push(new ParameterData(p, data, time));
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -347,7 +344,7 @@ void Session::run()
 
                 XmlElement xml(createElement("parameter"));
                 d->parameter->setXmlAttributes(xml, d->data, d->time,
-                        false, hexParameterMonitor, true, 16);
+                        false, true, false, 16);
                 XmlElement::Attribute(xml, "pm") << 1;
                 delete d;
                 pmd.pop();
@@ -503,8 +500,6 @@ void Session::readChannel(const XmlParser* parser)
     }
 
     bool hex = parser->isTrue("hex");
-    bool _noderived = noderived;
-    parser->getBool("noderived", &_noderived);
 
     // A single signal was requested
     if (c) {
@@ -515,7 +510,7 @@ void Session::readChannel(const XmlParser* parser)
 
         XmlElement channel(createElement("channel"));
         c->setXmlAttributes(
-                channel, shortReply, hex, _noderived, rv ? 0 : buf, 16, &time);
+                channel, shortReply, hex, false, rv ? 0 : buf, 16, &time);
 
         return;
     }
@@ -525,13 +520,11 @@ void Session::readChannel(const XmlParser* parser)
     XmlElement channels(createElement("channels"));
     for (Server::Channels::const_iterator it = chanList.begin();
             it != chanList.end(); it++) {
-        const Channel* c = *it;
-        if (c->hidden
-                or (_noderived and c->variable->memSize != c->memSize))
+        if ((*it)->hidden)
             continue;
 
         XmlElement el(channels.createChild("channel"));
-        c->setXmlAttributes( el, shortReply, false, _noderived, 0, 16, 0);
+        (*it)->setXmlAttributes( el, shortReply, false, false, 0, 16, 0);
     }
 }
 
@@ -544,11 +537,11 @@ void Session::listDirectory(const XmlParser* parser)
         return;
 
     bool hex = parser->isTrue("hex");
-    bool _noderived = noderived;
-    parser->getBool("noderived", &_noderived);
+    bool noderived = false;
+    parser->getBool("noderived", &noderived);
 
     XmlElement element(createElement("listing"));
-    server->listDir(this, element, path, hex, _noderived);
+    server->listDir(this, element, path, hex, !noderived);
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -571,9 +564,6 @@ void Session::readParameter(const XmlParser* parser)
             return;
     }
 
-    bool _noderived = noderived;
-    parser->getBool("noderived", &_noderived);
-
     if (p) {
         char buf[p->mainParam->memSize];
         struct timespec ts;
@@ -584,7 +574,7 @@ void Session::readParameter(const XmlParser* parser)
         parser->getString("id", id);
 
         XmlElement xml(createElement("parameter"));
-        p->setXmlAttributes(xml, buf, ts, shortReply, hex, _noderived, 16);
+        p->setXmlAttributes(xml, buf, ts, shortReply, hex, false, 16);
 
         return;
     }
@@ -594,24 +584,21 @@ void Session::readParameter(const XmlParser* parser)
     const Server::Parameters& parameters = server->getParameters();
     Server::Parameters::const_iterator it = parameters.begin();
     while ( it != parameters.end()) {
-        const Parameter* p = *it;
-        const PdServ::Parameter* mainParam = p->mainParam;
+        const PdServ::Parameter* mainParam = (*it)->mainParam;
         char buf[mainParam->memSize];
         struct timespec ts;
 
-        if (p->hidden
-                or (_noderived and mainParam->memSize != p->memSize)) {
+        if ((*it)->hidden) {
             ++it;
             continue;
         }
 
         mainParam->getValue(this, buf, &ts);
 
-        while (it != parameters.end() and mainParam == (*it)->mainParam
-            and (!_noderived or mainParam->memSize == (*it)->memSize)) {
+        while (it != parameters.end() and mainParam == (*it)->mainParam) {
             XmlElement xml(parametersElement.createChild("parameter"));
             (*it++)->setXmlAttributes(
-                    xml, buf, ts, shortReply, hex, _noderived, 16);
+                    xml, buf, ts, shortReply, hex, false, 16);
         }
     }
 }
@@ -667,7 +654,7 @@ void Session::messageHistory(const XmlParser* parser)
 void Session::readStatistics(const XmlParser* /*parser*/)
 {
     // <clients>
-    //   <client index="0" name="lansim"
+    //   <client name="lansim"
     //           apname="Persistent Manager, Version: 0.3.1"
     //           countin="19908501" countout="27337577"
     //           connectedtime="1282151176.659208"/>
@@ -716,8 +703,6 @@ void Session::remoteHost(const XmlParser* parser)
     // This is used for passive clients that do not check their streams
     // on a regular basis causing the TCP stream to congest.
     parser->getBool("polite", &polite);
-
-    parser->getBool("noderived", &noderived);
 
     LOG4CPLUS_INFO(server->log,
             LOG4CPLUS_TEXT("Logging in ")
@@ -903,10 +888,8 @@ void Session::xsap(const XmlParser* parser)
 {
     pthread::MutexLock lock(mutex);
 
-    if (parser->isTrue("monitor")) {
+    if (parser->isTrue("monitor"))
         parameterMonitor = true;
-        parser->getBool("hex", &hexParameterMonitor);
-    }
 
     std::list<unsigned int> indexList;
     if (parser->getUnsignedList("parameters", indexList)) {
@@ -961,8 +944,7 @@ void Session::authenticate(const XmlParser* parser)
 
     if (mech or clientdata) {
         const std::string* serverdata;
-        bool result =
-            saslProcess(mech, clientdata, &serverdata);
+        bool result = saslProcess(mech, clientdata, &serverdata);
 
         if (result or !serverdata)
             XmlElement::Attribute(auth, "success") << result;

@@ -204,7 +204,7 @@ void DirectoryNode::rename (const std::string* name, DirectoryNode *parent)
 
 /////////////////////////////////////////////////////////////////////////////
 void DirectoryNode::list( PdServ::Session *session, XmlElement& parent,
-        const std::string& path, size_t pos, bool hex, bool noderived) const
+        const std::string& path, size_t pos, bool hex, bool derived) const
 {
     std::string name;
     ChildMap::const_iterator it;
@@ -217,39 +217,37 @@ void DirectoryNode::list( PdServ::Session *session, XmlElement& parent,
         it = children.find(name);
         if (!name.empty()) {
             if (it != children.end())
-                it->second->list(session, parent, path, pos, hex, noderived);
+                it->second->list(session, parent, path, pos, hex, derived);
             return;
         }
     }
 
+    const Variable *var = dynamic_cast<const Variable *>(this);
     for (it = children.begin(); it != children.end(); ++it) {
         const DirectoryNode* node = it->second;
 
         const Parameter *param = dynamic_cast<const Parameter *>(node);
         if (param and !param->hidden
-                and (!noderived
-                    or param->variable->memSize == param->memSize)) {
+                and (derived or (!var or var->variable != param->variable))) {
             char buf[param->mainParam->memSize];
             struct timespec ts;
 
             param->mainParam->getValue(session, buf, &ts);
 
             XmlElement xml(parent.createChild("parameter"));
-            param->setXmlAttributes(xml, buf, ts, 0, hex, noderived, 16);
+            param->setXmlAttributes(xml, buf, ts, 0, hex, derived, 16);
         }
 
-        const Channel *channel = dynamic_cast<const Channel   *>(node);
-        if (channel and !channel->hidden
-                and (!noderived
-                    or channel->variable->memSize == channel->memSize)) {
+        const Channel *chan = dynamic_cast<const Channel   *>(node);
+        if (chan and !chan->hidden
+                and (derived or (!var or var->variable != chan->variable))) {
             XmlElement xml(parent.createChild("channel"));
-            channel->setXmlAttributes(xml, 0, hex, noderived, 0, 0, 0);
+            chan->setXmlAttributes(xml, 0, hex, derived, 0, 0, 0);
         }
 
         // If there are children, report this node as a directory
-        if (!channel and !param
-                and (!noderived or node->isNotDerived(
-                        dynamic_cast<const Variable*>(this)))) {
+        if (!chan and !param
+                and (derived or node->hasChildren(var))) {
             XmlElement el(parent.createChild("dir"));
             XmlElement::Attribute(el, "path")
                 .setEscaped(this->path() + '/' + it->first);
@@ -258,11 +256,11 @@ void DirectoryNode::list( PdServ::Session *session, XmlElement& parent,
 }
 
 /////////////////////////////////////////////////////////////////////////////
-bool DirectoryNode::isNotDerived(const Variable* var) const
+bool DirectoryNode::hasChildren(const Variable* var) const
 {
     for (ChildMap::const_iterator it = children.begin();
             it != children.end(); ++it)
-        if (it->second->isNotDerived(var))
+        if (it->second->hasChildren(var))
             return true;
 
     return false;

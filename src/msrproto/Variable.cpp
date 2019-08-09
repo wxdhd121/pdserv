@@ -114,15 +114,15 @@ void Variable::addCompoundFields(XmlElement &element,
 }
 
 /////////////////////////////////////////////////////////////////////////////
-bool Variable::isNotDerived(const Variable* v) const
+bool Variable::hasChildren(const Variable* v) const
 {
-    return (v and v->variable != variable)
-        or DirectoryNode::isNotDerived(v);
+    return (!v or v->variable != variable)
+        or DirectoryNode::hasChildren(v);
 }
 
 /////////////////////////////////////////////////////////////////////////////
 void Variable::setAttributes(
-        XmlElement &element, bool shortReply, bool noderived) const
+        XmlElement &element, bool shortReply, bool derived) const
 {
     // index=
     XmlElement::Attribute(element, "index") << index;
@@ -148,7 +148,7 @@ void Variable::setAttributes(
     if (!variable->comment.empty())
         XmlElement::Attribute(element, "text") << variable->comment;
 
-    if (childCount() and (!noderived or isNotDerived(this)))
+    if (childCount() and (derived or hasChildren(this)))
         XmlElement::Attribute(element, "dir") << 1;
 
     // hide=

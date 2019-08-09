@@ -84,7 +84,7 @@ class Session:
 
         void broadcast(Session *s, const struct timespec& ts,
                 const std::string &action, const std::string &element);
-        bool parameterChanged(const Parameter*,
+        void parameterChanged(const Parameter*,
                 const char* data, const struct timespec*);
         void setAIC(const Parameter* p);
         void getSessionStatistics(PdServ::SessionStatistics &stats) const;
@@ -117,7 +117,6 @@ class Session:
         ParameterSet changedParameter;
 
         bool parameterMonitor;
-        bool hexParameterMonitor;
         ParameterSet parameterMonitorSet;
         std::queue<ParameterData*> parameterMonitorData;
 
@@ -165,7 +164,6 @@ class Session:
         bool quiet;
         bool polite;
         bool echoOn;
-        bool noderived;
         std::string remoteHostName;
         std::string client;
 

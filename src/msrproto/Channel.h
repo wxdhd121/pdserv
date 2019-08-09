@@ -42,7 +42,7 @@ class Channel: public Variable {
                 size_t offset);
 
         void setXmlAttributes(XmlElement&,
-                bool shortReply, bool hex, bool noderived,
+                bool shortReply, bool hex, bool derived,
                 const char *signalBuf, std::streamsize precision,
                 struct timespec* time) const;
 

@@ -45,7 +45,7 @@ class Parameter: public Variable {
 
         void setXmlAttributes(XmlElement&, const char *buf,
                 struct timespec const& ts,
-                bool shortReply, bool hex, bool noderived,
+                bool shortReply, bool hex, bool derived,
                 std::streamsize precision) const;
 
         bool inform(Session* session, size_t begin, size_t end,
