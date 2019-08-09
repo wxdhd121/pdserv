@@ -101,6 +101,7 @@ class Server: public pthread::Thread {
 
         bool itemize;   // Split multidimensional variables to scalars
         bool _active;
+        bool m_broadcast;
 
         DirectoryNode variableDirectory;
         DirectoryNode* insertRoot;

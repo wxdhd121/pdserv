@@ -62,6 +62,7 @@ Server::Server(const PdServ::Main *main, const PdServ::Config &config):
     maxInputBufferSize = 0U;
 
     bindaddr = config["bindaddr"].toString();
+    m_broadcast = config["broadcast"].toUInt();
 
     if (bindaddr.empty()) {
         // It is difficult to multi-host in future using separate host and
@@ -336,6 +337,9 @@ void Server::run()
 void Server::broadcast(Session *s, const struct timespec& ts,
         const std::string& action, const std::string &message)
 {
+    if (!m_broadcast)
+        return;
+
     pthread::MutexLock lock(mutex);
     for (std::set<Session*>::iterator it = sessions.begin();
             it != sessions.end(); ++it)
