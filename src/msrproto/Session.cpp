@@ -111,6 +111,12 @@ Session::~Session()
 }
 
 /////////////////////////////////////////////////////////////////////////////
+size_t Session::getReceiveBufSize() const
+{
+    return std::max(server->getMaxInputBufferSize() + 1024UL, 8192UL);
+}
+
+/////////////////////////////////////////////////////////////////////////////
 void Session::getSessionStatistics(PdServ::SessionStatistics &stats) const
 {
     std::ostringstream os;
@@ -222,7 +228,8 @@ void Session::initial()
         if (main->loginMandatory())
             XmlElement::Attribute(greeting, "login") << "mandatory";
 
-        XmlElement::Attribute(greeting, "recievebufsize") << 100000000;
+        XmlElement::Attribute(greeting, "recievebufsize")
+            << getReceiveBufSize();
     }
 
     if (main->loginMandatory())
@@ -239,8 +246,7 @@ void Session::final()
 /////////////////////////////////////////////////////////////////////////////
 void Session::run()
 {
-    XmlParser parser(
-            std::max(server->getMaxInputBufferSize() + 1024UL, 8192UL));
+    XmlParser parser(getReceiveBufSize());
 
     while (*server->active) {
         if (!xmlstream.good()) {

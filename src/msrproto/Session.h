@@ -109,6 +109,8 @@ class Session:
         std::string commandId;
         uint32_t eventId;
 
+        size_t getReceiveBufSize() const;
+
         // Protection for inter-session communication
         pthread::Mutex mutex;
 
