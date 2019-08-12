@@ -170,6 +170,8 @@ int limit_test(const struct pdvariable* param,
         return -EINVAL;
 
     memcpy(dst, src, len);
+    clock_gettime(CLOCK_REALTIME, time);
+
     return 0;
 }
 
