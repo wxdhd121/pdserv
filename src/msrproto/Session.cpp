@@ -277,6 +277,10 @@ void Session::run()
                     XmlElement::Attribute(ack,"id")
                         .setEscaped(commandId);
 
+                    struct timespec time;
+                    if (!clock_gettime(CLOCK_REALTIME, &time))
+                        XmlElement::Attribute(ack, "time") << time;
+
                     commandId.clear();
                 }
             }
