@@ -61,15 +61,18 @@ element with the same **id** attribute value is sent immediately after command
 is processed.
 
 For example, here are two commands sent in one line:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+<rk index="99" id="rk99"/><rk index="3" id="rk3"/>
+<ack id="rk99"/>
+<channel index="3" name="/osc/amplitude/0/0" datasize="8" typ="TDBL"
+    bufsize="1000" task="0" HZ="100" time="1565346298.661905"
+    value="1.358077306222715e-312" id="rk3"/>
+<ack id="rk3"/>
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-    <rk index="99" id="rk99"/><rk index="3" id="rk3"/>
-    <ack id="rk99"/>
-    <channel index="3" name="/osc/amplitude/0/0" datasize="8" typ="TDBL" bufsize="1000" task="0" HZ="100" time="1565346298.661905" value="1.358077306222715e-312" id="rk3"/>
-    <ack id="rk3"/>
-
-The first line contains two [`<rk>`](#rk) (query a signal) commands with an
-**id** attribute. The first is unsuccessful and produces no reply, however the
-`<ack id="rk99"/>` is replied before successfully processing the second
+The first line contains two [`<rk>`](#rk) (query a signal) commands with
+an **id** attribute. The first is unsuccessful and produces no reply, however
+the `<ack id="rk99"/>` is replied before successfully processing the second
 query. Note the **id** attribute in `<channel>`.
 
 This mechanism can be used to synchronize communication between client
@@ -109,7 +112,7 @@ The client must carefully separate the return stream to distinguish between
 these message types.
 
 The problem with unsolicited messages is that they occur at any point in time
-without any cause from the client. Thus the client has to watch this stream
+without any cause from the client. Thus the client has to monitor this stream
 continuously or run the risk of its input stream overflowing and thus being
 cut off by the server. For most clients (GUI's, etc) this is no problem, but
 for clients that want to excercise synchronous single threaded communication
@@ -126,7 +129,8 @@ returned in the **typ** and **datasize** attributes respectively.
 An example of quering a parameter:
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 <rp index="4"/>
-<parameter index="4" name="/osc/amplitude/Limit" datasize="8" typ="TDBL" flags="7" mtime="0.000000" value="20"/>
+<parameter index="4" name="/osc/amplitude/Limit" datasize="8" typ="TDBL"
+    flags="7" mtime="0.000000" value="20"/>
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The following table maps these types to the corresponding C data type.
@@ -174,17 +178,24 @@ dimension of a multi-dimensional array: for the
 with 4 rows and 5 columns, the 5's will be adjacent (row major).
 
 An example of a scalar:
-
-    <channel index="32" name="/SawTooth" datasize="1" typ="TUCHAR" bufsize="100" task="0" HZ="10"/>
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+<channel index="32" name="/SawTooth" datasize="1" typ="TUCHAR"
+    bufsize="100" task="0" HZ="10"/>
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 An example of a vector:
-
-    <parameter index="5" name="/Event/State" datasize="4" typ="TUINT_LIST" anz="5" cnum="5" rnum="1" orientation="VECTOR" dir="1" flags="7" mtime="0.000000" value="0,0,0,0,0"/>
-
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+<parameter index="5" name="/Event/State" datasize="4" typ="TUINT_LIST"
+    anz="5" cnum="5" rnum="1" orientation="VECTOR" dir="1" flags="7"
+    mtime="0.000000" value="0,0,0,0,0"/>
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 An example of a matrix:
-
-    <channel index="2" name="/osc/amplitude" datasize="8" typ="TDBL_MATRIX" anz="25" cnum="5" rnum="5" orientation="MATRIX_ROW_MAJOR" dir="1" bufsize="1000" task="0" HZ="100"/>
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+<channel index="2" name="/osc/amplitude" datasize="8" typ="TDBL_MATRIX"
+    anz="25" cnum="5" rnum="5" orientation="MATRIX_ROW_MAJOR"
+    dir="1" bufsize="1000" task="0" HZ="100"/>
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Incedentally, the **dir** flag in the last two examples show that there are
 more variables listed under its name (see the [list](#list) command).
@@ -218,7 +229,7 @@ The value is encoded as [base64](https://en.wikipedia.org/wiki/Base64) string
 which is more efficient than hexdec (four base64 vs six hexdec characters per
 three bytes binary data).
 
-Example: pi = `GC1EVPwRCUA=` on a little endian platform.
+Example: pi = `GC1EVPshCUA=` on a little endian platform.
 
 This representation is used for streaming subscribed signals when
 the **coding** attribute is set to `Base64`
@@ -287,6 +298,8 @@ is exhaused.
 
 Reply: none (possibly a [parameter update](#pu) notification follows)
 
+\sa pdserv_parameter()
+
 Example:
 
     <wp index="6" hexvalue="DEADBEEF"/>
@@ -338,10 +351,14 @@ Reply: `<parameter/>` with attributes:
 
 \**) _hexvalue_ is returned when **hex** attribute is set.
 
+\sa pdserv_parameter()
+
 Example:
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 <rp index="5"/>
-<parameter index="5" name="/Event/State" datasize="4" typ="TUINT_LIST" anz="5" cnum="5" rnum="1" orientation="VECTOR" dir="1" flags="7" mtime="1565276030.213719" value="56746,1,0,0,0"/>
+<parameter index="5" name="/Event/State" datasize="4" typ="TUINT_LIST"
+    anz="5" cnum="5" rnum="1" orientation="VECTOR" dir="1" flags="7"
+    mtime="1565276030.213719" value="56746,1,0,0,0"/>
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 xsad {#xsad}
@@ -476,7 +493,10 @@ Reply: `<channel/>` with attributes:
 Example:
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 <rk index="29"/>
-<channel index="29" name="/osc/derivative" comment="Derivative of [cos,sin]" datasize="8" typ="TDBL_LIST" anz="2" cnum="2" rnum="1" orientation="VECTOR" text="Derivative of [cos,sin]" dir="1" bufsize="1000" task="0" HZ="100" time="1565280630.398467" value="11.04316657549318,-5.031003686345138"/>
+<channel index="29" name="/osc/derivative" comment="Derivative of [cos,sin]"
+    datasize="8" typ="TDBL_LIST" anz="2" cnum="2" rnum="1" orientation="VECTOR"
+    text="Derivative of [cos,sin]" dir="1" bufsize="1000" task="0" HZ="100"
+    time="1565280630.398467" value="11.04316657549318,-5.031003686345138"/>
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 read_param_values {#rpv}
@@ -488,6 +508,8 @@ Return a list of all parameter values, sequencially sorted by index.
 
 Reply: `<param_values/>` with attributes:
     - _value_ [value list]: Semicolon separated list of parameter values.
+
+\sa pdserv_signal()
 
 Example:
 
@@ -563,7 +585,8 @@ Example:
 <list path="/"/>
 <listing>
  <dir path="/Event"/>
- <channel index="32" name="/SawTooth" datasize="1" typ="TUCHAR" bufsize="100" task="0" HZ="10"/>
+ <channel index="32" name="/SawTooth" datasize="1" typ="TUCHAR"
+     bufsize="100" task="0" HZ="10"/>
  <dir path="/Taskinfo"/>
  <dir path="/osc"/>
 </listing>
@@ -594,33 +617,6 @@ Example:
 
     <starttls/>
     <tls>\r\n
-
-broadcast {#broadcast-tx}
----------
-
-Broadcast a message to all attached MSR clients.
-
-Command attributes:
-    - _action_ [string] (o): An action, will be copied to the **action**
-      attribute of the broadcast.
-    - _text_ [string] (o):  Text to send, will be copied to the **text**
-      attribute of the broadcast.
-
-Reply: none (but see the unsolicited [`<broadcast/>`](#broadcast-rx) message)
-
-Example:
-
-    <broadcast action="An action" text="Hello there" id="bc"/>
-    <ack id="bc"/>
-    <broadcast time="1565385775.508962" action="An action" text="Hello there"/>
-
-Notice that the `<ack/>` element comes before the unsolicited `<broadcast/>`.
-All attached MSR clients receive only the unsolicited `<broadcast/>` element.
-
-\note This is a particularly ugly feature of MSR, because it concerns
-client-to-client communication using the pdserv server as a transport agent.
-Because of this, it must be enabled explicitely in the configuration, and read
-the warning!
 
 remote_host     {#remote_host}
 -----------
@@ -666,7 +662,10 @@ Example:
 ~~~~~~~~~~~~~~~~~~~~~~~
 <read_statistics/>
 <clients>
-    <client name="lansim (192.168.22.56:52276)" apname="Persistent Manager, Version: 0.3.1" countin="19908501" countout="27337577" connectedtime="1282151176.659208"/>
+    <client name="lansim (192.168.22.56:52276)"
+        apname="Persistent Manager, Version: 0.3.1"
+        countin="19908501" countout="27337577"
+        connectedtime="1282151176.659208"/>
     <client .../>
 </clients>
 ~~~~~~~~~~~~~~~~~~~~~~~
@@ -715,12 +714,16 @@ the **id** tag should be used in this context to detect an empty reply.
 unlikely, but possible). Counting down from 0 will yield sequence number
 4294967295 (2^32-1).
 
+\sa pdserv_event()
+
 Example of retrieving active messages:
 ~~~~~~~~~~~~~~~~~~~~
 <message_history/>
 <message_history>
- <crit_error name="/Limit" index="3" seq="150" prio="0" time="1565386296.209379" text="Event message 3"/>
- <crit_error name="/Limit" index="1" seq="4196" prio="0" time="1565389793.155808" text="Event message 2"/>
+ <crit_error name="/Limit" index="3" seq="150" prio="0"
+     time="1565386296.209379" text="Event message 3"/>
+ <crit_error name="/Limit" index="1" seq="4196" prio="0"
+     time="1565389793.155808" text="Event message 2"/>
  <reset name="/Limit" index="0" seq="4220" time="1565389796.195809"/>
 </message_history>
 ~~~~~~~~~~~~~~~~~~~~
@@ -733,7 +736,8 @@ from the highest sequence number (4220): 4219, 4218... (possibly, but not
 necessarily skipping 4196):
 ~~~~~~~~~~~~~~~~~~~~
 <message_history seq="4219" id="mh"/>
-<crit_error name="/Limit" index="0" seq="4219" prio="0" time="1565389795.655814" text="Event message 1" id="mh"/>
+<crit_error name="/Limit" index="0" seq="4219" prio="0"
+    time="1565389795.655814" text="Event message 1" id="mh"/>
 <ack id="mh"/>
 ~~~~~~~~~~~~~~~~~~~~
 
@@ -757,15 +761,28 @@ ack {#ack}
 ---
 
 This element is sent just after the reply to any command with an **id**
-attribute.
+attribute is processed. This feature can be used to synchronize communication
+with the server.
+
+\note If **id** is specified in [`<starttls/>`] command, the `<ack>` is
+already encrypted!
 
 Element attributes:
-   - _id_ (string): Same as **id** attribute of command
+   - _id_ [string]: Same as **id** attribute of command
+   - _time_ [time] (after v3.0): System time
+
+Example:
+~~~~~~~~~~~~~~~~~
+<echo id="echo id"/>
+<ack id="echo id" time="1565618806.761301"/>
+~~~~~~~~~~~~~~~~~
 
 connected {#connected}
 ---------
 
-This element is sent as a greeting upon connection to the server.
+This element is sent as a greeting upon connection to the server. It is used
+to greet the client with a information about the server, running process and a
+list of capabilities.
 
 Element attributes:
    - _name_ (string): Always `MSR`
@@ -784,7 +801,9 @@ Element attributes:
        - _history_: (after v3.0) See [message_history](#message_history)
        - _xsap_:    (after v3.0) See [xsap](#xsap)/[xsop](#xsop)
        - _tls_:     (since v3) See [tls](#tls)
-   - _recievebufsize_ (uint): 1000000
+   - _recievebufsize_ (uint): Size of input buffer. An non-terminated command
+     exceeding this limit will cause network disconnection.  (yes,
+     _recievebufsize_ is a spelling mistake!)
    - _app_ (string): (since v2) Application name
    - _appversion_ (string): (since v2) Application version
    - _endian_ (enum): (after v3.0)
@@ -792,32 +811,149 @@ Element attributes:
      - `little`
    - _login_ (string): (after v3.0) If `mandatory`, client must log in
 
+Example:
+~~~~~~~~~~~~~~~~~
+<connected name="MSR" host="lappi" app="PdServ Test" appversion="1.234"
+    version="393226"
+   features="pushparameters,binparameters,eventchannels,statistics,pmtime,
+             aic,messages,polite,list,login,history,xsap,tls"
+   endian="little" recievebufsize="8192"/>
+~~~~~~~~~~~~~~~~~
+
 data    {#data}
 ----
+
+A `<data></data>` element is a container enclosing child elements of values
+for signals that were subscribed using [xsad](#xsad).
+
+Element attributes:
+  - _time_ [time]: Time when `<data>` element is transmitted.
+  - _group_ [int]: Value of **xsad:group**, if not zero
+  - _level_: unused
+
+Child elements:
+  - `<F/>` signal data of fixed decimation rate subscription as specified
+    in **xsad:reduction**.
+
+    Attributes:
+    - _c_ [uint]: Signal index
+    - _d_ [data]: Array of signal values, grouped together as specified
+      in **xsad:blocksize**
+
+  - `<E>`: Same as `<F/>`, but for event based subscribtion (**xsad:event**)
+    instead of stream based.
+
+  - `<time/>`
+
+    Attributes:
+
+    - _d_ [uint64 array]: uint64_t array of size **xasd:blocksize** of time
+      values when the sample was taken. Time is in nano-seconds since epoch.
+      Coding is [base64](#base64)
+      
+      This time is more accurate than **data:time**, since it contains the
+      actual timestamp when a sample was taken and not one calculated
+      backwards from **data:time**.
+
+Example of event-based subscription:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+<xsad channels="29" event="1" group="9" id="1234"/>
+<ack id="1234" time="1565613895.117706"/>
+<data group="9" level="0" time="1565613895.122557">
+ <time d="XWcUZ5ItuhU="/>
+ <E c="29" d="-9.844291201868986,-5.137457097023935"/>
+</data>
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 pu {#pu}
 ---
 
+Notification to all clients of a parameter change. Clients interested in its
+value must then request it.
+
+See also: [xsap](#xsap)
+
 Element attributes:
-   - _index_ (uint):
+   - _index_ [uint]: Parameter index
 
-broadcast {#broadcast-rx}
+Example:
+~~~~~~~~~~~~~~~~~~~~~~~
+<pu index="5"/>
+<pu index="7"/>
+~~~~~~~~~~~~~~~~~~~~~~~
+
+parameter {#parameter-rx}
 ---------
 
-crit_error      {#crit_error}
+A client can subscribe to monitor parameter value changes using [xsap](#xsap).
+Upon change, the value is sent automatically by the server using a
+`<parameter/>` element upon value change.
+
+Example:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+<xsap parameters="5" id="pmon"/>
+<ack id="pmon" time="1565627421.396449"/>
+<parameter index="5" name="/Event/State" datasize="4" typ="TUINT_LIST"
+    anz="5" cnum="5" rnum="1" orientation="VECTOR" flags="7"
+    mtime="1565627429.852331"
+    hexvalue="0100000000000000000000000000000001000000" pm="1"/>
+<parameter index="5" name="/Event/State" mtime="1565627438.417570"
+    hexvalue="0000000000000000000000000000000001000000" pm="1"/>
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+\note This this is very similar to [read_parameter](#rp) reply, except
+for:
+- the **pm** attribute, indicating that this is a monitored parameter
+- no [atomized](#atomized) versions of the parameter is sent
+- only a [hexdec](#hexdec) value is sent
+- parameters that are known to the client (it was sent to the client in a long
+  version already) produce a short reply (see **sort** attribute in
+  [read_parameter](#rp).
+
+Event: crit_error, error, warn, info, reset {#event}
 ---------
 
-error   {#error}
------
+A message is generated by the process when some event occurs. They have
+the following categories as tag name:
+- crit_error
+- error
+- warn
+- info
+- reset
 
-warn    {#warn}
-----
+`<reset/>` is a special event element signalling that the event has been
+cancelled.
 
-info    {#info}
-----
+Attributes are:
+- _name_ [path]: Path that identifies the event
+- _index_ [int]: Event element:
+        - -1: Scalar event
+        - 0..N-1: element index when event path is a vector
 
-reset   {#reset}
------
+- _seq_ [uint32]: Event sequence number, linearly increasing, rolling over at
+  2^32-1
+- _prio_ [enum]: Priority
+        | prio  | Priority  | Tag name   |
+        | ----- | --------- | ---------- |
+        | 0     | Emergency | crit_error |
+        | 1     | Alert     | crit_error |
+        | 2     | Critical  | crit_error |
+        | 3     | Error     | error      |
+        | 4     | Warning   | warn       |
+        | 5     | Notice    | info       |
+        | 6     | Info      | info       |
+        | 7     | Debug     | info       |
+- _time_ [time]: Time when event occurred
+- _text_ [string]: Descriptive text message
+
+\sa pdserv_event()
+
+Example:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+<warn name="/Limit" index="1" seq="7" prio="4" time="1565689720.991359"
+    text="Event message 2"/>
+<reset name="/Limit" index="1" seq="8" time="1565689724.251307"/>
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 */
 

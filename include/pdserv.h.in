@@ -314,6 +314,7 @@ struct pdvariable *pdserv_signal(
  *      \code{.c}
  *      lock(priv_data);
  *      memcpy(dst, src, len);
+ *      clock_gettime(CLOCK_REALTIME, time);
  *      unlock(priv_data);
  *      \endcode
  *
@@ -321,20 +322,19 @@ struct pdvariable *pdserv_signal(
  * @param dst Destination to copy to 
  * @param src Source to copy from
  * @param len Bytes to copy
- * @param time Current time
+ * @param time Copy current time into this struct
  * @param priv_data Private data pointer passed
  *      when calling pdserv_signal_set_read_cb()
  *
  * \returns 0 on success
  */
 typedef int (*read_signal_t)(
-        const struct pdvariable *signal, /**< Handle to signal */
-        void *dst,                      /**< Destination to copy to  */
-        const void *src,                /**< Source to copy from */
-        size_t len,                     /**< Bytes to copy */
-        struct timespec* time,          /**< Current time */
-        void *priv_data                 /**< Private data pointer passed
-                                         * to pdserv_signal() */
+        const struct pdvariable *signal,
+        void *dst,
+        const void *src,
+        size_t len,
+        struct timespec* time,
+        void *priv_data
         );
 
 /** Set polling read callback for signal
@@ -506,6 +506,7 @@ void pdserv_event_set_all(
  * \code{.c}
  *      lock(priv_data);
  *      memcpy(dst, src, len);
+ *      clock_gettime(CLOCK_REALTIME, time);
  *      unlock(priv_data);
  * \endcode
  *
@@ -513,7 +514,7 @@ void pdserv_event_set_all(
  * @param dst   Copy destination address
  * @param src   Copy source address
  * @param len   Bytes to copy
- * @param time  Current time
+ * @param time  Copy current time into this struct
  * @param priv_data Private data pointer passed when calling pdserv_parameter()
  *
  * \returns 0 on success
