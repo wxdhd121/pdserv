@@ -29,8 +29,12 @@
 #ifndef PDSERV_H
 #define PDSERV_H
 
+/** \cond */
+
 #include <stddef.h>
 #include <time.h>
+
+/** \endcond */
 
 /** \def PDSERV_VERSION
  * \brief Generate version code from major, minor and patchlevel
@@ -339,7 +343,7 @@ typedef int (*read_signal_t)(
 
 /** Set polling read callback for signal
  *
- * See read_signal_t for details
+ * See \ref read_signal_t for details
  */
 void pdserv_signal_set_read_cb(
         struct pdvariable* signal,      /**< Handle to signal */
@@ -479,15 +483,15 @@ void pdserv_event_reset(
 void pdserv_event_set_all(
         const struct pdevent *event,  /**< Opage event structure */
         const unsigned int * level,  /**< One of:
-                                 *   *#EMERG_EVENT
-                                 *   *#ALERT_EVENT
-                                 *   *#CRIT_EVENT
-                                 *   *#ERROR_EVENT
-                                 *   *#WARN_EVENT
-                                 *   *#NOTICE_EVENT
-                                 *   *#INFO_EVENT
-                                 *   *#DEBUG_EVENT
-                                 *   *#RESET_EVENT
+                                 *   * #EMERG_EVENT
+                                 *   * #ALERT_EVENT
+                                 *   * #CRIT_EVENT
+                                 *   * #ERROR_EVENT
+                                 *   * #WARN_EVENT
+                                 *   * #NOTICE_EVENT
+                                 *   * #INFO_EVENT
+                                 *   * #DEBUG_EVENT
+                                 *   * #RESET_EVENT
                                  *
                                  *   The vector length must be the same as
                                  *   that specified when calling pdserv_event()
@@ -530,19 +534,19 @@ typedef int (*write_parameter_t)(
 
 /** Register a parameter
  *
- * This call registers a parameter. See pdserv_signal() for the description
- * of similar function arguments.
+ * This call registers a parameter. See pdserv_signal() for the description of
+ * similar function arguments.
  *
  * During the registration of a parameter, the caller can supply a callback
- * function \p write_cb of type ::write_parameter_t that is called with data
- * source and destination addresses when a parameter is changed. \p write_cb
- * is responsible to copy the data, usually using memcpy(). Since a parameter
- * change is asynchronous with respoct to the real time task, it is highly
- * prudent to prevent access to the parameter by the real time task during
- * copying by using semaphores.
+ * function \p write_cb of type \ref write_parameter_t that is called with
+ * data source and destination addresses when a parameter is changed. \p
+ * write_cb is responsible to copy the data, usually using memcpy(). Since a
+ * parameter change is asynchronous with respoct to the real time task, it is
+ * highly prudent to prevent access to the parameter by the real time task
+ * during copying by using semaphores.
  *
- * By default memcpy() will be used automatically when \p write_cb is NULL, but
- * this use is highly discouraged as it likely to copy inconsistent data,
+ * By default memcpy() will be used automatically when \p write_cb is NULL,
+ * but this use is highly discouraged as it likely to copy inconsistent data,
  * especially when vectors are concerned.
  */
 struct pdvariable *pdserv_parameter(
