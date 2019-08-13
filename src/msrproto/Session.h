@@ -63,6 +63,7 @@
 namespace PdServ {
     class Task;
     class Parameter;
+    class Variable;
     struct TaskStatistics;
     struct SessionStatistics;
 }
@@ -113,6 +114,9 @@ class Session:
 
         // Protection for inter-session communication
         pthread::Mutex mutex;
+
+        typedef std::set<const PdServ::Variable*> PdServVariableSet;
+        PdServVariableSet knownVariables;
 
         // List of parameters that have changed
         typedef std::set<const Parameter*> ParameterSet;

@@ -353,8 +353,10 @@ void Session::run()
                 ParameterData* d = pmd.front();
 
                 XmlElement xml(createElement("parameter"));
+                bool shortReply =
+                    !knownVariables.insert(d->parameter->variable).second;
                 d->parameter->setXmlAttributes(xml, d->data, d->time,
-                        false, true, false, 16);
+                        shortReply, true, false, 16);
                 XmlElement::Attribute(xml, "pm") << 1;
                 delete d;
                 pmd.pop();
@@ -522,6 +524,9 @@ void Session::readChannel(const XmlParser* parser)
         c->setXmlAttributes(
                 channel, shortReply, hex, false, rv ? 0 : buf, 16, &time);
 
+        if (!shortReply)
+            knownVariables.insert(c->signal);
+
         return;
     }
 
@@ -530,11 +535,15 @@ void Session::readChannel(const XmlParser* parser)
     XmlElement channels(createElement("channels"));
     for (Server::Channels::const_iterator it = chanList.begin();
             it != chanList.end(); it++) {
-        if ((*it)->hidden)
+        c = *it;
+        if (c->hidden)
             continue;
 
         XmlElement el(channels.createChild("channel"));
-        (*it)->setXmlAttributes( el, shortReply, false, false, 0, 16, 0);
+        c->setXmlAttributes( el, shortReply, false, false, 0, 16, 0);
+
+        if (!shortReply)
+            knownVariables.insert(c->signal);
     }
 }
 
@@ -586,6 +595,9 @@ void Session::readParameter(const XmlParser* parser)
         XmlElement xml(createElement("parameter"));
         p->setXmlAttributes(xml, buf, ts, shortReply, hex, false, 16);
 
+        if (!shortReply)
+            knownVariables.insert(p->mainParam);
+
         return;
     }
 
@@ -610,6 +622,9 @@ void Session::readParameter(const XmlParser* parser)
             (*it++)->setXmlAttributes(
                     xml, buf, ts, shortReply, hex, false, 16);
         }
+
+        if (!shortReply)
+            knownVariables.insert(mainParam);
     }
 }
 
