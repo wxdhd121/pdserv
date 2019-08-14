@@ -28,9 +28,11 @@ INCLUDE_DIRECTORIES(
         ${GNUTLS_INCLUDE_DIR}
         )
 
-ADD_COMPILE_OPTIONS (-Wno-overloaded-virtual
-    $<$<BOOL:CMAKE_USE_PTHREADS_INIT>:-pthread>
-    )
+IF (NOT ${CMAKE_VERSION} VERSION_LESS "3")
+    ADD_COMPILE_OPTIONS (-Wno-overloaded-virtual
+        $<$<BOOL:CMAKE_USE_PTHREADS_INIT>:-pthread>
+        )
+ENDIF ()
 
 SET (msrproto_src
     msrproto/StatSignal.cpp             msrproto/StatSignal.h
