@@ -1,4 +1,4 @@
-##############################################################################
+p#############################################################################
 #
 #  $Id$
 #
@@ -168,11 +168,6 @@ OPTION ( USESOVERSION "Set soversion to MAJOR.MINOR" OFF )
 CONFIGURE_FILE (
     "${PROJECT_SOURCE_DIR}/config.h.in"
     "${PROJECT_BINARY_DIR}/config.h"
-    )
-
-CONFIGURE_FILE (
-    "${PROJECT_SOURCE_DIR}/pdserv.spec.in"
-    "${PROJECT_BINARY_DIR}/pdserv.spec"
     )
 
 CONFIGURE_FILE (
