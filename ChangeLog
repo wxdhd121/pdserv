@@ -1,8 +1,453 @@
+2019-08-14  Richard Hacker  <lerichi@gmx.net>
+
+	* CMakeLists.txt, pdserv.spec.in:
+	Removed RPM stuff
+	[391803169e49] [tip]
+
+	* CMakeLists.txt, doc/CMakeLists.txt, doc/html/bc_s.png,
+	doc/html/bdwn.png, doc/html/closed.png, doc/html/doc.png,
+	doc/html/doxygen.css, doc/html/doxygen.png, doc/html/dynsections.js,
+	doc/html/example-st_8c-example.html, doc/html/examples.html,
+	doc/html/files.html, doc/html/folderclosed.png,
+	doc/html/folderopen.png, doc/html/globals.html,
+	doc/html/globals_defs.html, doc/html/globals_func.html,
+	doc/html/globals_type.html, doc/html/globals_vars.html,
+	doc/html/graph_legend.html, doc/html/graph_legend.md5,
+	doc/html/graph_legend.png, doc/html/index.html, doc/html/jquery.js,
+	doc/html/menu.js, doc/html/menudata.js, doc/html/msr_lang.html,
+	doc/html/nav_f.png, doc/html/nav_g.png, doc/html/nav_h.png,
+	doc/html/open.png, doc/html/pages.html, doc/html/pdserv_8h.html,
+	doc/html/pdserv_8h_source.html, doc/html/search/all_0.html,
+	doc/html/search/all_0.js, doc/html/search/all_1.html,
+	doc/html/search/all_1.js, doc/html/search/all_2.html,
+	doc/html/search/all_2.js, doc/html/search/all_3.html,
+	doc/html/search/all_3.js, doc/html/search/all_4.html,
+	doc/html/search/all_4.js, doc/html/search/all_5.html,
+	doc/html/search/all_5.js, doc/html/search/all_6.html,
+	doc/html/search/all_6.js, doc/html/search/all_7.html,
+	doc/html/search/all_7.js, doc/html/search/all_8.html,
+	doc/html/search/all_8.js, doc/html/search/all_9.html,
+	doc/html/search/all_9.js, doc/html/search/all_a.html,
+	doc/html/search/all_a.js, doc/html/search/all_b.html,
+	doc/html/search/all_b.js, doc/html/search/close.png,
+	doc/html/search/defines_0.html, doc/html/search/defines_0.js,
+	doc/html/search/defines_1.html, doc/html/search/defines_1.js,
+	doc/html/search/defines_2.html, doc/html/search/defines_2.js,
+	doc/html/search/defines_3.html, doc/html/search/defines_3.js,
+	doc/html/search/defines_4.html, doc/html/search/defines_4.js,
+	doc/html/search/defines_5.html, doc/html/search/defines_5.js,
+	doc/html/search/defines_6.html, doc/html/search/defines_6.js,
+	doc/html/search/defines_7.html, doc/html/search/defines_7.js,
+	doc/html/search/defines_8.html, doc/html/search/defines_8.js,
+	doc/html/search/defines_9.html, doc/html/search/defines_9.js,
+	doc/html/search/files_0.html, doc/html/search/files_0.js,
+	doc/html/search/functions_0.html, doc/html/search/functions_0.js,
+	doc/html/search/mag_sel.png, doc/html/search/nomatches.html,
+	doc/html/search/pages_0.html, doc/html/search/pages_0.js,
+	doc/html/search/search.css, doc/html/search/search.js,
+	doc/html/search/search_l.png, doc/html/search/search_m.png,
+	doc/html/search/search_r.png, doc/html/search/searchdata.js,
+	doc/html/search/typedefs_0.html, doc/html/search/typedefs_0.js,
+	doc/html/search/typedefs_1.html, doc/html/search/typedefs_1.js,
+	doc/html/search/typedefs_2.html, doc/html/search/typedefs_2.js,
+	doc/html/search/variables_0.html, doc/html/search/variables_0.js,
+	doc/html/splitbar.png, doc/html/sync_off.png, doc/html/sync_on.png,
+	doc/html/tab_a.png, doc/html/tab_b.png, doc/html/tab_h.png,
+	doc/html/tab_s.png, doc/html/tabs.css, doc/latex/Makefile,
+	doc/latex/doxygen.sty, doc/latex/example-st_8c-example.tex,
+	doc/latex/examples.tex, doc/latex/files.tex, doc/latex/msr_lang.tex,
+	doc/latex/pdserv_8h.tex, doc/latex/refman.tex, pdserv.spec.in:
+	Reworked distribution of documentation
+	[d53a78d6e605]
+
+2019-08-13  Richard Hacker  <lerichi@gmx.net>
+
+	* doc/Doxyfile.in, include/pdserv.h.in:
+	Updated to doxygen 1.8.13
+	[648e4c663778]
+
+	* include/pdserv.h.in, src/msrproto/README-language.dox:
+	Documentation
+	[a18e7e0a104c]
+
+	* src/msrproto/Session.cpp, src/msrproto/Session.h:
+	Short parameter version for <xsap>
+	[6255ede8ca38]
+
+2019-08-12  Richard Hacker  <lerichi@gmx.net>
+
+	* src/msrproto/Session.cpp, src/msrproto/Session.h:
+	<connected> element returns attribute recievebufsize correctly
+	[e904f229c71b]
+
+	* src/msrproto/Session.cpp:
+	Add system time to <ack>
+	[ca6034349ead]
+
+	* example/example-st.c:
+	Added parameter update time to example
+	[6d4799f92123]
+
+2019-08-10  Richard Hacker  <lerichi@gmx.net>
+
+	* doc/Doxyfile.in, src/msrproto/README-language.dox:
+	Started MSR documentation
+	[16d8cc879ab4]
+
+2019-08-09  Richard Hacker  <lerichi@gmx.net>
+
+	* src/msrproto/Session.cpp:
+	Fixed a broadcast issue
+	[3e3ab1b8fe95]
+
+	* pdserv.conf, src/msrproto/Server.cpp, src/msrproto/Server.h:
+	Disable <broadcast> by default
+	[22acf1895e38]
+
+	* src/msrproto/Channel.cpp, src/msrproto/Channel.h,
+	src/msrproto/DirectoryNode.cpp, src/msrproto/DirectoryNode.h,
+	src/msrproto/Parameter.cpp, src/msrproto/Parameter.h,
+	src/msrproto/Server.cpp, src/msrproto/Session.cpp,
+	src/msrproto/Session.h, src/msrproto/Variable.cpp,
+	src/msrproto/Variable.h:
+	Reduced noderived attribute introduced in 3af1672c3b2e to the <list>
+	command only; parametermonitor now only with hexdec output
+	[8557678b56e1]
+
+2019-08-08  Richard Hacker  <lerichi@gmx.net>
+
+	* src/msrproto/Session.cpp:
+	<ping> reply contains server time
+	[eefd8e8f168e]
+
+	* src/msrproto/Session.cpp:
+	Removed <nomessage> reply in 7842a2e593c9
+	[47f56341b06f]
+
+	* pdserv.spec.in:
+	RPM build tweeking
+	[2fdadb9dbe63]
+
+	* src/msrproto/Event.cpp, src/msrproto/Event.h,
+	src/msrproto/Session.cpp:
+	Improved src/msrproto/Event::toXml(); <message_history seq=XX> with
+	unknown seqno returns <nomessage seq=XX>
+	[7842a2e593c9]
+
+2019-08-07  Richard Hacker  <lerichi@gmx.net>
+
+	* doc/Doxyfile.in, include/pdserv.h.in:
+	Added example to doc
+	[429bbef2a757]
+
+	* CMakeLists.txt, example/CMakeLists.txt, pdserv.spec.in:
+	Compile and install example
+	[d095e2296a7b]
+
+	* CMakeLists.txt, pdserv.spec.in:
+	RPM build process
+	[fc50fd1a2bd1]
+
+	* src/msrproto/DirectoryNode.cpp:
+	Removed unnecessary derived <dir> elements from <list noderived>
+	[43a3767f3558]
+
+	* example/example-st.c, include/pdserv.h.in, src/Event.h,
+	src/Main.cpp, src/lib/Event.cpp, src/lib/Event.h,
+	src/lib/interface.cpp, src/msrproto/Event.cpp:
+	Fixed minor Event issues introduced in 94570d44f6e2; renamed
+	pdserv_event_set_state() to pdserv_event_set_all()
+	[522a34330e59]
+
+2019-07-26  Richard Hacker  <lerichi@gmx.net>
+
+	* test/test1.cpp:
+	Updated horrible test proggi
+	[a69c46a24ce2]
+
+	* example/example-st.c, include/pdserv.h.in, src/lib/Event.cpp,
+	src/lib/Event.h, src/lib/interface.cpp:
+	Added pdserv_event_set_state()
+	[94570d44f6e2]
+
+2019-07-25  Richard Hacker  <lerichi@gmx.net>
+
+	* include/pdserv.h.in:
+	Documentation
+	[6eeed679b0c0]
+
+	* include/pdserv.h.in, src/lib/interface.cpp:
+	Added many common data types
+	[1af3bf05db65]
+
+	* include/pdserv.h.in, src/Main.cpp, src/Main.h, src/lib/Event.cpp,
+	src/lib/Event.h, src/lib/Main.cpp, src/lib/Main.h,
+	src/lib/ShmemDataStructures.h, src/lib/interface.cpp:
+	Made lots of Event* passing const
+	[ef2b8ad51005]
+
+	* example/example-st.c, include/pdserv.h.in, src/lib/interface.cpp:
+	Interface change: pdserv_signal() has v2.x semantics; new call
+	pdserv_signal_cb()
+	[62292894ada7]
+
+	* src/msrproto/Session.cpp:
+	<message_history> without arguments gives a history list
+	[222e736b45df]
+
+2019-07-24  Richard Hacker  <lerichi@gmx.net>
+
+	* src/Main.cpp, src/Main.h, src/ProcessParameter.cpp,
+	src/ProcessParameter.h, src/lib/Main.cpp, src/lib/Main.h,
+	src/msrproto/Parameter.cpp, src/msrproto/Parameter.h,
+	src/msrproto/Server.cpp, src/msrproto/Server.h,
+	src/msrproto/Session.cpp, src/msrproto/Session.h:
+	Parameter subscription with <xsap> and <xsop>
+	[16b5d45be019]
+
+	* src/msrproto/Session.cpp:
+	Fixed memory leak with broadcast lists
+	[f92a3b15254d]
+
+	* TODO:
+	Updated TODO
+	[b28b7163e8b3]
+
+	* src/msrproto/Channel.cpp, src/msrproto/Channel.h,
+	src/msrproto/DirectoryNode.cpp, src/msrproto/DirectoryNode.h,
+	src/msrproto/Parameter.cpp, src/msrproto/Parameter.h,
+	src/msrproto/Server.cpp, src/msrproto/Server.h,
+	src/msrproto/Session.cpp, src/msrproto/Session.h,
+	src/msrproto/Variable.cpp, src/msrproto/Variable.h:
+	Added noderived attribute to <remote_host>, <list>, <rk> and <rp> to
+	suppress listing of derived (aka atomized) variables
+	[3af1672c3b2e]
+
+	* src/msrproto/Session.cpp:
+	Changed workings of polite state
+	[b675f76b0971]
+
+2019-07-19  Richard Hacker  <lerichi@gmx.net>
+
+	* src/msrproto/XmlParser.cpp, src/msrproto/XmlParser.h:
+	Make parser more comfortable
+	[b518cfa33075]
+
+	* src/msrproto/Session.cpp:
+	feature update
+	[d104cb0ba0af]
+
+	* src/msrproto/Session.cpp:
+	Endian tag
+	[ca58fad47577]
+
+	* src/msrproto/Session.cpp:
+	Reworked mandatory login
+	[8dae32e77e14]
+
+	* src/msrproto/Session.cpp:
+	Add endian information
+	[241cef6a17be]
+
+	* src/msrproto/Channel.cpp, src/msrproto/Channel.h,
+	src/msrproto/DirectoryNode.cpp, src/msrproto/DirectoryNode.h,
+	src/msrproto/Server.cpp, src/msrproto/Server.h,
+	src/msrproto/Session.cpp:
+	Hexvalues also during <list>, <rp>, <rk>
+	[f565cc19c947]
+
+2019-05-29  Richard Hacker  <lerichi@gmx.net>
+
+	* CMakeLists.txt:
+	Documentation
+	[d1c24126cd0b]
+
+2019-05-28  Richard Hacker  <lerichi@gmx.net>
+
+	* CMakeLists.txt, example/CMakeLists.txt, example/example-st.c,
+	example/example.c, test/CMakeLists.txt:
+	Added first single tasking example
+	[fe84c66d8ed3]
+
+	* CMakeLists.txt, src/CMakeLists.txt:
+	Improved compile definitions
+	[4653742197d2]
+
+	* src/Main.cpp:
+	Wrapper GNUTLS_FOUND around tlsSessionDB
+	[f9535fd97a53]
+
+2019-05-25  Richard Hacker  <lerichi@gmx.net>
+
+	* example/example.c:
+	Added simple example
+	[0ce9d5eb0fd1]
+
+2019-05-14  Richard Hacker  <lerichi@gmx.net>
+
+	* src/Session.cpp:
+	SASL logging
+	[4f6be2701240]
+
+2019-04-26  Richard Hacker  <lerichi@gmx.net>
+
+	* src/Main.cpp, src/Main.h, src/buddy/Main.cpp, src/lib/Main.cpp:
+	Config file in log; delimiters around event path in log
+	[82f56fdbc465]
+
+2019-04-25  Richard Hacker  <lerichi@gmx.net>
+
+	* src/Session.cpp, src/TCP.cpp:
+	Changed socket to O_NONBLOCK; catches cases where client silently
+	dies
+	[827c25910744]
+
+	* src/TCP.cpp:
+	Fixed long standing bug where server crashed when client closes
+	[554b6af932e4]
+
+	* src/Main.cpp, src/Main.h, src/Session.cpp, src/msrproto/Session.cpp:
+	Log messages for TLS
+	[85465645bd49]
+
+2019-01-02  Florian Pose  <fp@igh.de>
+
+	* src/lib/SessionTaskData.cpp, src/lib/ShmemDataStructures.h,
+	src/lib/Task.cpp:
+	Transplanted 90fefe8b0e99.
+	[bc1a50f88de7] <stable-2.0>
+
+2018-10-26  Richard Hacker  <lerichi@gmx.net>
+
+	* src/Main.cpp, src/Main.h, src/msrproto/Event.cpp,
+	src/msrproto/Event.h, src/msrproto/Session.cpp:
+	Added method to get a list of active events
+	[74f99ada1312]
+
+2018-10-16  Richard Hacker  <lerichi@gmx.net>
+
+	* CMakeLists.txt, src/CMakeLists.txt:
+	Using HG_Id when installing from mercurial repository
+	[aeec893f0972]
+
+2018-10-11  Richard Hacker  <lerichi@gmx.net>
+
+	* src/Event.cpp, src/Event.h, src/Main.cpp, src/Main.h,
+	src/msrproto/Event.h, src/msrproto/Session.cpp:
+	Option to <message_history seq=[limit] init=1> to list all active
+	messages
+	[5d525f143fe3]
+
+2018-10-08  Richard Hacker  <lerichi@gmx.net>
+
+	* src/Event.cpp, src/Event.h, src/Main.cpp, src/Main.h,
+	src/msrproto/Session.cpp:
+	<message_history> test
+	[be74650430f1]
+
+2018-10-04  Richard Hacker  <lerichi@gmx.net>
+
+	* src/msrproto/Event.cpp, src/msrproto/Session.cpp:
+	Message history with <remote_host>; Send priority in <*_error>-tags
+	[b1af66c105fb]
+
+2018-10-02  Richard Hacker  <lerichi@gmx.net>
+
+	* src/Event.cpp, src/Event.h, src/Main.cpp, src/Main.h, src/Session.h,
+	src/lib/Main.cpp, src/lib/ShmemDataStructures.h,
+	src/msrproto/Event.cpp, src/msrproto/Session.cpp,
+	src/msrproto/Session.h:
+	Reworked events to use sequence numbers
+	[ed26e4d555b8]
+
+	* src/lib/Main.cpp:
+	Increased speed of lib/Main.cpp idle task
+	[e280bb4df50d]
+
+	* src/lib/Event.cpp, src/lib/Event.h:
+	Removed unnecessary data from lib/Event.h
+	[d183d4c4b2a7]
+
+	* src/Main.cpp:
+	Fixed problem with incorrect priority for logged events
+	[4318a912b76f]
+
+2018-10-01  Richard Hacker  <lerichi@gmx.net>
+
+	* src/TCP.cpp, src/TCP.h, src/msrproto/Server.cpp,
+	src/msrproto/Server.h, src/msrproto/Session.cpp,
+	src/msrproto/Session.h, test/net.cpp:
+	Reworked network stack
+	[08c86cb09390]
+
+2018-09-30  Richard Hacker  <lerichi@gmx.net>
+
+	* pdserv.conf, src/TCP.cpp, src/TCP.h, src/msrproto/Server.cpp,
+	src/msrproto/Server.h, test/net.cpp:
+	Reworked socket server
+	[1b13581f3839]
+
+	* pdserv.conf, src/msrproto/Server.cpp:
+	Improved MSR input buffer limit; must be >1024
+	[2f81c8ae296a]
+
+2018-09-27  Richard Hacker  <lerichi@gmx.net>
+
+	* include/pdserv.h.in, src/Event.cpp, src/Event.h, src/Main.cpp,
+	src/Main.h, src/lib/Event.cpp, src/lib/Event.h, src/lib/Main.cpp,
+	src/lib/Main.h, src/lib/ShmemDataStructures.h,
+	src/lib/interface.cpp, src/msrproto/Event.cpp, src/msrproto/Event.h,
+	test/test1.cpp:
+	Event reset with <reset>-tag instead of state attribute
+	[8b801de69462]
+
+2018-09-19  Richard Hacker  <ha@igh-essen.com>
+
+	* src/Main.cpp:
+	Fixed more problems with history
+	[e579f08cf2a7]
+
+2018-08-15  Richard Hacker  <lerichi@gmx.net>
+
+	* src/Main.cpp:
+	Fixed problems with <message_history>
+	[a764bd254ec2]
+
+2018-08-14  Richard Hacker  <lerichi@gmx.net>
+
+	* src/Main.cpp:
+	Comments
+	[3861de529368]
+
 2018-06-20  Richard Hacker  <lerichi@gmx.net>
+
+	* pdserv.spec.in:
+	Synchronized build spec with build service
+	[cdeaddc58b5b]
+
+	* src/lib/libpdserv.pc.in:
+	Dependencies removed in pkg-config file
+	[49affa5d5e01]
+
+	* pdserv.spec.in:
+	RHEL build dependency issue
+	[ce5e61cb2ec9]
+
+	* src/Session.cpp, src/msrproto/XmlParser.cpp:
+	gcc warnings fixed
+	[36f53a0b918b]
+
+	* .hgtags:
+	Added tag 3.0.0 for changeset bb53e68d6923
+	[9ef74adb6f22]
+
+	* CMakeLists.txt, ChangeLog:
+	Version 3.0.0
+	[bb53e68d6923] [3.0.0]
 
 	* pdserv.rpmlintrc:
 	No need for rpmlint warning any more
-	[909f9d5ce2a2] [tip]
+	[909f9d5ce2a2]
 
 	* include/pdserv.h.in, src/lib/interface.cpp:
 	Release versions in code

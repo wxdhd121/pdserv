@@ -1,6 +1,27 @@
 
 $Id$
 
+Version 3.1.0
+- documentation
+- example
+- interface changes in pdserv.h
+    changed:
+        - pdserv_signal(): removed read_signal_cb, priv_data
+          see pdserv_signal_cb()
+        - pdserv_event(): removed priority
+        - pdserv_event_set(): removed state, added priority
+        - renumbered *_EVENT macros
+    added:
+        - pdserv_signal_cb()
+        - pdserv_event_set_all()
+        - RESET_EVENT macro
+        - moved priority from pdserv_event() to pdserv_event_set()
+        - lots of common data types pd_*_T
+- lots of work on events
+- bugfixes
+- installing from hg now uses HgID as soversion
+- parameter subscription to MSR
+
 Version 1.1.0
 
 - Fixed some bugs and memory leaks

@@ -1,4 +1,4 @@
-p#############################################################################
+#############################################################################
 #
 #  $Id$
 #
@@ -68,7 +68,7 @@ ENDIF ()
 # - add tag release-x.x.x
 #
 SET (MAJOR_VERSION 3)
-SET (MINOR_VERSION 0)
+SET (MINOR_VERSION 1)
 SET (PATCH_LEVEL 0)
 MARK_AS_ADVANCED (MAJOR_VERSION MINOR_VERSION PATCH_LEVEL)
 
