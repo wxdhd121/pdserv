@@ -32,7 +32,6 @@
 #       -DCMAKE_INSTALL_INCLUDEDIR=<${CMAKE_INSTALL_PREFIX}/include>
 #       -DCMAKE_INSTALL_BINDIR=<${CMAKE_INSTALL_PREFIX}/bin>
 #       -DCMAKE_INSTALL_LIBDIR=<${CMAKE_INSTALL_PREFIX}/lib>
-#       -DCMAKE_INSTALL_DOCDIR=<${CMAKE_INSTALL_PREFIX}/share/doc/pdserv>
 #
 #       -DENABLE_EXAMPLE=<0>      # Compile examples
 #
@@ -47,12 +46,6 @@
 #       -DDEBUG=1               # prints debug messages in terminal
 #       -DENABLE_TEST=1         # Compile tests (Requires
 #                               #     -DCMAKE_BUILD_TYPE=Debug)
-#
-#  option
-#
-#  To build documentation, doxygen must be installed:
-#       -DBUILD_DOCUMENTATION=<0>
-#
 #
 ##############################################################################
 
@@ -191,7 +184,9 @@ INSTALL (FILES "${PROJECT_BINARY_DIR}/include/pdserv.h"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
     )
 
-INSTALL (FILES "${CMAKE_CURRENT_SOURCE_DIR}/pdserv.conf"
-    DESTINATION "${CMAKE_INSTALL_FULL_SYSCONFDIR}"
-    RENAME "pdserv.conf.orig"
-    )
+set (CONFFILE pdserv.conf)
+IF (NOT EXISTS ${CMAKE_INSTALL_FULL_SYSCONFDIR}/${CONFFILE})
+    INSTALL (FILES "${CMAKE_CURRENT_SOURCE_DIR}/${CONFFILE}"
+        DESTINATION "${CMAKE_INSTALL_FULL_SYSCONFDIR}"
+        )
+ENDIF ()

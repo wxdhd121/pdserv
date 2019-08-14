@@ -1,0 +1,414 @@
+\hypertarget{example-st_8c-example}{}\section{example-\/st.\+c}
+
+\begin{DoxyCodeInclude}
+\textcolor{comment}{/*****************************************************************************}
+\textcolor{comment}{ *}
+\textcolor{comment}{ * $Id$}
+\textcolor{comment}{ *}
+\textcolor{comment}{ * vim: tw=78}
+\textcolor{comment}{ *}
+\textcolor{comment}{ * This is a very simple single tasking example.}
+\textcolor{comment}{ *}
+\textcolor{comment}{ * Copyright (C) 2017,2018 Richard Hacker <lerichi at gmx dot net>}
+\textcolor{comment}{ * License: LGPLv3}
+\textcolor{comment}{ *}
+\textcolor{comment}{ * It demonstrates:}
+\textcolor{comment}{ *  - signals}
+\textcolor{comment}{ *  - sub-rated signals (signal that is calculated every N-th cycle)}
+\textcolor{comment}{ *  - parameters}
+\textcolor{comment}{ *  - events}
+\textcolor{comment}{ *}
+\textcolor{comment}{ * In the cyclic calculation, an oscillator producing a sine and cosine}
+\textcolor{comment}{ * signal with variable amplitude and frequency is calculated.}
+\textcolor{comment}{ *}
+\textcolor{comment}{ * With a decimation of 10 (subrating), a saw tooth signal is also produced}
+\textcolor{comment}{ *}
+\textcolor{comment}{ ****************************************************************************/}
+
+\textcolor{preprocessor}{#include <\hyperlink{pdserv_8h}{pdserv.h}>}     \textcolor{comment}{// obviously!}
+
+\textcolor{preprocessor}{#include <stdio.h>}
+\textcolor{preprocessor}{#include <stdint.h>}
+\textcolor{preprocessor}{#include <errno.h>}
+\textcolor{preprocessor}{#include <getopt.h>}     \textcolor{comment}{// getopt()}
+\textcolor{preprocessor}{#include <unistd.h>}     \textcolor{comment}{// getopt()}
+\textcolor{preprocessor}{#include <string.h>}     \textcolor{comment}{// memset(), strcmp(), strerror()}
+\textcolor{preprocessor}{#include <time.h>}       \textcolor{comment}{// clock\_gettime(), clock\_nanosleep()}
+\textcolor{preprocessor}{#include <sys/mman.h>}   \textcolor{comment}{// mlockall()}
+\textcolor{preprocessor}{#include <sched.h>}      \textcolor{comment}{// sched\_setscheduler()}
+\textcolor{preprocessor}{#include <stdlib.h>}     \textcolor{comment}{// strtoul(), exit()}
+\textcolor{preprocessor}{#include <semaphore.h>}  \textcolor{comment}{// sem\_wait(), sem\_post()}
+
+\textcolor{comment}{/****************************************************************************/}
+
+\textcolor{preprocessor}{#define MAX\_SAFE\_STACK (8 * 1024) }
+\textcolor{preprocessor}{#define NSEC\_PER\_SEC (1000000000)}
+\textcolor{preprocessor}{#define DIFF\_NS(A, B) (((long long) (B).tv\_sec - (A).tv\_sec) * NSEC\_PER\_SEC \(\backslash\)}
+\textcolor{preprocessor}{        + (B).tv\_nsec - (A).tv\_nsec)}
+
+\textcolor{comment}{/****************************************************************************/}
+
+\textcolor{comment}{/* Command-line option variables.  */}
+
+\textcolor{keywordtype}{int} priority = -1;      
+\textcolor{keywordtype}{int} daemonize = 0;      
+\textcolor{comment}{/***************************************************************************}
+\textcolor{comment}{ * Support functions}
+\textcolor{comment}{ ***************************************************************************/}
+
+\textcolor{keyword}{struct }timespec* timer\_add(\textcolor{keyword}{struct} timespec *t, \textcolor{keywordtype}{unsigned} \textcolor{keywordtype}{int} dt\_ns)
+\{
+    t->tv\_nsec += dt\_ns;
+    \textcolor{keywordflow}{while} (t->tv\_nsec >= NSEC\_PER\_SEC) \{
+        t->tv\_nsec -= NSEC\_PER\_SEC;
+        t->tv\_sec++;
+    \}
+    \textcolor{keywordflow}{return} t;
+\}
+
+\textcolor{keywordtype}{int} gettime(\textcolor{keyword}{struct} timespec *time)
+\{
+    \textcolor{keywordflow}{return} clock\_gettime(CLOCK\_REALTIME, time);
+\}
+
+\textcolor{keywordtype}{void} stack\_prefault(\textcolor{keywordtype}{void})
+\{
+    \textcolor{keywordtype}{unsigned} \textcolor{keywordtype}{char} dummy[MAX\_SAFE\_STACK];
+
+    memset(dummy, 0, MAX\_SAFE\_STACK);
+\}
+
+\textcolor{keywordtype}{void} usage(FILE *f, \textcolor{keyword}{const} \textcolor{keywordtype}{char} *base\_name)
+\{
+    fprintf(f,
+            \textcolor{stringliteral}{"Usage: %s [OPTIONS]\(\backslash\)n"}
+            \textcolor{stringliteral}{"Options:\(\backslash\)n"}
+            \textcolor{stringliteral}{"  --priority       -p <PRIO>  Set task priority. Default: RT.\(\backslash\)n"}
+            \textcolor{stringliteral}{"  --help           -h         Show this help.\(\backslash\)n"},
+            base\_name);
+\}
+
+\textcolor{keywordtype}{void} get\_options(\textcolor{keywordtype}{int} argc, \textcolor{keywordtype}{char} **argv)
+\{
+    \textcolor{keywordtype}{int} c, arg\_count;
+
+    \textcolor{keyword}{static} \textcolor{keyword}{struct }option longOptions[] = \{
+        \textcolor{comment}{//name,           has\_arg,           flag, val}
+        \{\textcolor{stringliteral}{"priority"},      required\_argument, NULL, \textcolor{charliteral}{'p'}\},
+        \{\textcolor{stringliteral}{"help"},          no\_argument,       NULL, \textcolor{charliteral}{'h'}\},
+        \{NULL,            no\_argument,       NULL,   0\}
+    \};
+
+    \textcolor{keywordflow}{do} \{
+        c = getopt\_long(argc, argv, \textcolor{stringliteral}{"p:h"}, longOptions, NULL);
+
+        \textcolor{keywordflow}{switch} (c) \{
+            \textcolor{keywordflow}{case} \textcolor{charliteral}{'p'}:
+                \textcolor{keywordflow}{if} (!strcmp(optarg, \textcolor{stringliteral}{"RT"})) \{
+                    priority = -1;
+                \} \textcolor{keywordflow}{else} \{
+                    \textcolor{keywordtype}{char} *end;
+                    priority = strtoul(optarg, &end, 10);
+                    \textcolor{keywordflow}{if} (!*optarg || *end) \{
+                        fprintf(stderr, \textcolor{stringliteral}{"Invalid priority: %s\(\backslash\)n"}, optarg);
+                        exit(1);
+                    \}
+                \}
+                \textcolor{keywordflow}{break};
+
+            \textcolor{keywordflow}{case} \textcolor{charliteral}{'h'}:
+                usage(stdout, argv[0]);
+                exit(0);
+
+            \textcolor{keywordflow}{case} \textcolor{charliteral}{'?'}:
+                usage(stderr, argv[0]);
+                exit(1);
+
+            \textcolor{keywordflow}{default}:
+                \textcolor{keywordflow}{break};
+        \}
+    \}
+    \textcolor{keywordflow}{while} (c != -1);
+
+    arg\_count = argc - optind;
+
+    \textcolor{keywordflow}{if} (arg\_count) \{
+        fprintf(stderr, \textcolor{stringliteral}{"%s takes no arguments!\(\backslash\)n"}, argv[0]);
+        usage(stderr, argv[0]);
+        exit(1);
+    \}
+\}
+
+\textcolor{comment}{/* Callback to test the limit of a parameter to be set */}
+\textcolor{keywordtype}{int} limit\_test(\textcolor{keyword}{const} \textcolor{keyword}{struct} pdvariable* param,
+        \textcolor{keywordtype}{void} *dst, \textcolor{keyword}{const} \textcolor{keywordtype}{void}* src, \textcolor{keywordtype}{size\_t} len,
+        \textcolor{keyword}{struct} timespec *time, \textcolor{keywordtype}{void}* priv\_data)
+\{
+    \textcolor{keywordtype}{double} value = *(\textcolor{keywordtype}{double}*)src;
+    \textcolor{keywordtype}{double} limit = *(\textcolor{keywordtype}{double}*)priv\_data; \textcolor{comment}{/* pointer to limit of double */}
+    (void)time;
+    (void)param;
+
+    \textcolor{keywordflow}{if} (value > limit || value < -limit)
+        \textcolor{keywordflow}{return} -EINVAL;
+
+    memcpy(dst, src, len);
+    clock\_gettime(CLOCK\_REALTIME, time);
+
+    \textcolor{keywordflow}{return} 0;
+\}
+
+\textcolor{comment}{/* Callback to copy a signal during poll */}
+\textcolor{keywordtype}{int} read\_signal(
+        \textcolor{keyword}{const} \textcolor{keyword}{struct} pdvariable* signal,
+        \textcolor{keywordtype}{void} *dst,
+        \textcolor{keyword}{const} \textcolor{keywordtype}{void} *src,
+        \textcolor{keywordtype}{size\_t} len,
+        \textcolor{keyword}{struct} timespec *time,
+        \textcolor{keywordtype}{void} *priv\_data)
+\{
+    (void)signal;
+
+    sem\_t *sem = priv\_data;
+
+    sem\_wait(sem);
+    memcpy(dst, src, len);
+    sem\_post(sem);
+
+    \textcolor{keywordflow}{if} (time)
+        clock\_gettime(CLOCK\_REALTIME, time);
+
+    \textcolor{keywordflow}{return} 0;
+\}
+
+\textcolor{comment}{/****************************************************************************}
+\textcolor{comment}{ * Main function }
+\textcolor{comment}{ ****************************************************************************/}
+\textcolor{keywordtype}{int} main(\textcolor{keywordtype}{int} argc, \textcolor{keywordtype}{char} **argv)
+\{
+    \textcolor{keyword}{struct }pdserv* pdserv;
+    \textcolor{keyword}{struct }pdtask* pdtask;
+    \textcolor{keyword}{struct }pdevent* event;
+    \textcolor{keyword}{struct }pdvariable* var;
+    \textcolor{keywordtype}{unsigned} \textcolor{keywordtype}{int} tsample\_ns = (uint64\_t)(0.01e9);   \textcolor{comment}{// 10ms}
+    \textcolor{keyword}{const} \textcolor{keywordtype}{char}* err = NULL;
+    \textcolor{keywordtype}{int} running = 1;
+    sem\_t sem;
+    \textcolor{keywordtype}{double} exec\_time, cycle\_time;
+    \textcolor{keywordtype}{unsigned} \textcolor{keywordtype}{int} overruns = 0;
+    \textcolor{keyword}{struct }timespec monotonic\_time, world\_time;
+    \textcolor{keyword}{struct }timespec start\_time, end\_time, last\_start\_time;
+
+    \textcolor{comment}{// Variables for real time task: sin/cos oscillator and saw tooth generator}
+    \textcolor{comment}{// Parameters:}
+    \textcolor{keywordtype}{double} omega = 1.2;
+    \textcolor{keywordtype}{char} enable = 1;
+    \textcolor{keywordtype}{char} reset = 0;
+    \textcolor{keywordtype}{double} omega\_limit = 5.0;
+    \textcolor{keywordtype}{double} amplitude\_set = 10.0;
+    \textcolor{keywordtype}{double} ampl\_limit = 20.0;
+    \textcolor{keywordtype}{unsigned} \textcolor{keywordtype}{int} event\_state[5] = \{0,0,0,0,0\};
+    \textcolor{comment}{// Signals:}
+    \textcolor{keywordtype}{double} sin = 0.0, cos = amplitude\_set;
+    \textcolor{keywordtype}{double} amplitude;
+    \textcolor{keywordtype}{double} ampl\_modulation;
+    \textcolor{keywordtype}{double} derivative[2];
+    uint8\_t counter;
+    \textcolor{keywordtype}{int} decimation\_counter = 1;
+
+    get\_options(argc, argv);
+
+    \textcolor{keywordflow}{if} (sem\_init(&sem, 0, 1))
+        perror(\textcolor{stringliteral}{"sem\_init()"});
+
+
+    \textcolor{comment}{/* Create a pdserv instance */}
+    \textcolor{keywordflow}{if} (!(pdserv = \hyperlink{pdserv_8h_a166ab8c115cf400b801882a44adc1927}{pdserv\_create}(\textcolor{stringliteral}{"PdServ Test"}, \textcolor{stringliteral}{"1.234"}, gettime))) \{
+        err = \textcolor{stringliteral}{"Failed to init pdserv."};
+        \textcolor{keywordflow}{goto} out;
+    \}
+
+    \textcolor{comment}{/* Create a task */}
+    \textcolor{keywordflow}{if} (!(pdtask = \hyperlink{pdserv_8h_a109e848df4190995e32c522fd10223f7}{pdserv\_create\_task}(pdserv, 1.0e-9*tsample\_ns, NULL))) \{
+        err = \textcolor{stringliteral}{"Failed to create task."};
+        \textcolor{keywordflow}{goto} out;
+    \}
+
+    \textcolor{comment}{/* Register parameters */}
+    \hyperlink{pdserv_8h_afa78da9780cc33b9a2542f104a4fe939}{pdserv\_parameter}(pdserv, \textcolor{stringliteral}{"/osc/omega"},
+            0666, \hyperlink{pdserv_8h_a4a32258b8327ed08a5712bfdad4e36a4}{pd\_double\_T}, &omega, 1, 0, limit\_test, &omega\_limit);
+    \hyperlink{pdserv_8h_afa78da9780cc33b9a2542f104a4fe939}{pdserv\_parameter}(pdserv, \textcolor{stringliteral}{"/osc/amplitude/Setpoint"},
+            0666, \hyperlink{pdserv_8h_a4a32258b8327ed08a5712bfdad4e36a4}{pd\_double\_T}, &amplitude\_set, 1, 0, 0, 0);
+    \hyperlink{pdserv_8h_afa78da9780cc33b9a2542f104a4fe939}{pdserv\_parameter}(pdserv, \textcolor{stringliteral}{"/osc/enable"},
+            0666, \hyperlink{pdserv_8h_a5cb2ea33da6e3c0f3ade2144d1c1e983}{pd\_sint8\_T}, &enable, 1, 0, 0, 0);
+    \hyperlink{pdserv_8h_afa78da9780cc33b9a2542f104a4fe939}{pdserv\_parameter}(pdserv, \textcolor{stringliteral}{"/osc/reset"},
+            0666, \hyperlink{pdserv_8h_a5cb2ea33da6e3c0f3ade2144d1c1e983}{pd\_sint8\_T}, &reset, 1, 0, 0, 0);
+    \hyperlink{pdserv_8h_afa78da9780cc33b9a2542f104a4fe939}{pdserv\_parameter}(pdserv, \textcolor{stringliteral}{"/osc/amplitude/Limit"},
+            0666, \hyperlink{pdserv_8h_a4a32258b8327ed08a5712bfdad4e36a4}{pd\_double\_T}, &ampl\_limit, 1, 0, 0, 0);
+    \hyperlink{pdserv_8h_afa78da9780cc33b9a2542f104a4fe939}{pdserv\_parameter}(pdserv, \textcolor{stringliteral}{"/Event/State"},
+            0666, \hyperlink{pdserv_8h_a795e1dd410b5e30b277e236c4b1bad6f}{pd\_uint\_T}, &event\_state, 5, 0, 0, 0);
+
+    \textcolor{comment}{/* Register signals */}
+    \hyperlink{pdserv_8h_ae1d0fc2c6e73558601380cf014f9dc44}{pdserv\_signal}(pdtask, 1, \textcolor{stringliteral}{"/osc/cos"},
+            \hyperlink{pdserv_8h_a4a32258b8327ed08a5712bfdad4e36a4}{pd\_double\_T}, &cos, 1, 0);
+    \hyperlink{pdserv_8h_ae1d0fc2c6e73558601380cf014f9dc44}{pdserv\_signal}(pdtask, 1, \textcolor{stringliteral}{"/osc/sin"},
+            \hyperlink{pdserv_8h_a4a32258b8327ed08a5712bfdad4e36a4}{pd\_double\_T}, &sin, 1, 0);
+    \hyperlink{pdserv_8h_ae1d0fc2c6e73558601380cf014f9dc44}{pdserv\_signal}(pdtask, 1, \textcolor{stringliteral}{"/osc/amplitude"},
+            \hyperlink{pdserv_8h_a4a32258b8327ed08a5712bfdad4e36a4}{pd\_double\_T}, &amplitude, 1, 0);
+    \hyperlink{pdserv_8h_ae1d0fc2c6e73558601380cf014f9dc44}{pdserv\_signal}(pdtask, 1, \textcolor{stringliteral}{"/osc/amplitude/Modulation"},
+            \hyperlink{pdserv_8h_a4a32258b8327ed08a5712bfdad4e36a4}{pd\_double\_T}, &ampl\_modulation, 1, 0);
+
+    \textcolor{comment}{/* This signal will use the read callback to do some locking. It}
+\textcolor{comment}{     * communicates the semaphore to the callback using priv\_data */}
+    var = \hyperlink{pdserv_8h_a7ee9843d9e13133fb63cd941aea547fd}{pdserv\_signal\_cb}(pdtask, 1, \textcolor{stringliteral}{"/osc/derivative"},
+            \hyperlink{pdserv_8h_a4a32258b8327ed08a5712bfdad4e36a4}{pd\_double\_T}, derivative, 2, 0, read\_signal, &sem);
+    \hyperlink{pdserv_8h_aff363f4da0e9b86719a1fe4dd1ce5e48}{pdserv\_set\_comment}(var,
+            \textcolor{stringliteral}{"Derivative of [cos,sin]"});
+
+    \textcolor{comment}{/* This signal is updated every 10th calculation cycle. This has no}
+\textcolor{comment}{     * consequence to pdserv, it is only an indication to the clients}
+\textcolor{comment}{     * that the signal is decimated */}
+    \hyperlink{pdserv_8h_ae1d0fc2c6e73558601380cf014f9dc44}{pdserv\_signal}(pdtask, 10, \textcolor{stringliteral}{"/SawTooth"},
+            \hyperlink{pdserv_8h_aaf3bb316d1a035e6d2916aeaf08158ee}{pd\_uint8\_T}, &counter, 1, 0);
+
+    \textcolor{comment}{/* Register an event with 2 elements */}
+    \textcolor{keyword}{event} = \hyperlink{pdserv_8h_a648e6958552b5c7eacd1fd9224aa3462}{pdserv\_event}(pdserv, \textcolor{stringliteral}{"/Limit"}, 5);
+    \{
+        \textcolor{keyword}{static} \textcolor{keyword}{const} \textcolor{keywordtype}{char} *text[] = \{
+            \textcolor{stringliteral}{"Event message 1"},
+            \textcolor{stringliteral}{"Event message 2"},
+            \textcolor{stringliteral}{"Event message 3"},
+            \textcolor{stringliteral}{"Event message 4"},
+            \textcolor{stringliteral}{"Event message 5"},
+        \};
+        \hyperlink{pdserv_8h_a7883422ae45a03704464422acbe9ea23}{pdserv\_event\_set\_text}(event, text);
+    \}
+
+    \textcolor{comment}{/* At this time, the setup for pdserv is finished. Up to now}
+\textcolor{comment}{     *  - pdserv instance and pdserv tasks were created}
+\textcolor{comment}{     *  - signals, parameters and events were registered.}
+\textcolor{comment}{     *}
+\textcolor{comment}{     * Now tell pdserv to prepare itself. Here it prepares the non-real time}
+\textcolor{comment}{     * interface (network sockets), support threads, restore persistent}
+\textcolor{comment}{     * parameters, etc}
+\textcolor{comment}{     */}
+    \hyperlink{pdserv_8h_a2a274ee731cbc847dcb8907f61d4d218}{pdserv\_prepare}(pdserv);
+
+
+    \textcolor{comment}{// Only \_atfter\_ pdserv\_prepare() was called, the real time setup, like}
+    \textcolor{comment}{// locking memory, prefaulting the stack, setting scheduler and priority,}
+    \textcolor{comment}{// etc, is done. This is important, otherwise the real time setup will}
+    \textcolor{comment}{// leak into non-real time tasks which is not a good idea.}
+
+    \textcolor{comment}{/* Lock all memory forever - prevents it from being swapped out. */}
+    \textcolor{keywordflow}{if} (mlockall(MCL\_CURRENT | MCL\_FUTURE))
+        fprintf(stderr, \textcolor{stringliteral}{"mlockall() failed: %s\(\backslash\)n"}, strerror(errno));
+
+    \textcolor{comment}{/* Provoke the first stack fault before cyclic operation. */}
+    stack\_prefault();
+
+    \textcolor{comment}{/* Set task priority and scheduler. */}
+    \{
+        \textcolor{keyword}{struct }sched\_param param = \{
+            .sched\_priority = (priority == -1
+                    ? sched\_get\_priority\_max(SCHED\_FIFO)
+                    : priority),
+        \};
+
+        \textcolor{keywordflow}{if} (sched\_setscheduler(0, SCHED\_FIFO, &param) == -1) \{
+            fprintf(stderr,
+                    \textcolor{stringliteral}{"Setting SCHED\_FIFO with priority %i failed: %s\(\backslash\)n"},
+                    param.sched\_priority, strerror(errno));
+
+            \textcolor{comment}{/* Reset priority, so that sub-threads start */}
+            priority = -1;
+        \}
+    \}
+
+
+    clock\_gettime(CLOCK\_MONOTONIC, &monotonic\_time);
+    last\_start\_time = monotonic\_time;
+    \textcolor{keywordflow}{while} (running) \{
+        clock\_gettime(CLOCK\_MONOTONIC, &start\_time);
+        clock\_gettime(CLOCK\_REALTIME, &world\_time);
+
+        sem\_wait(&sem);
+
+        \textcolor{comment}{/* Calculation sin/cos oscillator at base rate */}
+        \textcolor{keywordflow}{if} (reset) \{
+            cos = amplitude\_set;
+            sin = 0.0;
+        \}
+        \textcolor{keywordflow}{else} \textcolor{keywordflow}{if} (enable) \{
+            \textcolor{comment}{// Calculate amplitude}
+            amplitude = cos*cos + sin*sin;
+
+            \textcolor{comment}{// Amplitude error, limiting upper value (for very small}
+            \textcolor{comment}{// amplitudes)}
+            ampl\_modulation = 1.0/3.1415
+                * (amplitude/amplitude\_set/amplitude\_set - 1);
+            \textcolor{keywordflow}{if} (ampl\_modulation > 1.0)
+                ampl\_modulation = 1.0;
+
+            \textcolor{comment}{// Calculate derivatives}
+            derivative[0] = -omega*sin - ampl\_modulation*cos;
+            derivative[1] =  omega*cos - ampl\_modulation*sin;
+
+            \textcolor{comment}{// Integrate}
+            cos += 1.0e-9*tsample\_ns*derivative[0];
+            sin += 1.0e-9*tsample\_ns*derivative[1];
+
+            \textcolor{comment}{// Check amplitude}
+            \textcolor{keywordflow}{if} (cos >  ampl\_limit) cos =  ampl\_limit;
+            \textcolor{keywordflow}{if} (cos < -ampl\_limit) cos = -ampl\_limit;
+            \textcolor{keywordflow}{if} (sin >  ampl\_limit) sin =  ampl\_limit;
+            \textcolor{keywordflow}{if} (sin < -ampl\_limit) sin = -ampl\_limit;
+        \}
+
+        \textcolor{comment}{/* Sub-rating task for saw tooth */}
+        \textcolor{keywordflow}{if} (!--decimation\_counter) \{
+            decimation\_counter = 10;    \textcolor{comment}{// Reset decimation counter}
+
+            ++counter;  \textcolor{comment}{// Sawtooth with natural wrap}
+        \}
+
+        \hyperlink{pdserv_8h_a0d5493bb3030bfeb12cd30c80bb997aa}{pdserv\_event\_set\_all}(event, event\_state, &world\_time);
+
+        sem\_post(&sem);
+
+        \textcolor{comment}{/* Call at end of calculation task, so that pdserv updates itself */}
+        \hyperlink{pdserv_8h_a2227745cdaa5cdfc6092955faf219f2e}{pdserv\_update}(pdtask, &world\_time);
+
+        \textcolor{comment}{/* Calculate timing statistics */}
+        cycle\_time = 1.0e-9 * DIFF\_NS(last\_start\_time, start\_time);
+        exec\_time  = 1.0e-9 * DIFF\_NS(last\_start\_time, end\_time);
+        last\_start\_time = start\_time;
+        \hyperlink{pdserv_8h_a9d328207bf76f51cd726c77d0278b034}{pdserv\_update\_statistics}(pdtask, exec\_time, cycle\_time, overruns);
+
+        timer\_add(&monotonic\_time, tsample\_ns);  \textcolor{comment}{// Increment timer}
+
+        clock\_gettime(CLOCK\_MONOTONIC, &end\_time);
+
+        overruns += DIFF\_NS(monotonic\_time, end\_time) > 0;
+
+        \textcolor{comment}{/* Wait for next cycle */}
+        clock\_nanosleep(CLOCK\_MONOTONIC, TIMER\_ABSTIME, &monotonic\_time, 0);
+    \}
+
+
+    \textcolor{comment}{/* Clean up */}
+    \hyperlink{pdserv_8h_a50ea0f9f2247f7255ef813b30e53504f}{pdserv\_exit}(pdserv);
+
+    sem\_destroy(&sem);
+
+out:
+    \textcolor{keywordflow}{if} (err) \{
+        fprintf(stderr, \textcolor{stringliteral}{"Fatal error: %s\(\backslash\)n"}, err);
+        \textcolor{keywordflow}{return} 1;
+    \}
+    \textcolor{keywordflow}{return} 0;
+\}
+
+\textcolor{comment}{/****************************************************************************/}
+\end{DoxyCodeInclude}
+ 

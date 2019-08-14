@@ -1,0 +1,776 @@
+\hypertarget{pdserv_8h}{}\section{pdserv.\+h File Reference}
+\label{pdserv_8h}\index{pdserv.\+h@{pdserv.\+h}}
+\subsection*{Macros}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\Hypertarget{pdserv_8h_a75011ddea6207569a1dba0cba6042a4c}\label{pdserv_8h_a75011ddea6207569a1dba0cba6042a4c}} 
+\#define \hyperlink{pdserv_8h_a75011ddea6207569a1dba0cba6042a4c}{P\+D\+S\+E\+R\+V\+\_\+\+V\+E\+R\+S\+I\+ON}(major,  minor,  patchlevel)~(((major) $<$$<$ 16) + ((minor) $<$$<$ 8) + (patchlevel))
+\begin{DoxyCompactList}\small\item\em Generate version code from major, minor and patchlevel. \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_a43a5cc80020145606982a01074169e1f}\label{pdserv_8h_a43a5cc80020145606982a01074169e1f}} 
+\#define \hyperlink{pdserv_8h_a43a5cc80020145606982a01074169e1f}{P\+D\+S\+E\+R\+V\+\_\+\+V\+E\+R\+S\+I\+O\+N\+\_\+\+C\+O\+DE}~\hyperlink{pdserv_8h_a75011ddea6207569a1dba0cba6042a4c}{P\+D\+S\+E\+R\+V\+\_\+\+V\+E\+R\+S\+I\+ON}(3,0,0)
+\begin{DoxyCompactList}\small\item\em Current library version code. \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_a06620c661934690022c59c04958a945b}\label{pdserv_8h_a06620c661934690022c59c04958a945b}} 
+\#define \hyperlink{pdserv_8h_a06620c661934690022c59c04958a945b}{P\+D\+S\+E\+R\+V\+\_\+\+V\+E\+R\+S\+I\+O\+N\+\_\+\+M\+A\+J\+OR}~3
+\begin{DoxyCompactList}\small\item\em Current library major version code. \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_a4384ea948b657d59591f25fa88669a82}\label{pdserv_8h_a4384ea948b657d59591f25fa88669a82}} 
+\#define \hyperlink{pdserv_8h_a4384ea948b657d59591f25fa88669a82}{P\+D\+S\+E\+R\+V\+\_\+\+V\+E\+R\+S\+I\+O\+N\+\_\+\+M\+I\+N\+OR}~0
+\begin{DoxyCompactList}\small\item\em Current library minor version code. \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_ae8e558c9440a5b52aa044178db58c0a5}\label{pdserv_8h_ae8e558c9440a5b52aa044178db58c0a5}} 
+\#define \hyperlink{pdserv_8h_ae8e558c9440a5b52aa044178db58c0a5}{P\+D\+S\+E\+R\+V\+\_\+\+V\+E\+R\+S\+I\+O\+N\+\_\+\+P\+A\+T\+CH}~0
+\begin{DoxyCompactList}\small\item\em Current library patch version code. Note\+: this may be a string! \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_ad5568962defa75efbd95b808491dd9c1}\label{pdserv_8h_ad5568962defa75efbd95b808491dd9c1}} 
+\#define \hyperlink{pdserv_8h_ad5568962defa75efbd95b808491dd9c1}{H\+A\+S\+\_\+\+V\+E\+R\+S\+I\+O\+N\+\_\+\+C\+O\+DE}
+\begin{DoxyCompactList}\small\item\em Macro to indicate that there is a pdserv\+\_\+version\+\_\+str. \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_a4a32258b8327ed08a5712bfdad4e36a4}\label{pdserv_8h_a4a32258b8327ed08a5712bfdad4e36a4}} 
+\#define \hyperlink{pdserv_8h_a4a32258b8327ed08a5712bfdad4e36a4}{pd\+\_\+double\+\_\+T}~1
+\begin{DoxyCompactList}\small\item\em double precision floating point data type \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_af345897552a075cfa95acfeea7edaeed}\label{pdserv_8h_af345897552a075cfa95acfeea7edaeed}} 
+\#define \hyperlink{pdserv_8h_af345897552a075cfa95acfeea7edaeed}{pd\+\_\+single\+\_\+T}~2
+\begin{DoxyCompactList}\small\item\em single precision floating point data type \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_aaf3bb316d1a035e6d2916aeaf08158ee}\label{pdserv_8h_aaf3bb316d1a035e6d2916aeaf08158ee}} 
+\#define \hyperlink{pdserv_8h_aaf3bb316d1a035e6d2916aeaf08158ee}{pd\+\_\+uint8\+\_\+T}~3
+\begin{DoxyCompactList}\small\item\em 8 bit unsigned integer data type \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_a5cb2ea33da6e3c0f3ade2144d1c1e983}\label{pdserv_8h_a5cb2ea33da6e3c0f3ade2144d1c1e983}} 
+\#define \hyperlink{pdserv_8h_a5cb2ea33da6e3c0f3ade2144d1c1e983}{pd\+\_\+sint8\+\_\+T}~4
+\begin{DoxyCompactList}\small\item\em 8 bit signed integer data type \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_ac05ff2a81f26b24fe408ddc9ab894cc1}\label{pdserv_8h_ac05ff2a81f26b24fe408ddc9ab894cc1}} 
+\#define \hyperlink{pdserv_8h_ac05ff2a81f26b24fe408ddc9ab894cc1}{pd\+\_\+uint16\+\_\+T}~5
+\begin{DoxyCompactList}\small\item\em 16 bit unsigned integer data type \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_a93e66f75d90dd6ab115af071ca970c36}\label{pdserv_8h_a93e66f75d90dd6ab115af071ca970c36}} 
+\#define \hyperlink{pdserv_8h_a93e66f75d90dd6ab115af071ca970c36}{pd\+\_\+sint16\+\_\+T}~6
+\begin{DoxyCompactList}\small\item\em 16 bit signed integer data type \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_a1f4f9d3951685253bbf2b1cb2d2ae08e}\label{pdserv_8h_a1f4f9d3951685253bbf2b1cb2d2ae08e}} 
+\#define \hyperlink{pdserv_8h_a1f4f9d3951685253bbf2b1cb2d2ae08e}{pd\+\_\+uint32\+\_\+T}~7
+\begin{DoxyCompactList}\small\item\em 32 bit unsigned integer data type \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_af0f7357de12ddd09b9261e360d44dcad}\label{pdserv_8h_af0f7357de12ddd09b9261e360d44dcad}} 
+\#define \hyperlink{pdserv_8h_af0f7357de12ddd09b9261e360d44dcad}{pd\+\_\+sint32\+\_\+T}~8
+\begin{DoxyCompactList}\small\item\em 32 bit signed integer data type \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_a14cd6fb88a9dbbfdc289576003fd0abc}\label{pdserv_8h_a14cd6fb88a9dbbfdc289576003fd0abc}} 
+\#define \hyperlink{pdserv_8h_a14cd6fb88a9dbbfdc289576003fd0abc}{pd\+\_\+uint64\+\_\+T}~9
+\begin{DoxyCompactList}\small\item\em 64 bit unsigned integer data type \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_a0021e24f86afe6bcefb4ef5b8ae66b9b}\label{pdserv_8h_a0021e24f86afe6bcefb4ef5b8ae66b9b}} 
+\#define \hyperlink{pdserv_8h_a0021e24f86afe6bcefb4ef5b8ae66b9b}{pd\+\_\+sint64\+\_\+T}~10
+\begin{DoxyCompactList}\small\item\em 64 bit signed integer data type \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_a37713ba548429281798806ba48510ff3}\label{pdserv_8h_a37713ba548429281798806ba48510ff3}} 
+\#define \hyperlink{pdserv_8h_a37713ba548429281798806ba48510ff3}{pd\+\_\+boolean\+\_\+T}~11
+\begin{DoxyCompactList}\small\item\em boolean data type \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_a97f77b09e039e240539c5caec2828ccc}\label{pdserv_8h_a97f77b09e039e240539c5caec2828ccc}} 
+\#define \hyperlink{pdserv_8h_a97f77b09e039e240539c5caec2828ccc}{pd\+\_\+schar\+\_\+T}~12
+\begin{DoxyCompactList}\small\item\em signed char data type \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_a57d540527a7ea18991cb19740030d28b}\label{pdserv_8h_a57d540527a7ea18991cb19740030d28b}} 
+\#define \hyperlink{pdserv_8h_a57d540527a7ea18991cb19740030d28b}{pd\+\_\+char\+\_\+T}~13
+\begin{DoxyCompactList}\small\item\em char data type \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_ad9229d9b8648bec1f291a211984cad8c}\label{pdserv_8h_ad9229d9b8648bec1f291a211984cad8c}} 
+\#define \hyperlink{pdserv_8h_ad9229d9b8648bec1f291a211984cad8c}{pd\+\_\+uchar\+\_\+T}~14
+\begin{DoxyCompactList}\small\item\em unsigned char data type \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_a7711964c6f1b6a1d2506f690f7f436e6}\label{pdserv_8h_a7711964c6f1b6a1d2506f690f7f436e6}} 
+\#define \hyperlink{pdserv_8h_a7711964c6f1b6a1d2506f690f7f436e6}{pd\+\_\+short\+\_\+T}~15
+\begin{DoxyCompactList}\small\item\em short data type \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_ab66b34988f3ece87a3a3a31c310ef25a}\label{pdserv_8h_ab66b34988f3ece87a3a3a31c310ef25a}} 
+\#define \hyperlink{pdserv_8h_ab66b34988f3ece87a3a3a31c310ef25a}{pd\+\_\+ushort\+\_\+T}~16
+\begin{DoxyCompactList}\small\item\em unsigned short data type \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_ad0554683b8ae39c3ba702828b27cb64f}\label{pdserv_8h_ad0554683b8ae39c3ba702828b27cb64f}} 
+\#define \hyperlink{pdserv_8h_ad0554683b8ae39c3ba702828b27cb64f}{pd\+\_\+int\+\_\+T}~17
+\begin{DoxyCompactList}\small\item\em int data type \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_a795e1dd410b5e30b277e236c4b1bad6f}\label{pdserv_8h_a795e1dd410b5e30b277e236c4b1bad6f}} 
+\#define \hyperlink{pdserv_8h_a795e1dd410b5e30b277e236c4b1bad6f}{pd\+\_\+uint\+\_\+T}~18
+\begin{DoxyCompactList}\small\item\em unsigned int data type \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_a884a0a7ed531e3848b1a7135dc6df768}\label{pdserv_8h_a884a0a7ed531e3848b1a7135dc6df768}} 
+\#define \hyperlink{pdserv_8h_a884a0a7ed531e3848b1a7135dc6df768}{pd\+\_\+long\+\_\+T}~19
+\begin{DoxyCompactList}\small\item\em long data type \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_abb3a985706fc0e994584af4f212e3932}\label{pdserv_8h_abb3a985706fc0e994584af4f212e3932}} 
+\#define \hyperlink{pdserv_8h_abb3a985706fc0e994584af4f212e3932}{pd\+\_\+ulong\+\_\+T}~20
+\begin{DoxyCompactList}\small\item\em unsigned long data type \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_ae6dcd2077acc917566adc32011e80111}\label{pdserv_8h_ae6dcd2077acc917566adc32011e80111}} 
+\#define \hyperlink{pdserv_8h_ae6dcd2077acc917566adc32011e80111}{pd\+\_\+longlong\+\_\+T}~21
+\begin{DoxyCompactList}\small\item\em long long data type \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_ab47ce8d380ee27c1461d9e79e617adb1}\label{pdserv_8h_ab47ce8d380ee27c1461d9e79e617adb1}} 
+\#define \hyperlink{pdserv_8h_ab47ce8d380ee27c1461d9e79e617adb1}{pd\+\_\+ulonglong\+\_\+T}~22
+\begin{DoxyCompactList}\small\item\em unsigned long long data type \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_ad0992ef1b85d12c62c1a9a5ccdb6ceac}\label{pdserv_8h_ad0992ef1b85d12c62c1a9a5ccdb6ceac}} 
+\#define \hyperlink{pdserv_8h_ad0992ef1b85d12c62c1a9a5ccdb6ceac}{pd\+\_\+ssize\+\_\+T}~23
+\begin{DoxyCompactList}\small\item\em signed size\+\_\+t data type \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_aa330b5b4afe110d33f0843def8def51a}\label{pdserv_8h_aa330b5b4afe110d33f0843def8def51a}} 
+\#define \hyperlink{pdserv_8h_aa330b5b4afe110d33f0843def8def51a}{pd\+\_\+size\+\_\+T}~24
+\begin{DoxyCompactList}\small\item\em size\+\_\+t data type \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_af1c79518bc5ef507944afcc71a30bfe1}\label{pdserv_8h_af1c79518bc5ef507944afcc71a30bfe1}} 
+\#define \hyperlink{pdserv_8h_af1c79518bc5ef507944afcc71a30bfe1}{R\+E\+S\+E\+T\+\_\+\+E\+V\+E\+NT}~0
+\begin{DoxyCompactList}\small\item\em Reset the event. \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_ab519cec8b702527b55152f8b6aec15a0}\label{pdserv_8h_ab519cec8b702527b55152f8b6aec15a0}} 
+\#define \hyperlink{pdserv_8h_ab519cec8b702527b55152f8b6aec15a0}{E\+M\+E\+R\+G\+\_\+\+E\+V\+E\+NT}~1
+\begin{DoxyCompactList}\small\item\em Emergency event. \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_a60cda3e16fd35ef5b037a034b7c2af6f}\label{pdserv_8h_a60cda3e16fd35ef5b037a034b7c2af6f}} 
+\#define \hyperlink{pdserv_8h_a60cda3e16fd35ef5b037a034b7c2af6f}{A\+L\+E\+R\+T\+\_\+\+E\+V\+E\+NT}~2
+\begin{DoxyCompactList}\small\item\em Alert event. \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_a850ea140a2204b9ad002de71a80e8ca4}\label{pdserv_8h_a850ea140a2204b9ad002de71a80e8ca4}} 
+\#define \hyperlink{pdserv_8h_a850ea140a2204b9ad002de71a80e8ca4}{C\+R\+I\+T\+\_\+\+E\+V\+E\+NT}~3
+\begin{DoxyCompactList}\small\item\em Critical event. \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_aae743271125149d4f8ad3414f62af4e0}\label{pdserv_8h_aae743271125149d4f8ad3414f62af4e0}} 
+\#define \hyperlink{pdserv_8h_aae743271125149d4f8ad3414f62af4e0}{E\+R\+R\+O\+R\+\_\+\+E\+V\+E\+NT}~4
+\begin{DoxyCompactList}\small\item\em Error event. \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_af9e4e09067e1cb62e0e2d001e9687d52}\label{pdserv_8h_af9e4e09067e1cb62e0e2d001e9687d52}} 
+\#define \hyperlink{pdserv_8h_af9e4e09067e1cb62e0e2d001e9687d52}{W\+A\+R\+N\+\_\+\+E\+V\+E\+NT}~5
+\begin{DoxyCompactList}\small\item\em Warning event. \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_af8185b9ce02c0a6b0ceea52b5a964cf6}\label{pdserv_8h_af8185b9ce02c0a6b0ceea52b5a964cf6}} 
+\#define \hyperlink{pdserv_8h_af8185b9ce02c0a6b0ceea52b5a964cf6}{N\+O\+T\+I\+C\+E\+\_\+\+E\+V\+E\+NT}~6
+\begin{DoxyCompactList}\small\item\em Notice event. \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_a1264d29ecaf7988d8111e3d98853ffc6}\label{pdserv_8h_a1264d29ecaf7988d8111e3d98853ffc6}} 
+\#define \hyperlink{pdserv_8h_a1264d29ecaf7988d8111e3d98853ffc6}{I\+N\+F\+O\+\_\+\+E\+V\+E\+NT}~7
+\begin{DoxyCompactList}\small\item\em Information event. \end{DoxyCompactList}\item 
+\mbox{\Hypertarget{pdserv_8h_a6cbdc8a4b1cfab4db2f6ac32138c59a7}\label{pdserv_8h_a6cbdc8a4b1cfab4db2f6ac32138c59a7}} 
+\#define \hyperlink{pdserv_8h_a6cbdc8a4b1cfab4db2f6ac32138c59a7}{D\+E\+B\+U\+G\+\_\+\+E\+V\+E\+NT}~8
+\begin{DoxyCompactList}\small\item\em Debug event. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\subsection*{Typedefs}
+\begin{DoxyCompactItemize}
+\item 
+typedef int($\ast$ \hyperlink{pdserv_8h_ad12051413433de9cae142b50ac85b939}{gettime\+\_\+t}) (struct timespec $\ast$)
+\item 
+typedef int($\ast$ \hyperlink{pdserv_8h_a3ab80d363bf0667cce14644960b0846b}{read\+\_\+signal\+\_\+t}) (const struct pdvariable $\ast$signal, void $\ast$dst, const void $\ast$src, size\+\_\+t len, struct timespec $\ast$time, void $\ast$priv\+\_\+data)
+\item 
+typedef int($\ast$ \hyperlink{pdserv_8h_ac7cb33f4aec7b0eda17580a011a1ce8e}{write\+\_\+parameter\+\_\+t}) (const struct pdvariable $\ast$param, void $\ast$dst, const void $\ast$src, size\+\_\+t len, struct timespec $\ast$time, void $\ast$priv\+\_\+data)
+\end{DoxyCompactItemize}
+\subsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+struct pdserv $\ast$ \hyperlink{pdserv_8h_a166ab8c115cf400b801882a44adc1927}{pdserv\+\_\+create} (const char $\ast$name, const char $\ast$version, \hyperlink{pdserv_8h_ad12051413433de9cae142b50ac85b939}{gettime\+\_\+t} gettime\+\_\+cb)
+\item 
+void \hyperlink{pdserv_8h_abdb691c6bd0b02439ff1f15f0fb1f118}{pdserv\+\_\+config\+\_\+file} (struct pdserv $\ast$pdserv, const char $\ast$file)
+\item 
+struct pdtask $\ast$ \hyperlink{pdserv_8h_a109e848df4190995e32c522fd10223f7}{pdserv\+\_\+create\+\_\+task} (struct pdserv $\ast$pdserv, double tsample, const char $\ast$name)
+\item 
+int \hyperlink{pdserv_8h_a249bcfc3a3b44a6439bb0c78ff77ee25}{pdserv\+\_\+create\+\_\+compound} (const char $\ast$name, size\+\_\+t size)
+\item 
+void \hyperlink{pdserv_8h_a82b5a63fa3801de4839f49702ebdccc9}{pdserv\+\_\+compound\+\_\+add\+\_\+field} (int compound, const char $\ast$name, int data\+\_\+type, size\+\_\+t offset, size\+\_\+t ndim, const size\+\_\+t $\ast$dim)
+\item 
+struct pdvariable $\ast$ \hyperlink{pdserv_8h_ae1d0fc2c6e73558601380cf014f9dc44}{pdserv\+\_\+signal} (struct pdtask $\ast$pdtask, unsigned int decimation, const char $\ast$path, int datatype, const void $\ast$addr, size\+\_\+t n, const size\+\_\+t $\ast$dim)
+\item 
+void \hyperlink{pdserv_8h_a29add69c45c85194fa4a5b833862d5da}{pdserv\+\_\+signal\+\_\+set\+\_\+read\+\_\+cb} (struct pdvariable $\ast$signal, \hyperlink{pdserv_8h_a3ab80d363bf0667cce14644960b0846b}{read\+\_\+signal\+\_\+t} read\+\_\+signal\+\_\+cb, void $\ast$priv\+\_\+data)
+\item 
+struct pdvariable $\ast$ \hyperlink{pdserv_8h_a7ee9843d9e13133fb63cd941aea547fd}{pdserv\+\_\+signal\+\_\+cb} (struct pdtask $\ast$pdtask, unsigned int decimation, const char $\ast$path, int datatype, const void $\ast$addr, size\+\_\+t n, const size\+\_\+t $\ast$dim, \hyperlink{pdserv_8h_a3ab80d363bf0667cce14644960b0846b}{read\+\_\+signal\+\_\+t} read\+\_\+signal\+\_\+cb, void $\ast$priv\+\_\+data)
+\item 
+struct pdevent $\ast$ \hyperlink{pdserv_8h_a648e6958552b5c7eacd1fd9224aa3462}{pdserv\+\_\+event} (struct pdserv $\ast$pdserv, const char $\ast$path, size\+\_\+t n)
+\item 
+void \hyperlink{pdserv_8h_a7883422ae45a03704464422acbe9ea23}{pdserv\+\_\+event\+\_\+set\+\_\+text} (struct pdevent $\ast$event, const char $\ast$const $\ast$text)
+\item 
+void \hyperlink{pdserv_8h_a1a5a6d376b1fb1eeebdeaec6244894d3}{pdserv\+\_\+event\+\_\+set} (const struct pdevent $\ast$event, size\+\_\+t element, int priority, const struct timespec $\ast$t)
+\item 
+void \hyperlink{pdserv_8h_a7ace25c7cdffe106f636726accf6db83}{pdserv\+\_\+event\+\_\+reset} (const struct pdevent $\ast$event, size\+\_\+t element, const struct timespec $\ast$t)
+\item 
+void \hyperlink{pdserv_8h_a0d5493bb3030bfeb12cd30c80bb997aa}{pdserv\+\_\+event\+\_\+set\+\_\+all} (const struct pdevent $\ast$event, const unsigned int $\ast$level, const struct timespec $\ast$t)
+\item 
+struct pdvariable $\ast$ \hyperlink{pdserv_8h_afa78da9780cc33b9a2542f104a4fe939}{pdserv\+\_\+parameter} (struct pdserv $\ast$pdserv, const char $\ast$path, unsigned int mode, int datatype, void $\ast$addr, size\+\_\+t n, const size\+\_\+t $\ast$dim, \hyperlink{pdserv_8h_ac7cb33f4aec7b0eda17580a011a1ce8e}{write\+\_\+parameter\+\_\+t} write\+\_\+cb, void $\ast$priv\+\_\+data)
+\item 
+void \hyperlink{pdserv_8h_a98a32491298dcb9bdc5217603fed1615}{pdserv\+\_\+set\+\_\+alias} (struct pdvariable $\ast$variable, const char $\ast$alias)
+\item 
+void \hyperlink{pdserv_8h_aa6ba91b1c921d7789333d4d9551366ba}{pdserv\+\_\+set\+\_\+unit} (struct pdvariable $\ast$variable, const char $\ast$unit)
+\item 
+void \hyperlink{pdserv_8h_aff363f4da0e9b86719a1fe4dd1ce5e48}{pdserv\+\_\+set\+\_\+comment} (struct pdvariable $\ast$variable, const char $\ast$comment)
+\item 
+int \hyperlink{pdserv_8h_a2a274ee731cbc847dcb8907f61d4d218}{pdserv\+\_\+prepare} (struct pdserv $\ast$pdserv)
+\item 
+void \hyperlink{pdserv_8h_a9d328207bf76f51cd726c77d0278b034}{pdserv\+\_\+update\+\_\+statistics} (struct pdtask $\ast$pdtask, double exec\+\_\+time, double cycle\+\_\+time, unsigned int overrun)
+\item 
+void \hyperlink{pdserv_8h_a2227745cdaa5cdfc6092955faf219f2e}{pdserv\+\_\+update} (struct pdtask $\ast$pdtask, const struct timespec $\ast$t)
+\item 
+void \hyperlink{pdserv_8h_a50ea0f9f2247f7255ef813b30e53504f}{pdserv\+\_\+exit} (struct pdserv $\ast$)
+\end{DoxyCompactItemize}
+\subsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\Hypertarget{pdserv_8h_a3fa72c0695f1ef8b84b3ccc2cd9dfc24}\label{pdserv_8h_a3fa72c0695f1ef8b84b3ccc2cd9dfc24}} 
+const char $\ast$ \hyperlink{pdserv_8h_a3fa72c0695f1ef8b84b3ccc2cd9dfc24}{pdserv\+\_\+version\+\_\+str}
+\begin{DoxyCompactList}\small\item\em String of pdserv version code \char`\"{}major.\+minor.\+patch\char`\"{}. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\subsection{Typedef Documentation}
+\mbox{\Hypertarget{pdserv_8h_ad12051413433de9cae142b50ac85b939}\label{pdserv_8h_ad12051413433de9cae142b50ac85b939}} 
+\index{pdserv.\+h@{pdserv.\+h}!gettime\+\_\+t@{gettime\+\_\+t}}
+\index{gettime\+\_\+t@{gettime\+\_\+t}!pdserv.\+h@{pdserv.\+h}}
+\subsubsection{\texorpdfstring{gettime\+\_\+t}{gettime\_t}}
+{\footnotesize\ttfamily typedef int($\ast$ gettime\+\_\+t) (struct timespec $\ast$)}
+
+Generic handle to an event Callback function type to get current world time \mbox{\Hypertarget{pdserv_8h_a3ab80d363bf0667cce14644960b0846b}\label{pdserv_8h_a3ab80d363bf0667cce14644960b0846b}} 
+\index{pdserv.\+h@{pdserv.\+h}!read\+\_\+signal\+\_\+t@{read\+\_\+signal\+\_\+t}}
+\index{read\+\_\+signal\+\_\+t@{read\+\_\+signal\+\_\+t}!pdserv.\+h@{pdserv.\+h}}
+\subsubsection{\texorpdfstring{read\+\_\+signal\+\_\+t}{read\_signal\_t}}
+{\footnotesize\ttfamily typedef int($\ast$ read\+\_\+signal\+\_\+t) (const struct pdvariable $\ast$signal, void $\ast$dst, const void $\ast$src, size\+\_\+t len, struct timespec $\ast$time, void $\ast$priv\+\_\+data)}
+
+Callback on a signal value poll
+
+This function is responsible for copying the data from {\ttfamily src} to {\ttfamily dst}.
+
+Since a signal poll is asynchronous to the real time task calculating the signal, it is prudent to serialize access to the signal by using semaphores to guarantee consistency. Essentially the function should execute the following\+: 
+\begin{DoxyCode}
+lock(priv\_data);
+memcpy(dst, src, len);
+clock\_gettime(CLOCK\_REALTIME, time);
+unlock(priv\_data);
+\end{DoxyCode}
+
+
+
+\begin{DoxyParams}{Parameters}
+{\em signal} & Handle to signal \\
+\hline
+{\em dst} & Destination to copy to \\
+\hline
+{\em src} & Source to copy from \\
+\hline
+{\em len} & Bytes to copy \\
+\hline
+{\em time} & Copy current time into this struct \\
+\hline
+{\em priv\+\_\+data} & Private data pointer passed when calling \hyperlink{pdserv_8h_a29add69c45c85194fa4a5b833862d5da}{pdserv\+\_\+signal\+\_\+set\+\_\+read\+\_\+cb()}\\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+0 on success 
+\end{DoxyReturn}
+\mbox{\Hypertarget{pdserv_8h_ac7cb33f4aec7b0eda17580a011a1ce8e}\label{pdserv_8h_ac7cb33f4aec7b0eda17580a011a1ce8e}} 
+\index{pdserv.\+h@{pdserv.\+h}!write\+\_\+parameter\+\_\+t@{write\+\_\+parameter\+\_\+t}}
+\index{write\+\_\+parameter\+\_\+t@{write\+\_\+parameter\+\_\+t}!pdserv.\+h@{pdserv.\+h}}
+\subsubsection{\texorpdfstring{write\+\_\+parameter\+\_\+t}{write\_parameter\_t}}
+{\footnotesize\ttfamily typedef int($\ast$ write\+\_\+parameter\+\_\+t) (const struct pdvariable $\ast$param, void $\ast$dst, const void $\ast$src, size\+\_\+t len, struct timespec $\ast$time, void $\ast$priv\+\_\+data)}
+
+Callback on a parameter update event
+
+This function is responsible for copying the data from {\ttfamily src} to {\ttfamily dst}.
+
+The function allows the user to synchronize his application to the external events of setting a parameter.
+
+Essentially the function should execute the following\+: 
+\begin{DoxyCode}
+lock(priv\_data);
+memcpy(dst, src, len);
+clock\_gettime(CLOCK\_REALTIME, time);
+unlock(priv\_data);
+\end{DoxyCode}
+
+
+
+\begin{DoxyParams}{Parameters}
+{\em param} & Handle to parameter \\
+\hline
+{\em dst} & Copy destination address \\
+\hline
+{\em src} & Copy source address \\
+\hline
+{\em len} & Bytes to copy \\
+\hline
+{\em time} & Copy current time into this struct \\
+\hline
+{\em priv\+\_\+data} & Private data pointer passed when calling \hyperlink{pdserv_8h_afa78da9780cc33b9a2542f104a4fe939}{pdserv\+\_\+parameter()}\\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+0 on success 
+\end{DoxyReturn}
+
+
+\subsection{Function Documentation}
+\mbox{\Hypertarget{pdserv_8h_a82b5a63fa3801de4839f49702ebdccc9}\label{pdserv_8h_a82b5a63fa3801de4839f49702ebdccc9}} 
+\index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+compound\+\_\+add\+\_\+field@{pdserv\+\_\+compound\+\_\+add\+\_\+field}}
+\index{pdserv\+\_\+compound\+\_\+add\+\_\+field@{pdserv\+\_\+compound\+\_\+add\+\_\+field}!pdserv.\+h@{pdserv.\+h}}
+\subsubsection{\texorpdfstring{pdserv\+\_\+compound\+\_\+add\+\_\+field()}{pdserv\_compound\_add\_field()}}
+{\footnotesize\ttfamily void pdserv\+\_\+compound\+\_\+add\+\_\+field (\begin{DoxyParamCaption}\item[{int}]{compound,  }\item[{const char $\ast$}]{name,  }\item[{int}]{data\+\_\+type,  }\item[{size\+\_\+t}]{offset,  }\item[{size\+\_\+t}]{ndim,  }\item[{const size\+\_\+t $\ast$}]{dim }\end{DoxyParamCaption})}
+
+Add a field to a compound data type 
+\begin{DoxyParams}{Parameters}
+{\em compound} & Compound data type identifier \\
+\hline
+{\em name} & Data type name \\
+\hline
+{\em data\+\_\+type} & Field data type identifier\+:
+\begin{DoxyItemize}
+\item pd\+\_\+$\ast$\+\_\+T
+\item compound identifier from \hyperlink{pdserv_8h_a249bcfc3a3b44a6439bb0c78ff77ee25}{pdserv\+\_\+create\+\_\+compound()} 
+\end{DoxyItemize}\\
+\hline
+{\em offset} & Offset of field; use offsetof() \\
+\hline
+{\em ndim} & Number of dimensions in {\ttfamily dim} \\
+\hline
+{\em dim} & Dimensions \\
+\hline
+\end{DoxyParams}
+\mbox{\Hypertarget{pdserv_8h_abdb691c6bd0b02439ff1f15f0fb1f118}\label{pdserv_8h_abdb691c6bd0b02439ff1f15f0fb1f118}} 
+\index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+config\+\_\+file@{pdserv\+\_\+config\+\_\+file}}
+\index{pdserv\+\_\+config\+\_\+file@{pdserv\+\_\+config\+\_\+file}!pdserv.\+h@{pdserv.\+h}}
+\subsubsection{\texorpdfstring{pdserv\+\_\+config\+\_\+file()}{pdserv\_config\_file()}}
+{\footnotesize\ttfamily void pdserv\+\_\+config\+\_\+file (\begin{DoxyParamCaption}\item[{struct pdserv $\ast$}]{pdserv,  }\item[{const char $\ast$}]{file }\end{DoxyParamCaption})}
+
+Set the path to a configuration file
+
+This file will loaded during \hyperlink{pdserv_8h_a2a274ee731cbc847dcb8907f61d4d218}{pdserv\+\_\+prepare()} in non-\/real-\/time context.
+
+Failure to load will be reported in syslog.
+
+If a configuration file is not specified, it will attempt to load
+\begin{DoxyItemize}
+\item P\+D\+S\+E\+R\+V\+\_\+\+C\+O\+N\+F\+IG environment variable
+\item /usr/local/etc/pdserv.conf 
+\end{DoxyItemize}
+\begin{DoxyParams}{Parameters}
+{\em pdserv} & Handle to pdserv \\
+\hline
+{\em file} & Path to configuration file \\
+\hline
+\end{DoxyParams}
+\mbox{\Hypertarget{pdserv_8h_a166ab8c115cf400b801882a44adc1927}\label{pdserv_8h_a166ab8c115cf400b801882a44adc1927}} 
+\index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+create@{pdserv\+\_\+create}}
+\index{pdserv\+\_\+create@{pdserv\+\_\+create}!pdserv.\+h@{pdserv.\+h}}
+\subsubsection{\texorpdfstring{pdserv\+\_\+create()}{pdserv\_create()}}
+{\footnotesize\ttfamily struct pdserv$\ast$ pdserv\+\_\+create (\begin{DoxyParamCaption}\item[{const char $\ast$}]{name,  }\item[{const char $\ast$}]{version,  }\item[{\hyperlink{pdserv_8h_ad12051413433de9cae142b50ac85b939}{gettime\+\_\+t}}]{gettime\+\_\+cb }\end{DoxyParamCaption})}
+
+Initialise pdserv library.
+
+This is the first call to initialize an instance of the library. It must be called before any other library calls.
+
+\begin{DoxyReturn}{Returns}
+
+\begin{DoxyItemize}
+\item handle to an opaque instance of pdserv
+\item N\+U\+LL on error 
+\end{DoxyItemize}
+\end{DoxyReturn}
+
+\begin{DoxyParams}{Parameters}
+{\em name} & Name of the process \\
+\hline
+{\em version} & Version string \\
+\hline
+{\em gettime\+\_\+cb} & Function used by the library when the system time is required. Essentially, this function should call clock\+\_\+gettime(). If N\+U\+LL, gettimeofday() is used. \\
+\hline
+\end{DoxyParams}
+\begin{Desc}
+\item[Examples\+: ]\par
+\hyperlink{example-st_8c-example}{example-\/st.\+c}.\end{Desc}
+\mbox{\Hypertarget{pdserv_8h_a249bcfc3a3b44a6439bb0c78ff77ee25}\label{pdserv_8h_a249bcfc3a3b44a6439bb0c78ff77ee25}} 
+\index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+create\+\_\+compound@{pdserv\+\_\+create\+\_\+compound}}
+\index{pdserv\+\_\+create\+\_\+compound@{pdserv\+\_\+create\+\_\+compound}!pdserv.\+h@{pdserv.\+h}}
+\subsubsection{\texorpdfstring{pdserv\+\_\+create\+\_\+compound()}{pdserv\_create\_compound()}}
+{\footnotesize\ttfamily int pdserv\+\_\+create\+\_\+compound (\begin{DoxyParamCaption}\item[{const char $\ast$}]{name,  }\item[{size\+\_\+t}]{size }\end{DoxyParamCaption})}
+
+Create compound data type
+
+Use this to create an application specific data type. Use \hyperlink{pdserv_8h_a82b5a63fa3801de4839f49702ebdccc9}{pdserv\+\_\+compound\+\_\+add\+\_\+field()} to insert fields
+
+\begin{DoxyReturn}{Returns}
+compound data type identifier 
+\end{DoxyReturn}
+
+\begin{DoxyParams}{Parameters}
+{\em name} & Data type name \\
+\hline
+{\em size} & Size of compound \\
+\hline
+\end{DoxyParams}
+\mbox{\Hypertarget{pdserv_8h_a109e848df4190995e32c522fd10223f7}\label{pdserv_8h_a109e848df4190995e32c522fd10223f7}} 
+\index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+create\+\_\+task@{pdserv\+\_\+create\+\_\+task}}
+\index{pdserv\+\_\+create\+\_\+task@{pdserv\+\_\+create\+\_\+task}!pdserv.\+h@{pdserv.\+h}}
+\subsubsection{\texorpdfstring{pdserv\+\_\+create\+\_\+task()}{pdserv\_create\_task()}}
+{\footnotesize\ttfamily struct pdtask$\ast$ pdserv\+\_\+create\+\_\+task (\begin{DoxyParamCaption}\item[{struct pdserv $\ast$}]{pdserv,  }\item[{double}]{tsample,  }\item[{const char $\ast$}]{name }\end{DoxyParamCaption})}
+
+Create a cyclic task
+
+An application consists of one or more tasks that are called cyclically by caller. Tasks are used to organize signals.
+
+\begin{DoxyReturn}{Returns}
+
+\begin{DoxyItemize}
+\item handle to an opaque task instance
+\item N\+U\+LL on error 
+\end{DoxyItemize}
+\end{DoxyReturn}
+
+\begin{DoxyParams}{Parameters}
+{\em pdserv} & Handle to pdserv \\
+\hline
+{\em tsample} & Base sample time of task \\
+\hline
+{\em name} & Optional name; can be N\+U\+LL \\
+\hline
+\end{DoxyParams}
+\begin{Desc}
+\item[Examples\+: ]\par
+\hyperlink{example-st_8c-example}{example-\/st.\+c}.\end{Desc}
+\mbox{\Hypertarget{pdserv_8h_a648e6958552b5c7eacd1fd9224aa3462}\label{pdserv_8h_a648e6958552b5c7eacd1fd9224aa3462}} 
+\index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+event@{pdserv\+\_\+event}}
+\index{pdserv\+\_\+event@{pdserv\+\_\+event}!pdserv.\+h@{pdserv.\+h}}
+\subsubsection{\texorpdfstring{pdserv\+\_\+event()}{pdserv\_event()}}
+{\footnotesize\ttfamily struct pdevent$\ast$ pdserv\+\_\+event (\begin{DoxyParamCaption}\item[{struct pdserv $\ast$}]{pdserv,  }\item[{const char $\ast$}]{path,  }\item[{size\+\_\+t}]{n }\end{DoxyParamCaption})}
+
+Register an event channel
+
+Event channels are used to implement a messaging system. A clear text message corresponding to the event element is printed when the event is set using \hyperlink{pdserv_8h_a1a5a6d376b1fb1eeebdeaec6244894d3}{pdserv\+\_\+event\+\_\+set()}. 
+\begin{DoxyParams}{Parameters}
+{\em pdserv} & Handle to pdserv \\
+\hline
+{\em path} & Event path \\
+\hline
+{\em n} & Vector size \\
+\hline
+\end{DoxyParams}
+\begin{Desc}
+\item[Examples\+: ]\par
+\hyperlink{example-st_8c-example}{example-\/st.\+c}.\end{Desc}
+\mbox{\Hypertarget{pdserv_8h_a7ace25c7cdffe106f636726accf6db83}\label{pdserv_8h_a7ace25c7cdffe106f636726accf6db83}} 
+\index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+event\+\_\+reset@{pdserv\+\_\+event\+\_\+reset}}
+\index{pdserv\+\_\+event\+\_\+reset@{pdserv\+\_\+event\+\_\+reset}!pdserv.\+h@{pdserv.\+h}}
+\subsubsection{\texorpdfstring{pdserv\+\_\+event\+\_\+reset()}{pdserv\_event\_reset()}}
+{\footnotesize\ttfamily void pdserv\+\_\+event\+\_\+reset (\begin{DoxyParamCaption}\item[{const struct pdevent $\ast$}]{event,  }\item[{size\+\_\+t}]{element,  }\item[{const struct timespec $\ast$}]{t }\end{DoxyParamCaption})}
+
+Reset an event.
+
+This function is used to reset an event. This causes the corresponding message to be printed to log and all clients. 
+\begin{DoxyParams}{Parameters}
+{\em event} & Opage event structure \\
+\hline
+{\em element} & Event element \\
+\hline
+{\em t} & Current time \\
+\hline
+\end{DoxyParams}
+\mbox{\Hypertarget{pdserv_8h_a1a5a6d376b1fb1eeebdeaec6244894d3}\label{pdserv_8h_a1a5a6d376b1fb1eeebdeaec6244894d3}} 
+\index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+event\+\_\+set@{pdserv\+\_\+event\+\_\+set}}
+\index{pdserv\+\_\+event\+\_\+set@{pdserv\+\_\+event\+\_\+set}!pdserv.\+h@{pdserv.\+h}}
+\subsubsection{\texorpdfstring{pdserv\+\_\+event\+\_\+set()}{pdserv\_event\_set()}}
+{\footnotesize\ttfamily void pdserv\+\_\+event\+\_\+set (\begin{DoxyParamCaption}\item[{const struct pdevent $\ast$}]{event,  }\item[{size\+\_\+t}]{element,  }\item[{int}]{priority,  }\item[{const struct timespec $\ast$}]{t }\end{DoxyParamCaption})}
+
+Set the state of a single event.
+
+This function is used to set an event to the given state. Setting the event causes the corresponding message to be printed to log and all clients. 
+\begin{DoxyParams}{Parameters}
+{\em event} & Opage event structure \\
+\hline
+{\em element} & Event element \\
+\hline
+{\em priority} & One of\+:
+\begin{DoxyItemize}
+\item \hyperlink{pdserv_8h_ab519cec8b702527b55152f8b6aec15a0}{E\+M\+E\+R\+G\+\_\+\+E\+V\+E\+NT}
+\item \hyperlink{pdserv_8h_a60cda3e16fd35ef5b037a034b7c2af6f}{A\+L\+E\+R\+T\+\_\+\+E\+V\+E\+NT}
+\item \hyperlink{pdserv_8h_a850ea140a2204b9ad002de71a80e8ca4}{C\+R\+I\+T\+\_\+\+E\+V\+E\+NT}
+\item \hyperlink{pdserv_8h_aae743271125149d4f8ad3414f62af4e0}{E\+R\+R\+O\+R\+\_\+\+E\+V\+E\+NT}
+\item \hyperlink{pdserv_8h_af9e4e09067e1cb62e0e2d001e9687d52}{W\+A\+R\+N\+\_\+\+E\+V\+E\+NT}
+\item \hyperlink{pdserv_8h_af8185b9ce02c0a6b0ceea52b5a964cf6}{N\+O\+T\+I\+C\+E\+\_\+\+E\+V\+E\+NT}
+\item \hyperlink{pdserv_8h_a1264d29ecaf7988d8111e3d98853ffc6}{I\+N\+F\+O\+\_\+\+E\+V\+E\+NT}
+\item \hyperlink{pdserv_8h_a6cbdc8a4b1cfab4db2f6ac32138c59a7}{D\+E\+B\+U\+G\+\_\+\+E\+V\+E\+NT} 
+\end{DoxyItemize}\\
+\hline
+{\em t} & Current time \\
+\hline
+\end{DoxyParams}
+\mbox{\Hypertarget{pdserv_8h_a0d5493bb3030bfeb12cd30c80bb997aa}\label{pdserv_8h_a0d5493bb3030bfeb12cd30c80bb997aa}} 
+\index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+event\+\_\+set\+\_\+all@{pdserv\+\_\+event\+\_\+set\+\_\+all}}
+\index{pdserv\+\_\+event\+\_\+set\+\_\+all@{pdserv\+\_\+event\+\_\+set\+\_\+all}!pdserv.\+h@{pdserv.\+h}}
+\subsubsection{\texorpdfstring{pdserv\+\_\+event\+\_\+set\+\_\+all()}{pdserv\_event\_set\_all()}}
+{\footnotesize\ttfamily void pdserv\+\_\+event\+\_\+set\+\_\+all (\begin{DoxyParamCaption}\item[{const struct pdevent $\ast$}]{event,  }\item[{const unsigned int $\ast$}]{level,  }\item[{const struct timespec $\ast$}]{t }\end{DoxyParamCaption})}
+
+Set the state of event vector.
+
+This function is used to set an event to the given state. Setting the event causes the corresponding message to be printed to log and all clients.
+
+This call is similar to \hyperlink{pdserv_8h_a1a5a6d376b1fb1eeebdeaec6244894d3}{pdserv\+\_\+event\+\_\+set()}, except that its state state is stored internally. Only when {\ttfamily level} changes will the event be generated or reset. Thus this function can be called continuously from the cyclic task.
+
+Do not mix the calls to pdserv\+\_\+event\+\_\+set\+\_\+state() and \hyperlink{pdserv_8h_a1a5a6d376b1fb1eeebdeaec6244894d3}{pdserv\+\_\+event\+\_\+set()} \hyperlink{pdserv_8h_a7ace25c7cdffe106f636726accf6db83}{pdserv\+\_\+event\+\_\+reset()} pair 
+\begin{DoxyParams}{Parameters}
+{\em event} & Opage event structure \\
+\hline
+{\em level} & One of\+:
+\begin{DoxyItemize}
+\item \hyperlink{pdserv_8h_ab519cec8b702527b55152f8b6aec15a0}{E\+M\+E\+R\+G\+\_\+\+E\+V\+E\+NT}
+\item \hyperlink{pdserv_8h_a60cda3e16fd35ef5b037a034b7c2af6f}{A\+L\+E\+R\+T\+\_\+\+E\+V\+E\+NT}
+\item \hyperlink{pdserv_8h_a850ea140a2204b9ad002de71a80e8ca4}{C\+R\+I\+T\+\_\+\+E\+V\+E\+NT}
+\item \hyperlink{pdserv_8h_aae743271125149d4f8ad3414f62af4e0}{E\+R\+R\+O\+R\+\_\+\+E\+V\+E\+NT}
+\item \hyperlink{pdserv_8h_af9e4e09067e1cb62e0e2d001e9687d52}{W\+A\+R\+N\+\_\+\+E\+V\+E\+NT}
+\item \hyperlink{pdserv_8h_af8185b9ce02c0a6b0ceea52b5a964cf6}{N\+O\+T\+I\+C\+E\+\_\+\+E\+V\+E\+NT}
+\item \hyperlink{pdserv_8h_a1264d29ecaf7988d8111e3d98853ffc6}{I\+N\+F\+O\+\_\+\+E\+V\+E\+NT}
+\item \hyperlink{pdserv_8h_a6cbdc8a4b1cfab4db2f6ac32138c59a7}{D\+E\+B\+U\+G\+\_\+\+E\+V\+E\+NT}
+\item \hyperlink{pdserv_8h_af1c79518bc5ef507944afcc71a30bfe1}{R\+E\+S\+E\+T\+\_\+\+E\+V\+E\+NT}
+\end{DoxyItemize}\\
+\hline
+\end{DoxyParams}
+The vector length must be the same as that specified when calling \hyperlink{pdserv_8h_a648e6958552b5c7eacd1fd9224aa3462}{pdserv\+\_\+event()} 
+\begin{DoxyParams}{Parameters}
+{\em t} & Current time \\
+\hline
+\end{DoxyParams}
+\begin{Desc}
+\item[Examples\+: ]\par
+\hyperlink{example-st_8c-example}{example-\/st.\+c}.\end{Desc}
+\mbox{\Hypertarget{pdserv_8h_a7883422ae45a03704464422acbe9ea23}\label{pdserv_8h_a7883422ae45a03704464422acbe9ea23}} 
+\index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+event\+\_\+set\+\_\+text@{pdserv\+\_\+event\+\_\+set\+\_\+text}}
+\index{pdserv\+\_\+event\+\_\+set\+\_\+text@{pdserv\+\_\+event\+\_\+set\+\_\+text}!pdserv.\+h@{pdserv.\+h}}
+\subsubsection{\texorpdfstring{pdserv\+\_\+event\+\_\+set\+\_\+text()}{pdserv\_event\_set\_text()}}
+{\footnotesize\ttfamily void pdserv\+\_\+event\+\_\+set\+\_\+text (\begin{DoxyParamCaption}\item[{struct pdevent $\ast$}]{event,  }\item[{const char $\ast$const $\ast$}]{text }\end{DoxyParamCaption})}
+
+Set a text message for events 
+\begin{DoxyParams}{Parameters}
+{\em event} & Handle to event \\
+\hline
+{\em text} & Event text list, same size as event\\
+\hline
+\end{DoxyParams}
+Pd\+Serv does not make a copy of these messages. They must be available permanently. \begin{Desc}
+\item[Examples\+: ]\par
+\hyperlink{example-st_8c-example}{example-\/st.\+c}.\end{Desc}
+\mbox{\Hypertarget{pdserv_8h_a50ea0f9f2247f7255ef813b30e53504f}\label{pdserv_8h_a50ea0f9f2247f7255ef813b30e53504f}} 
+\index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+exit@{pdserv\+\_\+exit}}
+\index{pdserv\+\_\+exit@{pdserv\+\_\+exit}!pdserv.\+h@{pdserv.\+h}}
+\subsubsection{\texorpdfstring{pdserv\+\_\+exit()}{pdserv\_exit()}}
+{\footnotesize\ttfamily void pdserv\+\_\+exit (\begin{DoxyParamCaption}\item[{struct pdserv $\ast$}]{ }\end{DoxyParamCaption})}
+
+Cleanup pdserv \begin{Desc}
+\item[Examples\+: ]\par
+\hyperlink{example-st_8c-example}{example-\/st.\+c}.\end{Desc}
+\mbox{\Hypertarget{pdserv_8h_afa78da9780cc33b9a2542f104a4fe939}\label{pdserv_8h_afa78da9780cc33b9a2542f104a4fe939}} 
+\index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+parameter@{pdserv\+\_\+parameter}}
+\index{pdserv\+\_\+parameter@{pdserv\+\_\+parameter}!pdserv.\+h@{pdserv.\+h}}
+\subsubsection{\texorpdfstring{pdserv\+\_\+parameter()}{pdserv\_parameter()}}
+{\footnotesize\ttfamily struct pdvariable$\ast$ pdserv\+\_\+parameter (\begin{DoxyParamCaption}\item[{struct pdserv $\ast$}]{pdserv,  }\item[{const char $\ast$}]{path,  }\item[{unsigned int}]{mode,  }\item[{int}]{datatype,  }\item[{void $\ast$}]{addr,  }\item[{size\+\_\+t}]{n,  }\item[{const size\+\_\+t $\ast$}]{dim,  }\item[{\hyperlink{pdserv_8h_ac7cb33f4aec7b0eda17580a011a1ce8e}{write\+\_\+parameter\+\_\+t}}]{write\+\_\+cb,  }\item[{void $\ast$}]{priv\+\_\+data }\end{DoxyParamCaption})}
+
+Register a parameter
+
+This call registers a parameter. See \hyperlink{pdserv_8h_ae1d0fc2c6e73558601380cf014f9dc44}{pdserv\+\_\+signal()} for the description of similar function arguments.
+
+During the registration of a parameter, the caller can supply a callback function {\ttfamily write\+\_\+cb} of type \hyperlink{pdserv_8h_ac7cb33f4aec7b0eda17580a011a1ce8e}{write\+\_\+parameter\+\_\+t} that is called with data source and destination addresses when a parameter is changed. {\ttfamily write\+\_\+cb} is responsible to copy the data, usually using memcpy(). Since a parameter change is asynchronous with respoct to the real time task, it is highly prudent to prevent access to the parameter by the real time task during copying by using semaphores.
+
+By default memcpy() will be used automatically when {\ttfamily write\+\_\+cb} is N\+U\+LL, but this use is highly discouraged as it likely to copy inconsistent data, especially when vectors are concerned. 
+\begin{DoxyParams}{Parameters}
+{\em pdserv} & Handle to pdserv \\
+\hline
+{\em path} & Parameter path \\
+\hline
+{\em mode} & Access mode, same as Unix file mode \\
+\hline
+{\em datatype} & Parameter data type identifier\+:
+\begin{DoxyItemize}
+\item pd\+\_\+$\ast$\+\_\+T
+\item compound identifier from \hyperlink{pdserv_8h_a249bcfc3a3b44a6439bb0c78ff77ee25}{pdserv\+\_\+create\+\_\+compound()} 
+\end{DoxyItemize}\\
+\hline
+{\em addr} & Parameter address \\
+\hline
+{\em n} & Parameter element count. If {\ttfamily dim} != N\+U\+LL, this is the number elements in {\ttfamily dim} \\
+\hline
+{\em dim} & Dimensions. If N\+U\+LL, the parameter is a vector of length {\ttfamily n} \\
+\hline
+{\em write\+\_\+cb} & Callback for updating the parameter inside real time context \\
+\hline
+{\em priv\+\_\+data} & Arbitrary pointer passed to {\ttfamily write\+\_\+cb} when it is called \\
+\hline
+\end{DoxyParams}
+\begin{Desc}
+\item[Examples\+: ]\par
+\hyperlink{example-st_8c-example}{example-\/st.\+c}.\end{Desc}
+\mbox{\Hypertarget{pdserv_8h_a2a274ee731cbc847dcb8907f61d4d218}\label{pdserv_8h_a2a274ee731cbc847dcb8907f61d4d218}} 
+\index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+prepare@{pdserv\+\_\+prepare}}
+\index{pdserv\+\_\+prepare@{pdserv\+\_\+prepare}!pdserv.\+h@{pdserv.\+h}}
+\subsubsection{\texorpdfstring{pdserv\+\_\+prepare()}{pdserv\_prepare()}}
+{\footnotesize\ttfamily int pdserv\+\_\+prepare (\begin{DoxyParamCaption}\item[{struct pdserv $\ast$}]{pdserv }\end{DoxyParamCaption})}
+
+Finish initialisation
+
+This function is called after registering all variables and parameters, just before going into cyclic real time. This will fork off the process that communicates with the rest of the world.
+
+Since the new process lives in a separate memory space, all parameters must have been initialised beforehand. After calling \hyperlink{pdserv_8h_a2a274ee731cbc847dcb8907f61d4d218}{pdserv\+\_\+prepare()}, parameters should not be changed any more. They can only be updated though a call by the library. 
+\begin{DoxyParams}{Parameters}
+{\em pdserv} & Handle to pdserv \\
+\hline
+\end{DoxyParams}
+\begin{Desc}
+\item[Examples\+: ]\par
+\hyperlink{example-st_8c-example}{example-\/st.\+c}.\end{Desc}
+\mbox{\Hypertarget{pdserv_8h_a98a32491298dcb9bdc5217603fed1615}\label{pdserv_8h_a98a32491298dcb9bdc5217603fed1615}} 
+\index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+set\+\_\+alias@{pdserv\+\_\+set\+\_\+alias}}
+\index{pdserv\+\_\+set\+\_\+alias@{pdserv\+\_\+set\+\_\+alias}!pdserv.\+h@{pdserv.\+h}}
+\subsubsection{\texorpdfstring{pdserv\+\_\+set\+\_\+alias()}{pdserv\_set\_alias()}}
+{\footnotesize\ttfamily void pdserv\+\_\+set\+\_\+alias (\begin{DoxyParamCaption}\item[{struct pdvariable $\ast$}]{variable,  }\item[{const char $\ast$}]{alias }\end{DoxyParamCaption})}
+
+Set an optional alias for a variable
+
+Sometimes it it easier to find a variable by its alias. Use this function after calling either \hyperlink{pdserv_8h_ae1d0fc2c6e73558601380cf014f9dc44}{pdserv\+\_\+signal()} or \hyperlink{pdserv_8h_afa78da9780cc33b9a2542f104a4fe939}{pdserv\+\_\+parameter()} to set the alias name for a variable. 
+\begin{DoxyParams}{Parameters}
+{\em variable} & Parameter or Signal address \\
+\hline
+{\em alias} & Variable\textquotesingle{}s alias \\
+\hline
+\end{DoxyParams}
+\mbox{\Hypertarget{pdserv_8h_aff363f4da0e9b86719a1fe4dd1ce5e48}\label{pdserv_8h_aff363f4da0e9b86719a1fe4dd1ce5e48}} 
+\index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+set\+\_\+comment@{pdserv\+\_\+set\+\_\+comment}}
+\index{pdserv\+\_\+set\+\_\+comment@{pdserv\+\_\+set\+\_\+comment}!pdserv.\+h@{pdserv.\+h}}
+\subsubsection{\texorpdfstring{pdserv\+\_\+set\+\_\+comment()}{pdserv\_set\_comment()}}
+{\footnotesize\ttfamily void pdserv\+\_\+set\+\_\+comment (\begin{DoxyParamCaption}\item[{struct pdvariable $\ast$}]{variable,  }\item[{const char $\ast$}]{comment }\end{DoxyParamCaption})}
+
+Set the optional comment of a variable 
+\begin{DoxyParams}{Parameters}
+{\em variable} & Parameter or Signal address \\
+\hline
+{\em comment} & Variable\textquotesingle{}s comment \\
+\hline
+\end{DoxyParams}
+\begin{Desc}
+\item[Examples\+: ]\par
+\hyperlink{example-st_8c-example}{example-\/st.\+c}.\end{Desc}
+\mbox{\Hypertarget{pdserv_8h_aa6ba91b1c921d7789333d4d9551366ba}\label{pdserv_8h_aa6ba91b1c921d7789333d4d9551366ba}} 
+\index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+set\+\_\+unit@{pdserv\+\_\+set\+\_\+unit}}
+\index{pdserv\+\_\+set\+\_\+unit@{pdserv\+\_\+set\+\_\+unit}!pdserv.\+h@{pdserv.\+h}}
+\subsubsection{\texorpdfstring{pdserv\+\_\+set\+\_\+unit()}{pdserv\_set\_unit()}}
+{\footnotesize\ttfamily void pdserv\+\_\+set\+\_\+unit (\begin{DoxyParamCaption}\item[{struct pdvariable $\ast$}]{variable,  }\item[{const char $\ast$}]{unit }\end{DoxyParamCaption})}
+
+Set the optional unit of a variable 
+\begin{DoxyParams}{Parameters}
+{\em variable} & Parameter or Signal address \\
+\hline
+{\em unit} & Variable\textquotesingle{}s unit \\
+\hline
+\end{DoxyParams}
+\mbox{\Hypertarget{pdserv_8h_ae1d0fc2c6e73558601380cf014f9dc44}\label{pdserv_8h_ae1d0fc2c6e73558601380cf014f9dc44}} 
+\index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+signal@{pdserv\+\_\+signal}}
+\index{pdserv\+\_\+signal@{pdserv\+\_\+signal}!pdserv.\+h@{pdserv.\+h}}
+\subsubsection{\texorpdfstring{pdserv\+\_\+signal()}{pdserv\_signal()}}
+{\footnotesize\ttfamily struct pdvariable$\ast$ pdserv\+\_\+signal (\begin{DoxyParamCaption}\item[{struct pdtask $\ast$}]{pdtask,  }\item[{unsigned int}]{decimation,  }\item[{const char $\ast$}]{path,  }\item[{int}]{datatype,  }\item[{const void $\ast$}]{addr,  }\item[{size\+\_\+t}]{n,  }\item[{const size\+\_\+t $\ast$}]{dim }\end{DoxyParamCaption})}
+
+Register a signal
+
+This call registers a signal, i.\+e. Variables that are calculated during a task\textquotesingle{}s execution.
+
+Arguments {\ttfamily n} and {\ttfamily dim} are used to specify the shape\+:
+\begin{DoxyItemize}
+\item For scalars\+:
+\begin{DoxyItemize}
+\item n\+: 1
+\item dim\+: N\+U\+LL
+\end{DoxyItemize}
+\item For vectors length x
+\begin{DoxyItemize}
+\item n\+: x
+\item dim\+: N\+U\+LL
+\end{DoxyItemize}
+\item For arrays\+: 
+\begin{DoxyCode}
+\textcolor{keywordtype}{int} array[2][3][4]
+\textcolor{keywordtype}{size\_t} array\_dim[] = \{2,3,4\};
+\end{DoxyCode}
+
+\begin{DoxyItemize}
+\item n\+: 3
+\item dim\+: array\+\_\+dim
+\end{DoxyItemize}
+\end{DoxyItemize}
+
+Argument {\ttfamily decimation} specifies calculation decimation of the signal within the task if it is not calculated every time. 
+\begin{DoxyParams}{Parameters}
+{\em pdtask} & Handle to pdtask \\
+\hline
+{\em decimation} & Decimation with which the signal is calculated \\
+\hline
+{\em path} & Signal path \\
+\hline
+{\em datatype} & Signal data type identifier
+\begin{DoxyItemize}
+\item pd\+\_\+$\ast$\+\_\+T
+\item compound identifier from \hyperlink{pdserv_8h_a249bcfc3a3b44a6439bb0c78ff77ee25}{pdserv\+\_\+create\+\_\+compound()} 
+\end{DoxyItemize}\\
+\hline
+{\em addr} & Signal address \\
+\hline
+{\em n} & Element count. If {\ttfamily dim} != N\+U\+LL, this is the number elements in {\ttfamily dim} \\
+\hline
+{\em dim} & Dimensions. If N\+U\+LL, consider the parameter to be a vector of length {\ttfamily n} \\
+\hline
+\end{DoxyParams}
+\begin{Desc}
+\item[Examples\+: ]\par
+\hyperlink{example-st_8c-example}{example-\/st.\+c}.\end{Desc}
+\mbox{\Hypertarget{pdserv_8h_a7ee9843d9e13133fb63cd941aea547fd}\label{pdserv_8h_a7ee9843d9e13133fb63cd941aea547fd}} 
+\index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+signal\+\_\+cb@{pdserv\+\_\+signal\+\_\+cb}}
+\index{pdserv\+\_\+signal\+\_\+cb@{pdserv\+\_\+signal\+\_\+cb}!pdserv.\+h@{pdserv.\+h}}
+\subsubsection{\texorpdfstring{pdserv\+\_\+signal\+\_\+cb()}{pdserv\_signal\_cb()}}
+{\footnotesize\ttfamily struct pdvariable$\ast$ pdserv\+\_\+signal\+\_\+cb (\begin{DoxyParamCaption}\item[{struct pdtask $\ast$}]{pdtask,  }\item[{unsigned int}]{decimation,  }\item[{const char $\ast$}]{path,  }\item[{int}]{datatype,  }\item[{const void $\ast$}]{addr,  }\item[{size\+\_\+t}]{n,  }\item[{const size\+\_\+t $\ast$}]{dim,  }\item[{\hyperlink{pdserv_8h_a3ab80d363bf0667cce14644960b0846b}{read\+\_\+signal\+\_\+t}}]{read\+\_\+signal\+\_\+cb,  }\item[{void $\ast$}]{priv\+\_\+data }\end{DoxyParamCaption})}
+
+Register a signal with read callback
+
+The same as \hyperlink{pdserv_8h_ae1d0fc2c6e73558601380cf014f9dc44}{pdserv\+\_\+signal()} + \hyperlink{pdserv_8h_a29add69c45c85194fa4a5b833862d5da}{pdserv\+\_\+signal\+\_\+set\+\_\+read\+\_\+cb()}
+
+For details, see those functions 
+\begin{DoxyParams}{Parameters}
+{\em pdtask} & Handle to pdtask \\
+\hline
+{\em decimation} & Decimation with which the signal is calculated \\
+\hline
+{\em path} & Signal path \\
+\hline
+{\em datatype} & Signal data type identifier \\
+\hline
+{\em addr} & Signal address \\
+\hline
+{\em n} & Element count \\
+\hline
+{\em dim} & Dimensions \\
+\hline
+{\em read\+\_\+signal\+\_\+cb} & read signal callback \\
+\hline
+{\em priv\+\_\+data} & private data pointer for user passed when calling {\ttfamily read\+\_\+signal\+\_\+cb} \\
+\hline
+\end{DoxyParams}
+\begin{Desc}
+\item[Examples\+: ]\par
+\hyperlink{example-st_8c-example}{example-\/st.\+c}.\end{Desc}
+\mbox{\Hypertarget{pdserv_8h_a29add69c45c85194fa4a5b833862d5da}\label{pdserv_8h_a29add69c45c85194fa4a5b833862d5da}} 
+\index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+signal\+\_\+set\+\_\+read\+\_\+cb@{pdserv\+\_\+signal\+\_\+set\+\_\+read\+\_\+cb}}
+\index{pdserv\+\_\+signal\+\_\+set\+\_\+read\+\_\+cb@{pdserv\+\_\+signal\+\_\+set\+\_\+read\+\_\+cb}!pdserv.\+h@{pdserv.\+h}}
+\subsubsection{\texorpdfstring{pdserv\+\_\+signal\+\_\+set\+\_\+read\+\_\+cb()}{pdserv\_signal\_set\_read\_cb()}}
+{\footnotesize\ttfamily void pdserv\+\_\+signal\+\_\+set\+\_\+read\+\_\+cb (\begin{DoxyParamCaption}\item[{struct pdvariable $\ast$}]{signal,  }\item[{\hyperlink{pdserv_8h_a3ab80d363bf0667cce14644960b0846b}{read\+\_\+signal\+\_\+t}}]{read\+\_\+signal\+\_\+cb,  }\item[{void $\ast$}]{priv\+\_\+data }\end{DoxyParamCaption})}
+
+Set polling read callback for signal
+
+See \hyperlink{pdserv_8h_a3ab80d363bf0667cce14644960b0846b}{read\+\_\+signal\+\_\+t} for details 
+\begin{DoxyParams}{Parameters}
+{\em signal} & Handle to signal \\
+\hline
+{\em read\+\_\+signal\+\_\+cb} & read signal callback \\
+\hline
+{\em priv\+\_\+data} & private data pointer for user passed when calling {\ttfamily read\+\_\+signal\+\_\+cb} \\
+\hline
+\end{DoxyParams}
+\mbox{\Hypertarget{pdserv_8h_a2227745cdaa5cdfc6092955faf219f2e}\label{pdserv_8h_a2227745cdaa5cdfc6092955faf219f2e}} 
+\index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+update@{pdserv\+\_\+update}}
+\index{pdserv\+\_\+update@{pdserv\+\_\+update}!pdserv.\+h@{pdserv.\+h}}
+\subsubsection{\texorpdfstring{pdserv\+\_\+update()}{pdserv\_update()}}
+{\footnotesize\ttfamily void pdserv\+\_\+update (\begin{DoxyParamCaption}\item[{struct pdtask $\ast$}]{pdtask,  }\item[{const struct timespec $\ast$}]{t }\end{DoxyParamCaption})}
+
+Update variables
+
+Call this function once at the end of the calculation cycle to update variables 
+\begin{DoxyParams}{Parameters}
+{\em pdtask} & Handle to pdtask \\
+\hline
+{\em t} & Current model time. If N\+U\+LL, zero is assumed \\
+\hline
+\end{DoxyParams}
+\begin{Desc}
+\item[Examples\+: ]\par
+\hyperlink{example-st_8c-example}{example-\/st.\+c}.\end{Desc}
+\mbox{\Hypertarget{pdserv_8h_a9d328207bf76f51cd726c77d0278b034}\label{pdserv_8h_a9d328207bf76f51cd726c77d0278b034}} 
+\index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+update\+\_\+statistics@{pdserv\+\_\+update\+\_\+statistics}}
+\index{pdserv\+\_\+update\+\_\+statistics@{pdserv\+\_\+update\+\_\+statistics}!pdserv.\+h@{pdserv.\+h}}
+\subsubsection{\texorpdfstring{pdserv\+\_\+update\+\_\+statistics()}{pdserv\_update\_statistics()}}
+{\footnotesize\ttfamily void pdserv\+\_\+update\+\_\+statistics (\begin{DoxyParamCaption}\item[{struct pdtask $\ast$}]{pdtask,  }\item[{double}]{exec\+\_\+time,  }\item[{double}]{cycle\+\_\+time,  }\item[{unsigned int}]{overrun }\end{DoxyParamCaption})}
+
+Update task statistics variables
+
+Call this function at the end of the calculation cycle just before \hyperlink{pdserv_8h_a2227745cdaa5cdfc6092955faf219f2e}{pdserv\+\_\+update()} to update statistics 
+\begin{DoxyParams}{Parameters}
+{\em pdtask} & Handle to pdtask \\
+\hline
+{\em exec\+\_\+time} & Execution time in \mbox{[}s\mbox{]} \\
+\hline
+{\em cycle\+\_\+time} & Time since last call \\
+\hline
+{\em overrun} & total overrun count \\
+\hline
+\end{DoxyParams}
+\begin{Desc}
+\item[Examples\+: ]\par
+\hyperlink{example-st_8c-example}{example-\/st.\+c}.\end{Desc}
