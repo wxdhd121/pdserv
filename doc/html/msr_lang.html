@@ -22,7 +22,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">pdserv
-   &#160;<span id="projectnumber">3.0</span>
+   &#160;<span id="projectnumber">3.1</span>
    </div>
    <div id="projectbrief">Process data server</div>
   </td>
@@ -65,7 +65,7 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <div class="toc"><h3>Table of Contents</h3>
-<ul><li class="level1"><a href="#autotoc_md0">Introduction</a><ul><li class="level2"><a href="#autotoc_md1">Command stream from client to server</a></li>
+<ul><li class="level1"><a href="#autotoc_md4">Introduction</a><ul><li class="level2"><a href="#autotoc_md5">Command stream from client to server</a></li>
 <li class="level2"><a href="#reply-stream">Reply stream from server to client </a></li>
 <li class="level2"><a href="#data-types">Data types </a></li>
 <li class="level2"><a href="#dimension">Dimension </a></li>
@@ -94,7 +94,7 @@ $(function() {
 <li class="level2"><a href="#message_history">message_history </a></li>
 </ul>
 </li>
-<li class="level1"><a href="#autotoc_md2">Unsolicited stream</a><ul><li class="level2"><a href="#ack">ack </a></li>
+<li class="level1"><a href="#autotoc_md6">Unsolicited stream</a><ul><li class="level2"><a href="#ack">ack </a></li>
 <li class="level2"><a href="#connected">connected </a></li>
 <li class="level2"><a href="#data">data    </a></li>
 <li class="level2"><a href="#pu">pu </a></li>
@@ -104,13 +104,13 @@ $(function() {
 </li>
 </ul>
 </div>
-<div class="textblock"><h1><a class="anchor" id="autotoc_md0"></a>
+<div class="textblock"><h1><a class="anchor" id="autotoc_md4"></a>
 Introduction</h1>
 <p>The MSR data server is one means for a client to interact and communicate with a process encapsulated by the pdserv library, possibly running in real time.</p>
 <p>The client attaches to the pdserv server via a TCP network socket, by default on port 2345. Communication is bi-directional.</p>
 <p>The communication syntax between client and server follows an XML-like format.</p>
 <p>Upon connection, the server sends an initial <a href="#connected">greeting</a> and waits for commands from the client.</p>
-<h2><a class="anchor" id="autotoc_md1"></a>
+<h2><a class="anchor" id="autotoc_md5"></a>
 Command stream from client to server</h2>
 <p>Commands are sent by the client to the server in a single XML element. The XML-like command format in BNF is: </p><pre class="fragment">command := '&lt;' tag attribute* '/&gt;'
 tag := name
@@ -456,7 +456,7 @@ message_history </h2>
 <p>Example of retrieving active messages: </p><div class="fragment"><div class="line">&lt;message_history/&gt;</div><div class="line">&lt;message_history&gt;</div><div class="line"> &lt;crit_error name=<span class="stringliteral">&quot;/Limit&quot;</span> index=<span class="stringliteral">&quot;3&quot;</span> seq=<span class="stringliteral">&quot;150&quot;</span> prio=<span class="stringliteral">&quot;0&quot;</span></div><div class="line">     time=<span class="stringliteral">&quot;1565386296.209379&quot;</span> text=<span class="stringliteral">&quot;Event message 3&quot;</span>/&gt;</div><div class="line"> &lt;crit_error name=<span class="stringliteral">&quot;/Limit&quot;</span> index=<span class="stringliteral">&quot;1&quot;</span> seq=<span class="stringliteral">&quot;4196&quot;</span> prio=<span class="stringliteral">&quot;0&quot;</span></div><div class="line">     time=<span class="stringliteral">&quot;1565389793.155808&quot;</span> text=<span class="stringliteral">&quot;Event message 2&quot;</span>/&gt;</div><div class="line"> &lt;reset name=<span class="stringliteral">&quot;/Limit&quot;</span> index=<span class="stringliteral">&quot;0&quot;</span> seq=<span class="stringliteral">&quot;4220&quot;</span> time=<span class="stringliteral">&quot;1565389796.195809&quot;</span>/&gt;</div><div class="line">&lt;/message_history&gt;</div></div><!-- fragment --><p>The last message has sequence number 4220 (<code>/Limit[0]</code>) but it is inactive. Messages <code>/Limit[1]</code> and <code>/Limit[3]</code> still persist.</p>
 <p>To regenerate the list, retrieve messages with sequence numbers counting down from the highest sequence number (4220): 4219, 4218... (possibly, but not necessarily skipping 4196): </p><div class="fragment"><div class="line">&lt;message_history seq=<span class="stringliteral">&quot;4219&quot;</span> <span class="keywordtype">id</span>=<span class="stringliteral">&quot;mh&quot;</span>/&gt;</div><div class="line">&lt;crit_error name=<span class="stringliteral">&quot;/Limit&quot;</span> index=<span class="stringliteral">&quot;0&quot;</span> seq=<span class="stringliteral">&quot;4219&quot;</span> prio=<span class="stringliteral">&quot;0&quot;</span></div><div class="line">    time=<span class="stringliteral">&quot;1565389795.655814&quot;</span> text=<span class="stringliteral">&quot;Event message 1&quot;</span> <span class="keywordtype">id</span>=<span class="stringliteral">&quot;mh&quot;</span>/&gt;</div><div class="line">&lt;ack <span class="keywordtype">id</span>=<span class="stringliteral">&quot;mh&quot;</span>/&gt;</div></div><!-- fragment --><p>Example of retrieving a specific message with sequence number 3220: </p><div class="fragment"><div class="line">&lt;message_history seq=<span class="stringliteral">&quot;3220&quot;</span> <span class="keywordtype">id</span>=<span class="stringliteral">&quot;mh&quot;</span>/&gt;</div><div class="line">&lt;ack <span class="keywordtype">id</span>=<span class="stringliteral">&quot;mh&quot;</span>/&gt;</div></div><!-- fragment --><p>Message 3220 does not exist any more becuase it was purged by the server (in this example it keeps 1000 messages - see configuration file). The list is now complete as far as possible.</p>
 <p>However, even though the history has been exhausted, message <code>/Limit[3]</code> with sequence number 150 is still known to be active.</p>
-<h1><a class="anchor" id="autotoc_md2"></a>
+<h1><a class="anchor" id="autotoc_md6"></a>
 Unsolicited stream</h1>
 <h2><a class="anchor" id="ack"></a>
 ack </h2>
