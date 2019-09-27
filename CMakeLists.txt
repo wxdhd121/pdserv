@@ -50,10 +50,13 @@
 ##############################################################################
 
 CMAKE_MINIMUM_REQUIRED (VERSION 2.6)
+# TODO: bump to 3.1(12.2014)  to be able to use generator expressions
+
 PROJECT (pdserv C CXX)
 SET (CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS TRUE)
 
 IF (POLICY CMP0054)
+    # Remove if cmake version >= 3.1
     CMAKE_POLICY (SET CMP0054 NEW)  # Required by FindPkgConfig
 ENDIF ()
 
