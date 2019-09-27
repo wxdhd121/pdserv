@@ -37,7 +37,9 @@ Dependencies:
 Installation instructions:
 
 To install this library, execute the following commands:
-cmake .         # <-- Note the dot at the end, this is not a mistake!
+mkdir build
+cd build
+cmake ..
 make
 make install
 
@@ -56,5 +58,5 @@ cmake
         -DCMAKE_INSTALL_BINDIR=${exec_prefix}
         -DCMAKE_INSTALL_LIBDIR=${libdir}
         -DCMAKE_INSTALL_INCLUDEDIR=${includedir}
-        .
+        ..
 
