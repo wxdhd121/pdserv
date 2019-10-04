@@ -103,6 +103,16 @@ The library assumes various concepts that need explanation:
         is changed by the library. This enables the application to check the
         value before being copied.
 
+* **Events**:
+        Events are a type of signal that generates a process message when set.
+        It can be viewed as an alarm.
+
+        An event can be set to various levels from debug, info to critical
+        error. The message is "removed" on reset.
+
+        These events are logged into a logging channel, together with a
+        message that can be associated with it.
+
 Using the library
 ================
 
@@ -145,5 +155,5 @@ for more details.
 You should have received a copy of the GNU Lesser General Public License along
 with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
 
-vim: spelllang=en spell
+vim: spelllang=en spell tw=78
 
