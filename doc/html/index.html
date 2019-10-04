@@ -91,6 +91,10 @@ Concepts</h1>
 <p class="startli">Although parameters exist in the space of the application, the library is not aware of any unexpected changes to these. Parameters may only be changed upon explicit request of the library.</p>
 <p class="startli">During the registration of a parameter, the application can also register a callback function that is called when the parameter's value is changed by the library. This enables the application to check the value before being copied.</p>
 </li>
+<li><p class="startli"><b>Events</b>: Events are a type of signal that generates a process message when set. It can be viewed as an alarm.</p>
+<p class="startli">An event can be set to various levels from debug, info to critical error. The message is "removed" on reset.</p>
+<p class="startli">These events are logged into a logging channel, together with a message that can be associated with it.</p>
+</li>
 </ul>
 <h1><a class="anchor" id="autotoc_md2"></a>
 Using the library</h1>
@@ -107,7 +111,7 @@ License</h2>
 <p>The pdserv library is free software: you can redistribute it and/or modify it under the terms of the GNU Lesser General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.</p>
 <p>The pdserv library is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.</p>
 <p>You should have received a copy of the GNU Lesser General Public License along with the pdserv library. If not, see <a href="http://www.gnu.org/licenses/">http://www.gnu.org/licenses/</a>.</p>
-<p>vim: spelllang=en spell </p>
+<p>vim: spelllang=en spell tw=78 </p>
 </div></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

@@ -1,11 +1,11 @@
-\hypertarget{msr_lang_autotoc_md0}{}\section{Introduction}\label{msr_lang_autotoc_md0}
+\hypertarget{msr_lang_autotoc_md4}{}\section{Introduction}\label{msr_lang_autotoc_md4}
 The M\+SR data server is one means for a client to interact and communicate with a process encapsulated by the pdserv library, possibly running in real time.
 
 The client attaches to the pdserv server via a T\+CP network socket, by default on port 2345. Communication is bi-\/directional.
 
 The communication syntax between client and server follows an X\+M\+L-\/like format.
 
-Upon connection, the server sends an initial \href{#connected}{\tt greeting} and waits for commands from the client.\hypertarget{msr_lang_autotoc_md1}{}\subsection{Command stream from client to server}\label{msr_lang_autotoc_md1}
+Upon connection, the server sends an initial \href{#connected}{\tt greeting} and waits for commands from the client.\hypertarget{msr_lang_autotoc_md5}{}\subsection{Command stream from client to server}\label{msr_lang_autotoc_md5}
 Commands are sent by the client to the server in a single X\+ML element. The X\+M\+L-\/like command format in B\+NF is\+: \begin{DoxyVerb}command := '<' tag attribute* '/>'
 tag := name
 attribute := ' ' name '="' value '"'
@@ -595,7 +595,7 @@ Example of retrieving a specific message with sequence number 3220\+:
 
 Message 3220 does not exist any more becuase it was purged by the server (in this example it keeps 1000 messages -\/ see configuration file). The list is now complete as far as possible.
 
-However, even though the history has been exhausted, message {\ttfamily /\+Limit\mbox{[}3\mbox{]}} with sequence number 150 is still known to be active.\hypertarget{msr_lang_autotoc_md2}{}\section{Unsolicited stream}\label{msr_lang_autotoc_md2}
+However, even though the history has been exhausted, message {\ttfamily /\+Limit\mbox{[}3\mbox{]}} with sequence number 150 is still known to be active.\hypertarget{msr_lang_autotoc_md6}{}\section{Unsolicited stream}\label{msr_lang_autotoc_md6}
 \hypertarget{msr_lang_ack}{}\subsection{ack }\label{msr_lang_ack}
 This element is sent just after the reply to any command with an {\bfseries id} attribute is processed. This feature can be used to synchronize communication with the server.
 
