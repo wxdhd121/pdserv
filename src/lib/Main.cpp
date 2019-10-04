@@ -80,6 +80,7 @@ Main::Main( const char *name, const char *version,
 {
     shmem_len = 0;
     shmem = 0;
+    writelock_cb = 0;
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -109,6 +110,13 @@ Main::~Main()
 void Main::setConfigFile(const char *file)
 {
     configFile = file;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+void Main::setParameterWriteLock(void (*fn)(int, void*), void* priv_data)
+{
+    writelock_cb = fn;
+    writelock_data = priv_data;
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -703,7 +711,6 @@ void Main::cleanup(const PdServ::Session* session) const
 /////////////////////////////////////////////////////////////////////////////
 void Main::run()
 {
-    const PdServ::Variable *variable;
     struct SDO sdo;
 
     while (true) {
@@ -712,34 +719,21 @@ void Main::run()
 
         switch (sdo.type) {
             case SDO::ParamChange:
-                variable = sdo.paramChangeReq.parameter;
-                sdo.paramChangeAck.rv = 
-                    sdo.paramChangeReq.parameter->write_cb(
-                            reinterpret_cast<const pdvariable*>(variable),
-                            (sdo.paramChangeReq.parameter->addr
-                             + sdo.paramChangeReq.offset),
-                            (sdo.paramChangeReq.parameter->shmAddr
-                             + sdo.paramChangeReq.offset),
-                            sdo.paramChangeReq.count,
-                            &sdo.paramChangeAck.time,
-                            sdo.paramChangeReq.parameter->priv_data);
+                sdo.paramChangeAck.rv = setParameterValue(
+                        sdo.paramChangeReq.parameter,
+                        sdo.paramChangeReq.offset,
+                        sdo.paramChangeReq.count,
+                        &sdo.paramChangeAck.time);
 
                 log_debug("Parameter change of %s; rv=%i\n",
-                        variable->path.c_str(),
+                        sdo.paramChangeReq.parameter->path.c_str(),
                         sdo.paramChangeAck.rv);
 
                 break;
 
             case SDO::PollSignal:
-                variable = sdo.signal;
-                sdo.signal->read_cb(
-                        reinterpret_cast<const pdvariable*>(variable),
-                        signalData,
-                        sdo.signal->addr,
-                        sdo.signal->memSize,
-                        &sdo.time,
-                        sdo.signal->priv_data);
-//                log_debug("Signal poll of %s\n", variable->path.c_str());
+                sdo.signal->task->pollSignalValue(
+                        sdo.signal, signalData, &sdo.time);
                 break;
         };
 
@@ -747,6 +741,27 @@ void Main::run()
             std::runtime_error("Main::run(): SDO ::write() failed");
     }
 }
+
+/////////////////////////////////////////////////////////////////////////////
+int Main::setParameterValue(const Parameter* param,
+        size_t offset, size_t len, struct timespec* mtime) const
+{
+    struct LockGuard {
+        LockGuard(const Main* m): main(m) {
+            if (main->writelock_cb)
+                main->writelock_cb(1, main->writelock_data);
+        }
+        ~LockGuard() {
+            if (main->writelock_cb)
+                main->writelock_cb(0, main->writelock_data);
+        }
+        const Main* const main;
+    };
+    LockGuard guard(this);
+
+    return param->setValue(offset, len, mtime);
+}
+
 
 /////////////////////////////////////////////////////////////////////////////
 void Main::final()

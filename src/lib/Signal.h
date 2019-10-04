@@ -59,6 +59,8 @@ class Signal: public PdServ::Signal {
         read_signal_t read_cb;
         void* priv_data;
 
+        void pollValue(void* dst, struct timespec* mtime) const;
+
         // Required by Task in nrt to manage subscriptions
         typedef std::set<SessionTaskData*> SessionSet;
         SessionSet sessions;

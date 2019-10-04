@@ -61,7 +61,9 @@ Task::Task(Main *main, size_t index, double ts, const char * /*name*/):
     signalCopyList[0] = 0;
     copyList[0] = 0;
     persist = 0;
-    time = 0;
+    m_time.tv_sec = 0;
+    m_time.tv_nsec = 0;
+    signal_readlock_cb = 0;
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -73,6 +75,34 @@ Task::~Task()
 
     for (size_t i = 0; i < signals.size(); ++i)
         delete signals[i];
+}
+
+/////////////////////////////////////////////////////////////////////////////
+void Task::setSignalReadLock(
+        void (*fn)(int state, void* priv_data), void* priv_data)
+{
+    signal_readlock_cb = fn;
+    readlock_data = priv_data;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+void Task::pollSignalValue(
+        const Signal* signal, void* dst, struct timespec* mtime) const
+{
+    struct LockGuard {
+        LockGuard(const Task* t): task(t) {
+            if (task->signal_readlock_cb)
+                task->signal_readlock_cb(1, task->readlock_data);
+        }
+        ~LockGuard() {
+            if (task->signal_readlock_cb)
+                task->signal_readlock_cb(0, task->readlock_data);
+        }
+        const Task* const task;
+    };
+    LockGuard guard(this);
+
+    signal->pollValue(dst, mtime);
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -94,6 +124,12 @@ Signal* Task::addSignal( unsigned int decimation,
 std::list<const PdServ::Signal*> Task::getSignals() const
 {
     return std::list<const PdServ::Signal*>(signals.begin(), signals.end());
+}
+
+/////////////////////////////////////////////////////////////////////////////
+void Task::getCurrentTime(struct timespec* t) const
+{
+    *t = m_time;
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -182,10 +218,11 @@ bool Task::getPersistentValue(const PdServ::Signal* s,
     if (persist->active.find(s) != persist->active.end()) {
         const char *value = s->getValue(persist);
         std::copy(value, value + s->memSize, buf);
-        *t = time;
+        *t = &m_time;
     }
 
-    return time;        // time will be non-zero rxPdo is called at least once
+    // time will be non-zero rxPdo is called at least once
+    return m_time.tv_sec;
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -316,7 +353,8 @@ void Task::nrt_update()
         return;
 
     const PdServ::TaskStatistics *stat;
-    while (rxPdo(persist, &time, &stat));
+    const struct timespec *dummy_time;
+    while (rxPdo(persist, &dummy_time, &stat));
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -330,6 +368,8 @@ void Task::rt_update(const struct timespec *t)
 
         calculateCopyList();
     }
+
+    m_time = *t;
 
     copyData(t);
 }
@@ -422,8 +462,6 @@ void Task::copyData(const struct timespec *t)
         txPdo->time = *t;
     else
         txPdo->time.tv_sec = txPdo->time.tv_nsec = 0;
-
-    time = &txPdo->time;
 
     char *p = &txPdo->data;
     for (int i = 0; i < 4; ++i) {

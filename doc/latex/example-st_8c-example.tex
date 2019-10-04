@@ -37,7 +37,7 @@
 \textcolor{preprocessor}{#include <sys/mman.h>}   \textcolor{comment}{// mlockall()}
 \textcolor{preprocessor}{#include <sched.h>}      \textcolor{comment}{// sched\_setscheduler()}
 \textcolor{preprocessor}{#include <stdlib.h>}     \textcolor{comment}{// strtoul(), exit()}
-\textcolor{preprocessor}{#include <semaphore.h>}  \textcolor{comment}{// sem\_wait(), sem\_post()}
+\textcolor{preprocessor}{#include <pthread.h>}    \textcolor{comment}{// pthread\_mutex\_lock(), pthread\_mutex\_unlock()}
 
 \textcolor{comment}{/****************************************************************************/}
 
@@ -158,27 +158,13 @@
     \textcolor{keywordflow}{return} 0;
 \}
 
-\textcolor{comment}{/* Callback to copy a signal during poll */}
-\textcolor{keywordtype}{int} read\_signal(
-        \textcolor{keyword}{const} \textcolor{keyword}{struct} pdvariable* signal,
-        \textcolor{keywordtype}{void} *dst,
-        \textcolor{keyword}{const} \textcolor{keywordtype}{void} *src,
-        \textcolor{keywordtype}{size\_t} len,
-        \textcolor{keyword}{struct} timespec *time,
-        \textcolor{keywordtype}{void} *priv\_data)
+\textcolor{comment}{/* Callback used to protect signals and parameters */}
+\textcolor{keywordtype}{void} lock\_fn(\textcolor{keywordtype}{int} lock, \textcolor{keywordtype}{void}* priv\_data)
 \{
-    (void)signal;
-
-    sem\_t *sem = priv\_data;
-
-    sem\_wait(sem);
-    memcpy(dst, src, len);
-    sem\_post(sem);
-
-    \textcolor{keywordflow}{if} (time)
-        clock\_gettime(CLOCK\_REALTIME, time);
-
-    \textcolor{keywordflow}{return} 0;
+    \textcolor{keywordflow}{if} (lock)
+        pthread\_mutex\_lock(priv\_data);
+    \textcolor{keywordflow}{else}
+        pthread\_mutex\_unlock(priv\_data);
 \}
 
 \textcolor{comment}{/****************************************************************************}
@@ -193,7 +179,7 @@
     \textcolor{keywordtype}{unsigned} \textcolor{keywordtype}{int} tsample\_ns = (uint64\_t)(0.01e9);   \textcolor{comment}{// 10ms}
     \textcolor{keyword}{const} \textcolor{keywordtype}{char}* err = NULL;
     \textcolor{keywordtype}{int} running = 1;
-    sem\_t sem;
+    pthread\_mutex\_t mutex = PTHREAD\_MUTEX\_INITIALIZER;
     \textcolor{keywordtype}{double} exec\_time, cycle\_time;
     \textcolor{keywordtype}{unsigned} \textcolor{keywordtype}{int} overruns = 0;
     \textcolor{keyword}{struct }timespec monotonic\_time, world\_time;
@@ -218,9 +204,6 @@
 
     get\_options(argc, argv);
 
-    \textcolor{keywordflow}{if} (sem\_init(&sem, 0, 1))
-        perror(\textcolor{stringliteral}{"sem\_init()"});
-
 
     \textcolor{comment}{/* Create a pdserv instance */}
     \textcolor{keywordflow}{if} (!(pdserv = \hyperlink{pdserv_8h_a166ab8c115cf400b801882a44adc1927}{pdserv\_create}(\textcolor{stringliteral}{"PdServ Test"}, \textcolor{stringliteral}{"1.234"}, gettime))) \{
@@ -233,6 +216,10 @@
         err = \textcolor{stringliteral}{"Failed to create task."};
         \textcolor{keywordflow}{goto} out;
     \}
+
+    \textcolor{comment}{/* Pass lock callbacks to use */}
+    \hyperlink{pdserv_8h_acb03941abc1ec32a1ad8ab721b337eb4}{pdserv\_set\_signal\_readlock\_cb}(pdtask, lock\_fn, &mutex);
+    \hyperlink{pdserv_8h_a3d47cca735cf3b373a6fcc14b488d098}{pdserv\_set\_parameter\_writelock\_cb}(pdserv, lock\_fn, &mutex);
 
     \textcolor{comment}{/* Register parameters */}
     \hyperlink{pdserv_8h_afa78da9780cc33b9a2542f104a4fe939}{pdserv\_parameter}(pdserv, \textcolor{stringliteral}{"/osc/omega"},
@@ -257,11 +244,8 @@
             \hyperlink{pdserv_8h_a4a32258b8327ed08a5712bfdad4e36a4}{pd\_double\_T}, &amplitude, 1, 0);
     \hyperlink{pdserv_8h_ae1d0fc2c6e73558601380cf014f9dc44}{pdserv\_signal}(pdtask, 1, \textcolor{stringliteral}{"/osc/amplitude/Modulation"},
             \hyperlink{pdserv_8h_a4a32258b8327ed08a5712bfdad4e36a4}{pd\_double\_T}, &ampl\_modulation, 1, 0);
-
-    \textcolor{comment}{/* This signal will use the read callback to do some locking. It}
-\textcolor{comment}{     * communicates the semaphore to the callback using priv\_data */}
-    var = \hyperlink{pdserv_8h_a7ee9843d9e13133fb63cd941aea547fd}{pdserv\_signal\_cb}(pdtask, 1, \textcolor{stringliteral}{"/osc/derivative"},
-            \hyperlink{pdserv_8h_a4a32258b8327ed08a5712bfdad4e36a4}{pd\_double\_T}, derivative, 2, 0, read\_signal, &sem);
+    var = \hyperlink{pdserv_8h_ae1d0fc2c6e73558601380cf014f9dc44}{pdserv\_signal}(pdtask, 1, \textcolor{stringliteral}{"/osc/derivative"},
+            \hyperlink{pdserv_8h_a4a32258b8327ed08a5712bfdad4e36a4}{pd\_double\_T}, derivative, 2, 0);
     \hyperlink{pdserv_8h_aff363f4da0e9b86719a1fe4dd1ce5e48}{pdserv\_set\_comment}(var,
             \textcolor{stringliteral}{"Derivative of [cos,sin]"});
 
@@ -295,7 +279,7 @@
     \hyperlink{pdserv_8h_a2a274ee731cbc847dcb8907f61d4d218}{pdserv\_prepare}(pdserv);
 
 
-    \textcolor{comment}{// Only \_atfter\_ pdserv\_prepare() was called, the real time setup, like}
+    \textcolor{comment}{// Only \_after\_ pdserv\_prepare() was called, the real time setup, like}
     \textcolor{comment}{// locking memory, prefaulting the stack, setting scheduler and priority,}
     \textcolor{comment}{// etc, is done. This is important, otherwise the real time setup will}
     \textcolor{comment}{// leak into non-real time tasks which is not a good idea.}
@@ -332,7 +316,8 @@
         clock\_gettime(CLOCK\_MONOTONIC, &start\_time);
         clock\_gettime(CLOCK\_REALTIME, &world\_time);
 
-        sem\_wait(&sem);
+        \textcolor{comment}{/* Get a read lock on parameters and a write lock on signals */}
+        pthread\_mutex\_lock(&mutex);
 
         \textcolor{comment}{/* Calculation sin/cos oscillator at base rate */}
         \textcolor{keywordflow}{if} (reset) \{
@@ -374,7 +359,8 @@
 
         \hyperlink{pdserv_8h_a0d5493bb3030bfeb12cd30c80bb997aa}{pdserv\_event\_set\_all}(event, event\_state, &world\_time);
 
-        sem\_post(&sem);
+        \textcolor{comment}{/* Release locks */}
+        pthread\_mutex\_unlock(&mutex);
 
         \textcolor{comment}{/* Call at end of calculation task, so that pdserv updates itself */}
         \hyperlink{pdserv_8h_a2227745cdaa5cdfc6092955faf219f2e}{pdserv\_update}(pdtask, &world\_time);
@@ -399,7 +385,7 @@
     \textcolor{comment}{/* Clean up */}
     \hyperlink{pdserv_8h_a50ea0f9f2247f7255ef813b30e53504f}{pdserv\_exit}(pdserv);
 
-    sem\_destroy(&sem);
+    pthread\_mutex\_destroy(&mutex);
 
 out:
     \textcolor{keywordflow}{if} (err) \{

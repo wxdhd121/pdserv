@@ -79,7 +79,7 @@ Macros</h2></td></tr>
 <tr class="memdesc:a75011ddea6207569a1dba0cba6042a4c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generate version code from major, minor and patchlevel. <br /></td></tr>
 <tr class="separator:a75011ddea6207569a1dba0cba6042a4c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a43a5cc80020145606982a01074169e1f"><td class="memItemLeft" align="right" valign="top"><a id="a43a5cc80020145606982a01074169e1f"></a>
-#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pdserv_8h.html#a43a5cc80020145606982a01074169e1f">PDSERV_VERSION_CODE</a>&#160;&#160;&#160;<a class="el" href="pdserv_8h.html#a75011ddea6207569a1dba0cba6042a4c">PDSERV_VERSION</a>(3,1,0)</td></tr>
+#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pdserv_8h.html#a43a5cc80020145606982a01074169e1f">PDSERV_VERSION_CODE</a>&#160;&#160;&#160;<a class="el" href="pdserv_8h.html#a75011ddea6207569a1dba0cba6042a4c">PDSERV_VERSION</a>(3,1,1)</td></tr>
 <tr class="memdesc:a43a5cc80020145606982a01074169e1f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Current library version code. <br /></td></tr>
 <tr class="separator:a43a5cc80020145606982a01074169e1f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a06620c661934690022c59c04958a945b"><td class="memItemLeft" align="right" valign="top"><a id="a06620c661934690022c59c04958a945b"></a>
@@ -91,7 +91,7 @@ Macros</h2></td></tr>
 <tr class="memdesc:a4384ea948b657d59591f25fa88669a82"><td class="mdescLeft">&#160;</td><td class="mdescRight">Current library minor version code. <br /></td></tr>
 <tr class="separator:a4384ea948b657d59591f25fa88669a82"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae8e558c9440a5b52aa044178db58c0a5"><td class="memItemLeft" align="right" valign="top"><a id="ae8e558c9440a5b52aa044178db58c0a5"></a>
-#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pdserv_8h.html#ae8e558c9440a5b52aa044178db58c0a5">PDSERV_VERSION_PATCH</a>&#160;&#160;&#160;0</td></tr>
+#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pdserv_8h.html#ae8e558c9440a5b52aa044178db58c0a5">PDSERV_VERSION_PATCH</a>&#160;&#160;&#160;1</td></tr>
 <tr class="memdesc:ae8e558c9440a5b52aa044178db58c0a5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Current library patch version code. Note: this may be a string! <br /></td></tr>
 <tr class="separator:ae8e558c9440a5b52aa044178db58c0a5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad5568962defa75efbd95b808491dd9c1"><td class="memItemLeft" align="right" valign="top"><a id="ad5568962defa75efbd95b808491dd9c1"></a>
@@ -235,8 +235,6 @@ Macros</h2></td></tr>
 Typedefs</h2></td></tr>
 <tr class="memitem:ad12051413433de9cae142b50ac85b939"><td class="memItemLeft" align="right" valign="top">typedef int(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pdserv_8h.html#ad12051413433de9cae142b50ac85b939">gettime_t</a>) (struct timespec *)</td></tr>
 <tr class="separator:ad12051413433de9cae142b50ac85b939"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a3ab80d363bf0667cce14644960b0846b"><td class="memItemLeft" align="right" valign="top">typedef int(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pdserv_8h.html#a3ab80d363bf0667cce14644960b0846b">read_signal_t</a>) (const struct pdvariable *signal, void *dst, const void *src, size_t len, struct timespec *time, void *priv_data)</td></tr>
-<tr class="separator:a3ab80d363bf0667cce14644960b0846b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac7cb33f4aec7b0eda17580a011a1ce8e"><td class="memItemLeft" align="right" valign="top">typedef int(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pdserv_8h.html#ac7cb33f4aec7b0eda17580a011a1ce8e">write_parameter_t</a>) (const struct pdvariable *param, void *dst, const void *src, size_t len, struct timespec *time, void *priv_data)</td></tr>
 <tr class="separator:ac7cb33f4aec7b0eda17580a011a1ce8e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -246,18 +244,18 @@ Functions</h2></td></tr>
 <tr class="separator:a166ab8c115cf400b801882a44adc1927"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:abdb691c6bd0b02439ff1f15f0fb1f118"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pdserv_8h.html#abdb691c6bd0b02439ff1f15f0fb1f118">pdserv_config_file</a> (struct pdserv *pdserv, const char *file)</td></tr>
 <tr class="separator:abdb691c6bd0b02439ff1f15f0fb1f118"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3d47cca735cf3b373a6fcc14b488d098"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pdserv_8h.html#a3d47cca735cf3b373a6fcc14b488d098">pdserv_set_parameter_writelock_cb</a> (struct pdserv *pdserv, void(*fn)(int lock, void *priv_data), void *priv_data)</td></tr>
+<tr class="separator:a3d47cca735cf3b373a6fcc14b488d098"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a109e848df4190995e32c522fd10223f7"><td class="memItemLeft" align="right" valign="top">struct pdtask *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pdserv_8h.html#a109e848df4190995e32c522fd10223f7">pdserv_create_task</a> (struct pdserv *pdserv, double tsample, const char *name)</td></tr>
 <tr class="separator:a109e848df4190995e32c522fd10223f7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acb03941abc1ec32a1ad8ab721b337eb4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pdserv_8h.html#acb03941abc1ec32a1ad8ab721b337eb4">pdserv_set_signal_readlock_cb</a> (struct pdtask *pdtask, void(*fn)(int lock, void *priv_data), void *priv_data)</td></tr>
+<tr class="separator:acb03941abc1ec32a1ad8ab721b337eb4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a249bcfc3a3b44a6439bb0c78ff77ee25"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pdserv_8h.html#a249bcfc3a3b44a6439bb0c78ff77ee25">pdserv_create_compound</a> (const char *name, size_t size)</td></tr>
 <tr class="separator:a249bcfc3a3b44a6439bb0c78ff77ee25"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a82b5a63fa3801de4839f49702ebdccc9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pdserv_8h.html#a82b5a63fa3801de4839f49702ebdccc9">pdserv_compound_add_field</a> (int compound, const char *name, int data_type, size_t offset, size_t ndim, const size_t *dim)</td></tr>
 <tr class="separator:a82b5a63fa3801de4839f49702ebdccc9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae1d0fc2c6e73558601380cf014f9dc44"><td class="memItemLeft" align="right" valign="top">struct pdvariable *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pdserv_8h.html#ae1d0fc2c6e73558601380cf014f9dc44">pdserv_signal</a> (struct pdtask *pdtask, unsigned int decimation, const char *path, int datatype, const void *addr, size_t n, const size_t *dim)</td></tr>
 <tr class="separator:ae1d0fc2c6e73558601380cf014f9dc44"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a29add69c45c85194fa4a5b833862d5da"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pdserv_8h.html#a29add69c45c85194fa4a5b833862d5da">pdserv_signal_set_read_cb</a> (struct pdvariable *signal, <a class="el" href="pdserv_8h.html#a3ab80d363bf0667cce14644960b0846b">read_signal_t</a> read_signal_cb, void *priv_data)</td></tr>
-<tr class="separator:a29add69c45c85194fa4a5b833862d5da"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a7ee9843d9e13133fb63cd941aea547fd"><td class="memItemLeft" align="right" valign="top">struct pdvariable *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pdserv_8h.html#a7ee9843d9e13133fb63cd941aea547fd">pdserv_signal_cb</a> (struct pdtask *pdtask, unsigned int decimation, const char *path, int datatype, const void *addr, size_t n, const size_t *dim, <a class="el" href="pdserv_8h.html#a3ab80d363bf0667cce14644960b0846b">read_signal_t</a> read_signal_cb, void *priv_data)</td></tr>
-<tr class="separator:a7ee9843d9e13133fb63cd941aea547fd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a648e6958552b5c7eacd1fd9224aa3462"><td class="memItemLeft" align="right" valign="top">struct pdevent *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pdserv_8h.html#a648e6958552b5c7eacd1fd9224aa3462">pdserv_event</a> (struct pdserv *pdserv, const char *path, size_t n)</td></tr>
 <tr class="separator:a648e6958552b5c7eacd1fd9224aa3462"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7883422ae45a03704464422acbe9ea23"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pdserv_8h.html#a7883422ae45a03704464422acbe9ea23">pdserv_event_set_text</a> (struct pdevent *event, const char *const *text)</td></tr>
@@ -308,34 +306,6 @@ const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" hr
 
 </div>
 </div>
-<a id="a3ab80d363bf0667cce14644960b0846b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3ab80d363bf0667cce14644960b0846b">&#9670;&nbsp;</a></span>read_signal_t</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">typedef int(* read_signal_t) (const struct pdvariable *signal, void *dst, const void *src, size_t len, struct timespec *time, void *priv_data)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p>Callback on a signal value poll</p>
-<p>This function is responsible for copying the data from <code>src</code> to <code>dst</code>.</p>
-<p>Since a signal poll is asynchronous to the real time task calculating the signal, it is prudent to serialize access to the signal by using semaphores to guarantee consistency. Essentially the function should execute the following: </p><div class="fragment"><div class="line">lock(priv_data);</div><div class="line">memcpy(dst, src, len);</div><div class="line">clock_gettime(CLOCK_REALTIME, time);</div><div class="line">unlock(priv_data);</div></div><!-- fragment --><dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">signal</td><td>Handle to signal </td></tr>
-    <tr><td class="paramname">dst</td><td>Destination to copy to </td></tr>
-    <tr><td class="paramname">src</td><td>Source to copy from </td></tr>
-    <tr><td class="paramname">len</td><td>Bytes to copy </td></tr>
-    <tr><td class="paramname">time</td><td>Copy current time into this struct </td></tr>
-    <tr><td class="paramname">priv_data</td><td>Private data pointer passed when calling <a class="el" href="pdserv_8h.html#a29add69c45c85194fa4a5b833862d5da">pdserv_signal_set_read_cb()</a></td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>0 on success </dd></dl>
-
-</div>
-</div>
 <a id="ac7cb33f4aec7b0eda17580a011a1ce8e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac7cb33f4aec7b0eda17580a011a1ce8e">&#9670;&nbsp;</a></span>write_parameter_t</h2>
 
@@ -356,7 +326,7 @@ const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" hr
     <tr><td class="paramname">dst</td><td>Copy destination address </td></tr>
     <tr><td class="paramname">src</td><td>Copy source address </td></tr>
     <tr><td class="paramname">len</td><td>Bytes to copy </td></tr>
-    <tr><td class="paramname">time</td><td>Copy current time into this struct </td></tr>
+    <tr><td class="paramname">time</td><td>Copy current time into this struct. It is preset to the current process time. </td></tr>
     <tr><td class="paramname">priv_data</td><td>Private data pointer passed when calling <a class="el" href="pdserv_8h.html#afa78da9780cc33b9a2542f104a4fe939">pdserv_parameter()</a></td></tr>
   </table>
   </dd>
@@ -655,7 +625,7 @@ const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" hr
   </table>
   </dd>
 </dl>
-<dl><dt><b>Examples: </b></dt><dd><a class="el" href="example-st_8c-example.html#a10">example-st.c</a>.</dd>
+<dl><dt><b>Examples: </b></dt><dd><a class="el" href="example-st_8c-example.html#a11">example-st.c</a>.</dd>
 </dl>
 </div>
 </div>
@@ -823,7 +793,7 @@ const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" hr
   </table>
   </dd>
 </dl>
-<dl><dt><b>Examples: </b></dt><dd><a class="el" href="example-st_8c-example.html#a13">example-st.c</a>.</dd>
+<dl><dt><b>Examples: </b></dt><dd><a class="el" href="example-st_8c-example.html#a14">example-st.c</a>.</dd>
 </dl>
 </div>
 </div>
@@ -861,7 +831,7 @@ const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" hr
   </dd>
 </dl>
 <p>PdServ does not make a copy of these messages. They must be available permanently. </p>
-<dl><dt><b>Examples: </b></dt><dd><a class="el" href="example-st_8c-example.html#a11">example-st.c</a>.</dd>
+<dl><dt><b>Examples: </b></dt><dd><a class="el" href="example-st_8c-example.html#a12">example-st.c</a>.</dd>
 </dl>
 </div>
 </div>
@@ -881,7 +851,7 @@ const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" hr
       </table>
 </div><div class="memdoc">
 <p>Cleanup pdserv </p>
-<dl><dt><b>Examples: </b></dt><dd><a class="el" href="example-st_8c-example.html#a16">example-st.c</a>.</dd>
+<dl><dt><b>Examples: </b></dt><dd><a class="el" href="example-st_8c-example.html#a17">example-st.c</a>.</dd>
 </dl>
 </div>
 </div>
@@ -954,8 +924,8 @@ const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" hr
 </div><div class="memdoc">
 <p>Register a parameter</p>
 <p>This call registers a parameter. See <a class="el" href="pdserv_8h.html#ae1d0fc2c6e73558601380cf014f9dc44">pdserv_signal()</a> for the description of similar function arguments.</p>
-<p>During the registration of a parameter, the caller can supply a callback function <code>write_cb</code> of type <a class="el" href="pdserv_8h.html#ac7cb33f4aec7b0eda17580a011a1ce8e">write_parameter_t</a> that is called with data source and destination addresses when a parameter is changed. <code>write_cb</code> is responsible to copy the data, usually using memcpy(). Since a parameter change is asynchronous with respoct to the real time task, it is highly prudent to prevent access to the parameter by the real time task during copying by using semaphores.</p>
-<p>By default memcpy() will be used automatically when <code>write_cb</code> is NULL, but this use is highly discouraged as it likely to copy inconsistent data, especially when vectors are concerned. </p>
+<p>During the registration of a parameter, the caller can supply a callback function <code>write_cb</code> of type <a class="el" href="pdserv_8h.html#ac7cb33f4aec7b0eda17580a011a1ce8e">write_parameter_t</a> that is called with data source and destination addresses when a parameter is changed. <code>write_cb</code> is responsible to copy the data, usually using memcpy(). If custom locking is used (see <a class="el" href="pdserv_8h.html#a3d47cca735cf3b373a6fcc14b488d098">pdserv_set_parameter_writelock_cb()</a>), that function will be called before and after <b>write_cb</b>.</p>
+<p>By default memcpy() will be used automatically when <code>write_cb</code> is NULL. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">pdserv</td><td>Handle to pdserv </td></tr>
@@ -974,7 +944,7 @@ const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" hr
   </table>
   </dd>
 </dl>
-<dl><dt><b>Examples: </b></dt><dd><a class="el" href="example-st_8c-example.html#a2">example-st.c</a>.</dd>
+<dl><dt><b>Examples: </b></dt><dd><a class="el" href="example-st_8c-example.html#a4">example-st.c</a>.</dd>
 </dl>
 </div>
 </div>
@@ -1002,7 +972,7 @@ const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" hr
   </table>
   </dd>
 </dl>
-<dl><dt><b>Examples: </b></dt><dd><a class="el" href="example-st_8c-example.html#a12">example-st.c</a>.</dd>
+<dl><dt><b>Examples: </b></dt><dd><a class="el" href="example-st_8c-example.html#a13">example-st.c</a>.</dd>
 </dl>
 </div>
 </div>
@@ -1076,7 +1046,99 @@ const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" hr
   </table>
   </dd>
 </dl>
-<dl><dt><b>Examples: </b></dt><dd><a class="el" href="example-st_8c-example.html#a8">example-st.c</a>.</dd>
+<dl><dt><b>Examples: </b></dt><dd><a class="el" href="example-st_8c-example.html#a9">example-st.c</a>.</dd>
+</dl>
+</div>
+</div>
+<a id="a3d47cca735cf3b373a6fcc14b488d098"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3d47cca735cf3b373a6fcc14b488d098">&#9670;&nbsp;</a></span>pdserv_set_parameter_writelock_cb()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void pdserv_set_parameter_writelock_cb </td>
+          <td>(</td>
+          <td class="paramtype">struct pdserv *&#160;</td>
+          <td class="paramname"><em>pdserv</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void(*)(int lock, void *priv_data)&#160;</td>
+          <td class="paramname"><em>fn</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void *&#160;</td>
+          <td class="paramname"><em>priv_data</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Register a function to be called when setting a parameter's value.</p>
+<p>Since parameter writes from a client application are asynchronous as far as the real-time threads are concerned, access to them must be protected using a lock or inconsistent data is risked.</p>
+<p>This function registers a callback which is called before (with <b>lock</b> = 1) and after (with <b>lock</b> = 0) setting the parameter value. Inside the callback a lock can be aquired and realeased as required, for instance. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">pdserv</td><td>Handle to pdserv </td></tr>
+    <tr><td class="paramname">fn</td><td>function to call </td></tr>
+    <tr><td class="paramname">priv_data</td><td>private data passed to callback </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl><dt><b>Examples: </b></dt><dd><a class="el" href="example-st_8c-example.html#a3">example-st.c</a>.</dd>
+</dl>
+</div>
+</div>
+<a id="acb03941abc1ec32a1ad8ab721b337eb4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acb03941abc1ec32a1ad8ab721b337eb4">&#9670;&nbsp;</a></span>pdserv_set_signal_readlock_cb()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void pdserv_set_signal_readlock_cb </td>
+          <td>(</td>
+          <td class="paramtype">struct pdtask *&#160;</td>
+          <td class="paramname"><em>pdtask</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void(*)(int lock, void *priv_data)&#160;</td>
+          <td class="paramname"><em>fn</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void *&#160;</td>
+          <td class="paramname"><em>priv_data</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Register a function to be called when polling a signal's value.</p>
+<p>Since polling a signal value from a client application is asynchronous as far as the real-time thread is concerned, access to it must be protected using a lock or inconsistent data is risked.</p>
+<p>This function registers a callback which is called before (with <b>lock</b> = 1) and after (with <b>lock</b> = 0) copying the signal value. Inside the callback a lock can be aquired and realeased as required, for instance. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">pdtask</td><td>Handle to pdtask </td></tr>
+    <tr><td class="paramname">fn</td><td>function to call </td></tr>
+    <tr><td class="paramname">priv_data</td><td>private data passed to callback </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl><dt><b>Examples: </b></dt><dd><a class="el" href="example-st_8c-example.html#a2">example-st.c</a>.</dd>
 </dl>
 </div>
 </div>
@@ -1207,140 +1269,8 @@ const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" hr
   </table>
   </dd>
 </dl>
-<dl><dt><b>Examples: </b></dt><dd><a class="el" href="example-st_8c-example.html#a6">example-st.c</a>.</dd>
+<dl><dt><b>Examples: </b></dt><dd><a class="el" href="example-st_8c-example.html#a8">example-st.c</a>.</dd>
 </dl>
-</div>
-</div>
-<a id="a7ee9843d9e13133fb63cd941aea547fd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7ee9843d9e13133fb63cd941aea547fd">&#9670;&nbsp;</a></span>pdserv_signal_cb()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">struct pdvariable* pdserv_signal_cb </td>
-          <td>(</td>
-          <td class="paramtype">struct pdtask *&#160;</td>
-          <td class="paramname"><em>pdtask</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">unsigned int&#160;</td>
-          <td class="paramname"><em>decimation</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const char *&#160;</td>
-          <td class="paramname"><em>path</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">int&#160;</td>
-          <td class="paramname"><em>datatype</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const void *&#160;</td>
-          <td class="paramname"><em>addr</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">size_t&#160;</td>
-          <td class="paramname"><em>n</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const size_t *&#160;</td>
-          <td class="paramname"><em>dim</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="pdserv_8h.html#a3ab80d363bf0667cce14644960b0846b">read_signal_t</a>&#160;</td>
-          <td class="paramname"><em>read_signal_cb</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">void *&#160;</td>
-          <td class="paramname"><em>priv_data</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p>Register a signal with read callback</p>
-<p>The same as <a class="el" href="pdserv_8h.html#ae1d0fc2c6e73558601380cf014f9dc44">pdserv_signal()</a> + <a class="el" href="pdserv_8h.html#a29add69c45c85194fa4a5b833862d5da">pdserv_signal_set_read_cb()</a></p>
-<p>For details, see those functions </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">pdtask</td><td>Handle to pdtask </td></tr>
-    <tr><td class="paramname">decimation</td><td>Decimation with which the signal is calculated </td></tr>
-    <tr><td class="paramname">path</td><td>Signal path </td></tr>
-    <tr><td class="paramname">datatype</td><td>Signal data type identifier </td></tr>
-    <tr><td class="paramname">addr</td><td>Signal address </td></tr>
-    <tr><td class="paramname">n</td><td>Element count </td></tr>
-    <tr><td class="paramname">dim</td><td>Dimensions </td></tr>
-    <tr><td class="paramname">read_signal_cb</td><td>read signal callback </td></tr>
-    <tr><td class="paramname">priv_data</td><td>private data pointer for user passed when calling <code>read_signal_cb</code> </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl><dt><b>Examples: </b></dt><dd><a class="el" href="example-st_8c-example.html#a7">example-st.c</a>.</dd>
-</dl>
-</div>
-</div>
-<a id="a29add69c45c85194fa4a5b833862d5da"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a29add69c45c85194fa4a5b833862d5da">&#9670;&nbsp;</a></span>pdserv_signal_set_read_cb()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void pdserv_signal_set_read_cb </td>
-          <td>(</td>
-          <td class="paramtype">struct pdvariable *&#160;</td>
-          <td class="paramname"><em>signal</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="pdserv_8h.html#a3ab80d363bf0667cce14644960b0846b">read_signal_t</a>&#160;</td>
-          <td class="paramname"><em>read_signal_cb</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">void *&#160;</td>
-          <td class="paramname"><em>priv_data</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p>Set polling read callback for signal</p>
-<p>See <a class="el" href="pdserv_8h.html#a3ab80d363bf0667cce14644960b0846b">read_signal_t</a> for details </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">signal</td><td>Handle to signal </td></tr>
-    <tr><td class="paramname">read_signal_cb</td><td>read signal callback </td></tr>
-    <tr><td class="paramname">priv_data</td><td>private data pointer for user passed when calling <code>read_signal_cb</code> </td></tr>
-  </table>
-  </dd>
-</dl>
-
 </div>
 </div>
 <a id="a2227745cdaa5cdfc6092955faf219f2e"></a>
@@ -1377,7 +1307,7 @@ const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" hr
   </table>
   </dd>
 </dl>
-<dl><dt><b>Examples: </b></dt><dd><a class="el" href="example-st_8c-example.html#a14">example-st.c</a>.</dd>
+<dl><dt><b>Examples: </b></dt><dd><a class="el" href="example-st_8c-example.html#a15">example-st.c</a>.</dd>
 </dl>
 </div>
 </div>
@@ -1429,7 +1359,7 @@ const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" hr
   </table>
   </dd>
 </dl>
-<dl><dt><b>Examples: </b></dt><dd><a class="el" href="example-st_8c-example.html#a15">example-st.c</a>.</dd>
+<dl><dt><b>Examples: </b></dt><dd><a class="el" href="example-st_8c-example.html#a16">example-st.c</a>.</dd>
 </dl>
 </div>
 </div>

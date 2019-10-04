@@ -49,11 +49,12 @@ class Task: public PdServ::Task {
         virtual ~Task();
 
         Main * const main;
-        const struct timespec* time;
 
         Signal* addSignal( unsigned int decimation,
                 const char *path, const PdServ::DataType& datatype,
                 const void *addr, size_t n, const size_t *dim);
+        void setSignalReadLock(
+                void (*fn)(int state, void* priv_data), void *priv_data);
         void makePersistent(const Signal* s);
         bool getPersistentValue(const PdServ::Signal* s,
                 char* buf, const struct timespec** t) const;
@@ -67,13 +68,22 @@ class Task: public PdServ::Task {
                 double exec_time, double cycle_time, unsigned int overrun);
         void rt_update(const struct timespec *);
         void nrt_update();
+        void pollSignalValue(
+                const Signal* signal, void* dst, struct timespec* time) const;
 
         bool subscribe(const Signal* s, SessionTaskData*, bool insert);
         void getSignalList(const Signal ** s, size_t *n,
                 unsigned int *signalListId);
 
+        void getCurrentTime(struct timespec* t) const;
+
     private:
         pthread::Mutex mutex;
+
+        struct timespec m_time;
+
+        void (*signal_readlock_cb)(int, void *);
+        void *readlock_data;
 
         size_t signalTypeCount[4];
         size_t signalMemSize;

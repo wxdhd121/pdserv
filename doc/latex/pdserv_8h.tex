@@ -7,7 +7,7 @@
 \#define \hyperlink{pdserv_8h_a75011ddea6207569a1dba0cba6042a4c}{P\+D\+S\+E\+R\+V\+\_\+\+V\+E\+R\+S\+I\+ON}(major,  minor,  patchlevel)~(((major) $<$$<$ 16) + ((minor) $<$$<$ 8) + (patchlevel))
 \begin{DoxyCompactList}\small\item\em Generate version code from major, minor and patchlevel. \end{DoxyCompactList}\item 
 \mbox{\Hypertarget{pdserv_8h_a43a5cc80020145606982a01074169e1f}\label{pdserv_8h_a43a5cc80020145606982a01074169e1f}} 
-\#define \hyperlink{pdserv_8h_a43a5cc80020145606982a01074169e1f}{P\+D\+S\+E\+R\+V\+\_\+\+V\+E\+R\+S\+I\+O\+N\+\_\+\+C\+O\+DE}~\hyperlink{pdserv_8h_a75011ddea6207569a1dba0cba6042a4c}{P\+D\+S\+E\+R\+V\+\_\+\+V\+E\+R\+S\+I\+ON}(3,1,0)
+\#define \hyperlink{pdserv_8h_a43a5cc80020145606982a01074169e1f}{P\+D\+S\+E\+R\+V\+\_\+\+V\+E\+R\+S\+I\+O\+N\+\_\+\+C\+O\+DE}~\hyperlink{pdserv_8h_a75011ddea6207569a1dba0cba6042a4c}{P\+D\+S\+E\+R\+V\+\_\+\+V\+E\+R\+S\+I\+ON}(3,1,1)
 \begin{DoxyCompactList}\small\item\em Current library version code. \end{DoxyCompactList}\item 
 \mbox{\Hypertarget{pdserv_8h_a06620c661934690022c59c04958a945b}\label{pdserv_8h_a06620c661934690022c59c04958a945b}} 
 \#define \hyperlink{pdserv_8h_a06620c661934690022c59c04958a945b}{P\+D\+S\+E\+R\+V\+\_\+\+V\+E\+R\+S\+I\+O\+N\+\_\+\+M\+A\+J\+OR}~3
@@ -16,7 +16,7 @@
 \#define \hyperlink{pdserv_8h_a4384ea948b657d59591f25fa88669a82}{P\+D\+S\+E\+R\+V\+\_\+\+V\+E\+R\+S\+I\+O\+N\+\_\+\+M\+I\+N\+OR}~1
 \begin{DoxyCompactList}\small\item\em Current library minor version code. \end{DoxyCompactList}\item 
 \mbox{\Hypertarget{pdserv_8h_ae8e558c9440a5b52aa044178db58c0a5}\label{pdserv_8h_ae8e558c9440a5b52aa044178db58c0a5}} 
-\#define \hyperlink{pdserv_8h_ae8e558c9440a5b52aa044178db58c0a5}{P\+D\+S\+E\+R\+V\+\_\+\+V\+E\+R\+S\+I\+O\+N\+\_\+\+P\+A\+T\+CH}~0
+\#define \hyperlink{pdserv_8h_ae8e558c9440a5b52aa044178db58c0a5}{P\+D\+S\+E\+R\+V\+\_\+\+V\+E\+R\+S\+I\+O\+N\+\_\+\+P\+A\+T\+CH}~1
 \begin{DoxyCompactList}\small\item\em Current library patch version code. Note\+: this may be a string! \end{DoxyCompactList}\item 
 \mbox{\Hypertarget{pdserv_8h_ad5568962defa75efbd95b808491dd9c1}\label{pdserv_8h_ad5568962defa75efbd95b808491dd9c1}} 
 \#define \hyperlink{pdserv_8h_ad5568962defa75efbd95b808491dd9c1}{H\+A\+S\+\_\+\+V\+E\+R\+S\+I\+O\+N\+\_\+\+C\+O\+DE}
@@ -125,8 +125,6 @@
 \item 
 typedef int($\ast$ \hyperlink{pdserv_8h_ad12051413433de9cae142b50ac85b939}{gettime\+\_\+t}) (struct timespec $\ast$)
 \item 
-typedef int($\ast$ \hyperlink{pdserv_8h_a3ab80d363bf0667cce14644960b0846b}{read\+\_\+signal\+\_\+t}) (const struct pdvariable $\ast$signal, void $\ast$dst, const void $\ast$src, size\+\_\+t len, struct timespec $\ast$time, void $\ast$priv\+\_\+data)
-\item 
 typedef int($\ast$ \hyperlink{pdserv_8h_ac7cb33f4aec7b0eda17580a011a1ce8e}{write\+\_\+parameter\+\_\+t}) (const struct pdvariable $\ast$param, void $\ast$dst, const void $\ast$src, size\+\_\+t len, struct timespec $\ast$time, void $\ast$priv\+\_\+data)
 \end{DoxyCompactItemize}
 \subsection*{Functions}
@@ -136,17 +134,17 @@ struct pdserv $\ast$ \hyperlink{pdserv_8h_a166ab8c115cf400b801882a44adc1927}{pds
 \item 
 void \hyperlink{pdserv_8h_abdb691c6bd0b02439ff1f15f0fb1f118}{pdserv\+\_\+config\+\_\+file} (struct pdserv $\ast$pdserv, const char $\ast$file)
 \item 
+void \hyperlink{pdserv_8h_a3d47cca735cf3b373a6fcc14b488d098}{pdserv\+\_\+set\+\_\+parameter\+\_\+writelock\+\_\+cb} (struct pdserv $\ast$pdserv, void($\ast$fn)(int lock, void $\ast$priv\+\_\+data), void $\ast$priv\+\_\+data)
+\item 
 struct pdtask $\ast$ \hyperlink{pdserv_8h_a109e848df4190995e32c522fd10223f7}{pdserv\+\_\+create\+\_\+task} (struct pdserv $\ast$pdserv, double tsample, const char $\ast$name)
+\item 
+void \hyperlink{pdserv_8h_acb03941abc1ec32a1ad8ab721b337eb4}{pdserv\+\_\+set\+\_\+signal\+\_\+readlock\+\_\+cb} (struct pdtask $\ast$pdtask, void($\ast$fn)(int lock, void $\ast$priv\+\_\+data), void $\ast$priv\+\_\+data)
 \item 
 int \hyperlink{pdserv_8h_a249bcfc3a3b44a6439bb0c78ff77ee25}{pdserv\+\_\+create\+\_\+compound} (const char $\ast$name, size\+\_\+t size)
 \item 
 void \hyperlink{pdserv_8h_a82b5a63fa3801de4839f49702ebdccc9}{pdserv\+\_\+compound\+\_\+add\+\_\+field} (int compound, const char $\ast$name, int data\+\_\+type, size\+\_\+t offset, size\+\_\+t ndim, const size\+\_\+t $\ast$dim)
 \item 
 struct pdvariable $\ast$ \hyperlink{pdserv_8h_ae1d0fc2c6e73558601380cf014f9dc44}{pdserv\+\_\+signal} (struct pdtask $\ast$pdtask, unsigned int decimation, const char $\ast$path, int datatype, const void $\ast$addr, size\+\_\+t n, const size\+\_\+t $\ast$dim)
-\item 
-void \hyperlink{pdserv_8h_a29add69c45c85194fa4a5b833862d5da}{pdserv\+\_\+signal\+\_\+set\+\_\+read\+\_\+cb} (struct pdvariable $\ast$signal, \hyperlink{pdserv_8h_a3ab80d363bf0667cce14644960b0846b}{read\+\_\+signal\+\_\+t} read\+\_\+signal\+\_\+cb, void $\ast$priv\+\_\+data)
-\item 
-struct pdvariable $\ast$ \hyperlink{pdserv_8h_a7ee9843d9e13133fb63cd941aea547fd}{pdserv\+\_\+signal\+\_\+cb} (struct pdtask $\ast$pdtask, unsigned int decimation, const char $\ast$path, int datatype, const void $\ast$addr, size\+\_\+t n, const size\+\_\+t $\ast$dim, \hyperlink{pdserv_8h_a3ab80d363bf0667cce14644960b0846b}{read\+\_\+signal\+\_\+t} read\+\_\+signal\+\_\+cb, void $\ast$priv\+\_\+data)
 \item 
 struct pdevent $\ast$ \hyperlink{pdserv_8h_a648e6958552b5c7eacd1fd9224aa3462}{pdserv\+\_\+event} (struct pdserv $\ast$pdserv, const char $\ast$path, size\+\_\+t n)
 \item 
@@ -189,44 +187,7 @@ const char $\ast$ \hyperlink{pdserv_8h_a3fa72c0695f1ef8b84b3ccc2cd9dfc24}{pdserv
 \subsubsection{\texorpdfstring{gettime\+\_\+t}{gettime\_t}}
 {\footnotesize\ttfamily typedef int($\ast$ gettime\+\_\+t) (struct timespec $\ast$)}
 
-Generic handle to an event Callback function type to get current world time \mbox{\Hypertarget{pdserv_8h_a3ab80d363bf0667cce14644960b0846b}\label{pdserv_8h_a3ab80d363bf0667cce14644960b0846b}} 
-\index{pdserv.\+h@{pdserv.\+h}!read\+\_\+signal\+\_\+t@{read\+\_\+signal\+\_\+t}}
-\index{read\+\_\+signal\+\_\+t@{read\+\_\+signal\+\_\+t}!pdserv.\+h@{pdserv.\+h}}
-\subsubsection{\texorpdfstring{read\+\_\+signal\+\_\+t}{read\_signal\_t}}
-{\footnotesize\ttfamily typedef int($\ast$ read\+\_\+signal\+\_\+t) (const struct pdvariable $\ast$signal, void $\ast$dst, const void $\ast$src, size\+\_\+t len, struct timespec $\ast$time, void $\ast$priv\+\_\+data)}
-
-Callback on a signal value poll
-
-This function is responsible for copying the data from {\ttfamily src} to {\ttfamily dst}.
-
-Since a signal poll is asynchronous to the real time task calculating the signal, it is prudent to serialize access to the signal by using semaphores to guarantee consistency. Essentially the function should execute the following\+: 
-\begin{DoxyCode}
-lock(priv\_data);
-memcpy(dst, src, len);
-clock\_gettime(CLOCK\_REALTIME, time);
-unlock(priv\_data);
-\end{DoxyCode}
-
-
-
-\begin{DoxyParams}{Parameters}
-{\em signal} & Handle to signal \\
-\hline
-{\em dst} & Destination to copy to \\
-\hline
-{\em src} & Source to copy from \\
-\hline
-{\em len} & Bytes to copy \\
-\hline
-{\em time} & Copy current time into this struct \\
-\hline
-{\em priv\+\_\+data} & Private data pointer passed when calling \hyperlink{pdserv_8h_a29add69c45c85194fa4a5b833862d5da}{pdserv\+\_\+signal\+\_\+set\+\_\+read\+\_\+cb()}\\
-\hline
-\end{DoxyParams}
-\begin{DoxyReturn}{Returns}
-0 on success 
-\end{DoxyReturn}
-\mbox{\Hypertarget{pdserv_8h_ac7cb33f4aec7b0eda17580a011a1ce8e}\label{pdserv_8h_ac7cb33f4aec7b0eda17580a011a1ce8e}} 
+Generic handle to an event Callback function type to get current world time \mbox{\Hypertarget{pdserv_8h_ac7cb33f4aec7b0eda17580a011a1ce8e}\label{pdserv_8h_ac7cb33f4aec7b0eda17580a011a1ce8e}} 
 \index{pdserv.\+h@{pdserv.\+h}!write\+\_\+parameter\+\_\+t@{write\+\_\+parameter\+\_\+t}}
 \index{write\+\_\+parameter\+\_\+t@{write\+\_\+parameter\+\_\+t}!pdserv.\+h@{pdserv.\+h}}
 \subsubsection{\texorpdfstring{write\+\_\+parameter\+\_\+t}{write\_parameter\_t}}
@@ -257,7 +218,7 @@ unlock(priv\_data);
 \hline
 {\em len} & Bytes to copy \\
 \hline
-{\em time} & Copy current time into this struct \\
+{\em time} & Copy current time into this struct. It is preset to the current process time. \\
 \hline
 {\em priv\+\_\+data} & Private data pointer passed when calling \hyperlink{pdserv_8h_afa78da9780cc33b9a2542f104a4fe939}{pdserv\+\_\+parameter()}\\
 \hline
@@ -533,9 +494,9 @@ Register a parameter
 
 This call registers a parameter. See \hyperlink{pdserv_8h_ae1d0fc2c6e73558601380cf014f9dc44}{pdserv\+\_\+signal()} for the description of similar function arguments.
 
-During the registration of a parameter, the caller can supply a callback function {\ttfamily write\+\_\+cb} of type \hyperlink{pdserv_8h_ac7cb33f4aec7b0eda17580a011a1ce8e}{write\+\_\+parameter\+\_\+t} that is called with data source and destination addresses when a parameter is changed. {\ttfamily write\+\_\+cb} is responsible to copy the data, usually using memcpy(). Since a parameter change is asynchronous with respoct to the real time task, it is highly prudent to prevent access to the parameter by the real time task during copying by using semaphores.
+During the registration of a parameter, the caller can supply a callback function {\ttfamily write\+\_\+cb} of type \hyperlink{pdserv_8h_ac7cb33f4aec7b0eda17580a011a1ce8e}{write\+\_\+parameter\+\_\+t} that is called with data source and destination addresses when a parameter is changed. {\ttfamily write\+\_\+cb} is responsible to copy the data, usually using memcpy(). If custom locking is used (see \hyperlink{pdserv_8h_a3d47cca735cf3b373a6fcc14b488d098}{pdserv\+\_\+set\+\_\+parameter\+\_\+writelock\+\_\+cb()}), that function will be called before and after {\bfseries write\+\_\+cb}.
 
-By default memcpy() will be used automatically when {\ttfamily write\+\_\+cb} is N\+U\+LL, but this use is highly discouraged as it likely to copy inconsistent data, especially when vectors are concerned. 
+By default memcpy() will be used automatically when {\ttfamily write\+\_\+cb} is N\+U\+LL. 
 \begin{DoxyParams}{Parameters}
 {\em pdserv} & Handle to pdserv \\
 \hline
@@ -612,6 +573,50 @@ Set the optional comment of a variable
 \begin{Desc}
 \item[Examples\+: ]\par
 \hyperlink{example-st_8c-example}{example-\/st.\+c}.\end{Desc}
+\mbox{\Hypertarget{pdserv_8h_a3d47cca735cf3b373a6fcc14b488d098}\label{pdserv_8h_a3d47cca735cf3b373a6fcc14b488d098}} 
+\index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+set\+\_\+parameter\+\_\+writelock\+\_\+cb@{pdserv\+\_\+set\+\_\+parameter\+\_\+writelock\+\_\+cb}}
+\index{pdserv\+\_\+set\+\_\+parameter\+\_\+writelock\+\_\+cb@{pdserv\+\_\+set\+\_\+parameter\+\_\+writelock\+\_\+cb}!pdserv.\+h@{pdserv.\+h}}
+\subsubsection{\texorpdfstring{pdserv\+\_\+set\+\_\+parameter\+\_\+writelock\+\_\+cb()}{pdserv\_set\_parameter\_writelock\_cb()}}
+{\footnotesize\ttfamily void pdserv\+\_\+set\+\_\+parameter\+\_\+writelock\+\_\+cb (\begin{DoxyParamCaption}\item[{struct pdserv $\ast$}]{pdserv,  }\item[{void($\ast$)(int lock, void $\ast$priv\+\_\+data)}]{fn,  }\item[{void $\ast$}]{priv\+\_\+data }\end{DoxyParamCaption})}
+
+Register a function to be called when setting a parameter\textquotesingle{}s value.
+
+Since parameter writes from a client application are asynchronous as far as the real-\/time threads are concerned, access to them must be protected using a lock or inconsistent data is risked.
+
+This function registers a callback which is called before (with {\bfseries lock} = 1) and after (with {\bfseries lock} = 0) setting the parameter value. Inside the callback a lock can be aquired and realeased as required, for instance. 
+\begin{DoxyParams}{Parameters}
+{\em pdserv} & Handle to pdserv \\
+\hline
+{\em fn} & function to call \\
+\hline
+{\em priv\+\_\+data} & private data passed to callback \\
+\hline
+\end{DoxyParams}
+\begin{Desc}
+\item[Examples\+: ]\par
+\hyperlink{example-st_8c-example}{example-\/st.\+c}.\end{Desc}
+\mbox{\Hypertarget{pdserv_8h_acb03941abc1ec32a1ad8ab721b337eb4}\label{pdserv_8h_acb03941abc1ec32a1ad8ab721b337eb4}} 
+\index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+set\+\_\+signal\+\_\+readlock\+\_\+cb@{pdserv\+\_\+set\+\_\+signal\+\_\+readlock\+\_\+cb}}
+\index{pdserv\+\_\+set\+\_\+signal\+\_\+readlock\+\_\+cb@{pdserv\+\_\+set\+\_\+signal\+\_\+readlock\+\_\+cb}!pdserv.\+h@{pdserv.\+h}}
+\subsubsection{\texorpdfstring{pdserv\+\_\+set\+\_\+signal\+\_\+readlock\+\_\+cb()}{pdserv\_set\_signal\_readlock\_cb()}}
+{\footnotesize\ttfamily void pdserv\+\_\+set\+\_\+signal\+\_\+readlock\+\_\+cb (\begin{DoxyParamCaption}\item[{struct pdtask $\ast$}]{pdtask,  }\item[{void($\ast$)(int lock, void $\ast$priv\+\_\+data)}]{fn,  }\item[{void $\ast$}]{priv\+\_\+data }\end{DoxyParamCaption})}
+
+Register a function to be called when polling a signal\textquotesingle{}s value.
+
+Since polling a signal value from a client application is asynchronous as far as the real-\/time thread is concerned, access to it must be protected using a lock or inconsistent data is risked.
+
+This function registers a callback which is called before (with {\bfseries lock} = 1) and after (with {\bfseries lock} = 0) copying the signal value. Inside the callback a lock can be aquired and realeased as required, for instance. 
+\begin{DoxyParams}{Parameters}
+{\em pdtask} & Handle to pdtask \\
+\hline
+{\em fn} & function to call \\
+\hline
+{\em priv\+\_\+data} & private data passed to callback \\
+\hline
+\end{DoxyParams}
+\begin{Desc}
+\item[Examples\+: ]\par
+\hyperlink{example-st_8c-example}{example-\/st.\+c}.\end{Desc}
 \mbox{\Hypertarget{pdserv_8h_aa6ba91b1c921d7789333d4d9551366ba}\label{pdserv_8h_aa6ba91b1c921d7789333d4d9551366ba}} 
 \index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+set\+\_\+unit@{pdserv\+\_\+set\+\_\+unit}}
 \index{pdserv\+\_\+set\+\_\+unit@{pdserv\+\_\+set\+\_\+unit}!pdserv.\+h@{pdserv.\+h}}
@@ -683,57 +688,6 @@ Argument {\ttfamily decimation} specifies calculation decimation of the signal w
 \begin{Desc}
 \item[Examples\+: ]\par
 \hyperlink{example-st_8c-example}{example-\/st.\+c}.\end{Desc}
-\mbox{\Hypertarget{pdserv_8h_a7ee9843d9e13133fb63cd941aea547fd}\label{pdserv_8h_a7ee9843d9e13133fb63cd941aea547fd}} 
-\index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+signal\+\_\+cb@{pdserv\+\_\+signal\+\_\+cb}}
-\index{pdserv\+\_\+signal\+\_\+cb@{pdserv\+\_\+signal\+\_\+cb}!pdserv.\+h@{pdserv.\+h}}
-\subsubsection{\texorpdfstring{pdserv\+\_\+signal\+\_\+cb()}{pdserv\_signal\_cb()}}
-{\footnotesize\ttfamily struct pdvariable$\ast$ pdserv\+\_\+signal\+\_\+cb (\begin{DoxyParamCaption}\item[{struct pdtask $\ast$}]{pdtask,  }\item[{unsigned int}]{decimation,  }\item[{const char $\ast$}]{path,  }\item[{int}]{datatype,  }\item[{const void $\ast$}]{addr,  }\item[{size\+\_\+t}]{n,  }\item[{const size\+\_\+t $\ast$}]{dim,  }\item[{\hyperlink{pdserv_8h_a3ab80d363bf0667cce14644960b0846b}{read\+\_\+signal\+\_\+t}}]{read\+\_\+signal\+\_\+cb,  }\item[{void $\ast$}]{priv\+\_\+data }\end{DoxyParamCaption})}
-
-Register a signal with read callback
-
-The same as \hyperlink{pdserv_8h_ae1d0fc2c6e73558601380cf014f9dc44}{pdserv\+\_\+signal()} + \hyperlink{pdserv_8h_a29add69c45c85194fa4a5b833862d5da}{pdserv\+\_\+signal\+\_\+set\+\_\+read\+\_\+cb()}
-
-For details, see those functions 
-\begin{DoxyParams}{Parameters}
-{\em pdtask} & Handle to pdtask \\
-\hline
-{\em decimation} & Decimation with which the signal is calculated \\
-\hline
-{\em path} & Signal path \\
-\hline
-{\em datatype} & Signal data type identifier \\
-\hline
-{\em addr} & Signal address \\
-\hline
-{\em n} & Element count \\
-\hline
-{\em dim} & Dimensions \\
-\hline
-{\em read\+\_\+signal\+\_\+cb} & read signal callback \\
-\hline
-{\em priv\+\_\+data} & private data pointer for user passed when calling {\ttfamily read\+\_\+signal\+\_\+cb} \\
-\hline
-\end{DoxyParams}
-\begin{Desc}
-\item[Examples\+: ]\par
-\hyperlink{example-st_8c-example}{example-\/st.\+c}.\end{Desc}
-\mbox{\Hypertarget{pdserv_8h_a29add69c45c85194fa4a5b833862d5da}\label{pdserv_8h_a29add69c45c85194fa4a5b833862d5da}} 
-\index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+signal\+\_\+set\+\_\+read\+\_\+cb@{pdserv\+\_\+signal\+\_\+set\+\_\+read\+\_\+cb}}
-\index{pdserv\+\_\+signal\+\_\+set\+\_\+read\+\_\+cb@{pdserv\+\_\+signal\+\_\+set\+\_\+read\+\_\+cb}!pdserv.\+h@{pdserv.\+h}}
-\subsubsection{\texorpdfstring{pdserv\+\_\+signal\+\_\+set\+\_\+read\+\_\+cb()}{pdserv\_signal\_set\_read\_cb()}}
-{\footnotesize\ttfamily void pdserv\+\_\+signal\+\_\+set\+\_\+read\+\_\+cb (\begin{DoxyParamCaption}\item[{struct pdvariable $\ast$}]{signal,  }\item[{\hyperlink{pdserv_8h_a3ab80d363bf0667cce14644960b0846b}{read\+\_\+signal\+\_\+t}}]{read\+\_\+signal\+\_\+cb,  }\item[{void $\ast$}]{priv\+\_\+data }\end{DoxyParamCaption})}
-
-Set polling read callback for signal
-
-See \hyperlink{pdserv_8h_a3ab80d363bf0667cce14644960b0846b}{read\+\_\+signal\+\_\+t} for details 
-\begin{DoxyParams}{Parameters}
-{\em signal} & Handle to signal \\
-\hline
-{\em read\+\_\+signal\+\_\+cb} & read signal callback \\
-\hline
-{\em priv\+\_\+data} & private data pointer for user passed when calling {\ttfamily read\+\_\+signal\+\_\+cb} \\
-\hline
-\end{DoxyParams}
 \mbox{\Hypertarget{pdserv_8h_a2227745cdaa5cdfc6092955faf219f2e}\label{pdserv_8h_a2227745cdaa5cdfc6092955faf219f2e}} 
 \index{pdserv.\+h@{pdserv.\+h}!pdserv\+\_\+update@{pdserv\+\_\+update}}
 \index{pdserv\+\_\+update@{pdserv\+\_\+update}!pdserv.\+h@{pdserv.\+h}}

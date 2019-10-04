@@ -1,6 +1,16 @@
 
 $Id$
 
+Version 3.1.1
+- Added functions for locking when reading signals and writing parameters
+- Interface changes in pdserv.h
+    added:
+        - pdserv_set_parameter_writelock()
+        - pdserv_set_signal_readlock()
+    deprecated:
+        - pdserv_signal_set_read_cb(): use pdserv_set_parameter_writelock()
+        - pdserv_signal_cb(): use pdserv_set_parameter_writelock()
+
 Version 3.1.0
 - documentation
 - example

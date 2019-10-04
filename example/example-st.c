@@ -34,7 +34,7 @@
 #include <sys/mman.h>   // mlockall()
 #include <sched.h>      // sched_setscheduler()
 #include <stdlib.h>     // strtoul(), exit()
-#include <semaphore.h>  // sem_wait(), sem_post()
+#include <pthread.h>    // pthread_mutex_lock(), pthread_mutex_unlock()
 
 /****************************************************************************/
 
@@ -52,7 +52,6 @@
 
 int priority = -1;      /**< Task priority, -1 means RT (maximum). */
 int daemonize = 0;      /**< Become a daemon. */
-
 
 /***************************************************************************
  * Support functions
@@ -175,27 +174,13 @@ int limit_test(const struct pdvariable* param,
     return 0;
 }
 
-/* Callback to copy a signal during poll */
-int read_signal(
-        const struct pdvariable* signal,
-        void *dst,
-        const void *src,
-        size_t len,
-        struct timespec *time,
-        void *priv_data)
+/* Callback used to protect signals and parameters */
+void lock_fn(int lock, void* priv_data)
 {
-    (void)signal;
-
-    sem_t *sem = priv_data;
-
-    sem_wait(sem);
-    memcpy(dst, src, len);
-    sem_post(sem);
-
-    if (time)
-        clock_gettime(CLOCK_REALTIME, time);
-
-    return 0;
+    if (lock)
+        pthread_mutex_lock(priv_data);
+    else
+        pthread_mutex_unlock(priv_data);
 }
 
 /****************************************************************************
@@ -210,7 +195,7 @@ int main(int argc, char **argv)
     unsigned int tsample_ns = (uint64_t)(0.01e9);   // 10ms
     const char* err = NULL;
     int running = 1;
-    sem_t sem;
+    pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
     double exec_time, cycle_time;
     unsigned int overruns = 0;
     struct timespec monotonic_time, world_time;
@@ -235,9 +220,6 @@ int main(int argc, char **argv)
 
     get_options(argc, argv);
 
-    if (sem_init(&sem, 0, 1))
-        perror("sem_init()");
-
     /////////////////////// setup pdserv //////////////////////////////
 
     /* Create a pdserv instance */
@@ -251,6 +233,10 @@ int main(int argc, char **argv)
         err = "Failed to create task.";
         goto out;
     }
+
+    /* Pass lock callbacks to use */
+    pdserv_set_signal_readlock_cb(pdtask, lock_fn, &mutex);
+    pdserv_set_parameter_writelock_cb(pdserv, lock_fn, &mutex);
 
     /* Register parameters */
     pdserv_parameter(pdserv, "/osc/omega",
@@ -275,11 +261,8 @@ int main(int argc, char **argv)
             pd_double_T, &amplitude, 1, 0);
     pdserv_signal(pdtask, 1, "/osc/amplitude/Modulation",
             pd_double_T, &ampl_modulation, 1, 0);
-
-    /* This signal will use the read callback to do some locking. It
-     * communicates the semaphore to the callback using priv_data */
-    var = pdserv_signal_cb(pdtask, 1, "/osc/derivative",
-            pd_double_T, derivative, 2, 0, read_signal, &sem);
+    var = pdserv_signal(pdtask, 1, "/osc/derivative",
+            pd_double_T, derivative, 2, 0);
     pdserv_set_comment(var,
             "Derivative of [cos,sin]");
 
@@ -314,7 +297,7 @@ int main(int argc, char **argv)
 
     ///////////////////// setup real time task /////////////////////////
 
-    // Only _atfter_ pdserv_prepare() was called, the real time setup, like
+    // Only _after_ pdserv_prepare() was called, the real time setup, like
     // locking memory, prefaulting the stack, setting scheduler and priority,
     // etc, is done. This is important, otherwise the real time setup will
     // leak into non-real time tasks which is not a good idea.
@@ -352,7 +335,8 @@ int main(int argc, char **argv)
         clock_gettime(CLOCK_MONOTONIC, &start_time);
         clock_gettime(CLOCK_REALTIME, &world_time);
 
-        sem_wait(&sem);
+        /* Get a read lock on parameters and a write lock on signals */
+        pthread_mutex_lock(&mutex);
 
         /* Calculation sin/cos oscillator at base rate */
         if (reset) {
@@ -394,7 +378,8 @@ int main(int argc, char **argv)
 
         pdserv_event_set_all(event, event_state, &world_time);
 
-        sem_post(&sem);
+        /* Release locks */
+        pthread_mutex_unlock(&mutex);
 
         /* Call at end of calculation task, so that pdserv updates itself */
         pdserv_update(pdtask, &world_time);
@@ -420,7 +405,7 @@ int main(int argc, char **argv)
     /* Clean up */
     pdserv_exit(pdserv);
 
-    sem_destroy(&sem);
+    pthread_mutex_destroy(&mutex);
 
 out:
     if (err) {

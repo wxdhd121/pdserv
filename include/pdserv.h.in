@@ -32,7 +32,6 @@
 /** \cond */
 
 #include <stddef.h>
-#include <time.h>
 
 /** \endcond */
 
@@ -175,6 +174,9 @@ extern const char* pdserv_version_str;
 #define pd_size_T       24
 /** \cond Doxygen must ignore pd_datatype_end */
 #define pd_datatype_end 25
+
+struct timespec;
+
 /** \endcond */
 
 /* Structure declarations.
@@ -183,6 +185,7 @@ struct pdserv;          /**< Generic handle to global library instance */
 struct pdtask;          /**< Generic handle to a task */
 struct pdvariable;      /**< Generic handle to a variable */
 struct pdevent;         /**< Generic handle to an event */
+
 
 /** Callback function type to get current world time */
 typedef int (*gettime_t)(struct timespec*);
@@ -222,6 +225,22 @@ void pdserv_config_file(
         const char *file        /**< Path to configuration file */
         );
 
+/** Register a function to be called when setting a parameter's value.
+ *
+ * Since parameter writes from a client application are asynchronous as far as
+ * the real-time threads are concerned, access to them must be protected using
+ * a lock or inconsistent data is risked.
+ *
+ * This function registers a callback which is called before (with \b
+ * lock = 1) and after (with \b lock = 0) setting the parameter value. Inside
+ * the callback a lock can be aquired and realeased as required, for instance.
+ */
+void pdserv_set_parameter_writelock_cb(
+        struct pdserv* pdserv,  /**< Handle to pdserv */
+        void (*fn)(int lock, void* priv_data),/**< function to call */
+        void* priv_data         /**< private data passed to callback */
+        );
+
 /** Create a cyclic task
  *
  * An application consists of one or more tasks that are called cyclically by
@@ -235,6 +254,22 @@ struct pdtask* pdserv_create_task(
         struct pdserv* pdserv,  /**< Handle to pdserv */
         double tsample,         /**< Base sample time of task */
         const char *name        /**< Optional name; can be NULL */
+        );
+
+/** Register a function to be called when polling a signal's value.
+ *
+ * Since polling a signal value from a client application is asynchronous as
+ * far as the real-time thread is concerned, access to it must be protected
+ * using a lock or inconsistent data is risked.
+ *
+ * This function registers a callback which is called before (with \b
+ * lock = 1) and after (with \b lock = 0) copying the signal value. Inside the
+ * callback a lock can be aquired and realeased as required, for instance.
+ */
+void pdserv_set_signal_readlock_cb(
+        struct pdtask* pdtask,  /**< Handle to pdtask */
+        void (*fn)(int lock, void* priv_data),/**< function to call */
+        void* priv_data         /**< private data passed to callback */
         );
 
 /** Create compound data type
@@ -307,70 +342,22 @@ struct pdvariable *pdserv_signal(
                                  * parameter to be a vector of length \p n */
         );
             
-/** Callback on a signal value poll
- *
- * This function is responsible for copying the data from \p src to \p dst.
- *
- * Since a signal poll is asynchronous to the real time task calculating the
- * signal, it is prudent to serialize access to the signal by using semaphores
- * to guarantee consistency. Essentially the function should execute the
- * following:
- *      \code{.c}
- *      lock(priv_data);
- *      memcpy(dst, src, len);
- *      clock_gettime(CLOCK_REALTIME, time);
- *      unlock(priv_data);
- *      \endcode
- *
- * @param signal Handle to signal
- * @param dst Destination to copy to 
- * @param src Source to copy from
- * @param len Bytes to copy
- * @param time Copy current time into this struct
- * @param priv_data Private data pointer passed
- *      when calling pdserv_signal_set_read_cb()
- *
- * \returns 0 on success
- */
-typedef int (*read_signal_t)(
-        const struct pdvariable *signal,
-        void *dst,
-        const void *src,
-        size_t len,
-        struct timespec* time,
-        void *priv_data
-        );
+/** \cond
+ * These functions are not required any more. They were used to perform
+ * locking, but that is achieved using pdserv_set_signal_readlock_cb() */
+typedef int (*read_signal_t)(const struct pdvariable *signal, void *dst,
+        const void *src, size_t len, struct timespec* time, void *priv_data);
 
-/** Set polling read callback for signal
- *
- * See \ref read_signal_t for details
- */
-void pdserv_signal_set_read_cb(
-        struct pdvariable* signal,      /**< Handle to signal */
-        read_signal_t read_signal_cb, /**< read signal callback */
-        void* priv_data         /**< private data pointer for user
-                                 * passed when calling \p read_signal_cb */
-        );
+void pdserv_signal_set_read_cb(struct pdvariable* signal,
+        read_signal_t read_signal_cb, void* priv_data
+        ) __attribute__((deprecated("use pdserv_signal() instead")));
 
-/** Register a signal with read callback
- *
- * The same as pdserv_signal() + pdserv_signal_set_read_cb()
- *
- * For details, see those functions
- */
-struct pdvariable *pdserv_signal_cb(
-        struct pdtask* pdtask,    /**< Handle to pdtask */
-        unsigned int decimation,  /**< Decimation with which the signal is
-                                   * calculated */
-        const char *path,       /**< Signal path */
-        int datatype,           /**< Signal data type identifier */
-        const void *addr,       /**< Signal address */
-        size_t n,               /**< Element count */
-        const size_t *dim,      /**< Dimensions */
-        read_signal_t read_signal_cb, /**< read signal callback */
-        void* priv_data         /**< private data pointer for user
-                                 * passed when calling \p read_signal_cb */
-        );
+struct pdvariable *pdserv_signal_cb( struct pdtask* pdtask,
+        unsigned int decimation, const char *path, int datatype,
+        const void *addr, size_t n, const size_t *dim,
+        read_signal_t read_signal_cb, void* priv_data
+        ) __attribute__((deprecated("use pdserv_signal() instead")));;
+/** \endcond */
 
 /**
  * \def EMERG_EVENT
@@ -518,7 +505,8 @@ void pdserv_event_set_all(
  * @param dst   Copy destination address
  * @param src   Copy source address
  * @param len   Bytes to copy
- * @param time  Copy current time into this struct
+ * @param time  Copy current time into this struct. It is preset to the
+ *              current process time.
  * @param priv_data Private data pointer passed when calling pdserv_parameter()
  *
  * \returns 0 on success
@@ -540,14 +528,11 @@ typedef int (*write_parameter_t)(
  * During the registration of a parameter, the caller can supply a callback
  * function \p write_cb of type \ref write_parameter_t that is called with
  * data source and destination addresses when a parameter is changed. \p
- * write_cb is responsible to copy the data, usually using memcpy(). Since a
- * parameter change is asynchronous with respoct to the real time task, it is
- * highly prudent to prevent access to the parameter by the real time task
- * during copying by using semaphores.
+ * write_cb is responsible to copy the data, usually using memcpy(). If custom
+ * locking is used (see pdserv_set_parameter_writelock_cb()), that function
+ * will be called before and after \b write_cb.
  *
- * By default memcpy() will be used automatically when \p write_cb is NULL,
- * but this use is highly discouraged as it likely to copy inconsistent data,
- * especially when vectors are concerned.
+ * By default memcpy() will be used automatically when \p write_cb is NULL.
  */
 struct pdvariable *pdserv_parameter(
         struct pdserv* pdserv,    /**< Handle to pdserv */

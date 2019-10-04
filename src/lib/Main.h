@@ -60,6 +60,8 @@ class Main: public PdServ::Main, public pthread::Thread {
                 PdServ::Event::Priority prio, const timespec* t);
         void resetEvent(const Event* event, size_t element, const timespec* t);
 
+        void setParameterWriteLock(
+                void(*fn)(int state, void* priv_data), void* priv_data);
         Parameter* addParameter( const char *path,
                 unsigned int mode, const PdServ::DataType& datatype,
                 void *addr, size_t n, const size_t *dim);
@@ -71,6 +73,12 @@ class Main: public PdServ::Main, public pthread::Thread {
     private:
         typedef std::list<Task*> TaskList;
         TaskList task;
+
+        void (*writelock_cb)(int, void*);
+        void *writelock_data;
+
+        int setParameterValue(const Parameter* p,
+                size_t offset, size_t len, struct timespec* mtime) const;
 
         pthread::Mutex sdoMutex;
         int ipcRx;

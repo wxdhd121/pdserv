@@ -48,21 +48,28 @@ Parameter::Parameter(
 }
 
 //////////////////////////////////////////////////////////////////////
-int Parameter::copy(const struct pdvariable *var,
+int Parameter::setValue(
+        size_t offset, size_t count, struct timespec* mtime) const
+{
+    static_cast<const PdServ::Main*>(main)->gettime(mtime);
+
+    int rv = write_cb(
+            reinterpret_cast<const struct pdvariable*>(
+                static_cast<const Variable*>(this)),
+            addr + offset, shmAddr + offset, count, mtime, priv_data);
+
+    return rv;
+}
+
+//////////////////////////////////////////////////////////////////////
+int Parameter::copy(const struct pdvariable *,
         void *buf, const void *src, size_t len,
-        struct timespec* time, void *)
+        struct timespec*, void *)
 {
 //    cout << __PRETTY_FUNCTION__ << checkOnly << endl;
     std::copy( reinterpret_cast<const char*>(src),
             reinterpret_cast<const char*>(src)+len,
             reinterpret_cast<char*>(buf));
-
-    if (time) {
-        const PdServ::Main* main =
-            static_cast<const Parameter*>(
-                    reinterpret_cast<const PdServ::Variable*>(var))->main;
-        main->gettime(time);
-    }
 
     return 0;
 }

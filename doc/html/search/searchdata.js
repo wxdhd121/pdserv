@@ -4,7 +4,7 @@ var indexSectionsWithContent =
   1: "p",
   2: "p",
   3: "p",
-  4: "grw",
+  4: "gw",
   5: "acdehinprw",
   6: "mp"
 };

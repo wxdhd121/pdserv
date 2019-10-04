@@ -50,6 +50,8 @@ class Parameter: public PdServ::ProcessParameter {
         write_parameter_t write_cb;
         void* priv_data;
 
+        int setValue(size_t offset, size_t len, struct timespec* mtime) const;
+
     private:
         Main* const main;
 

@@ -168,6 +168,11 @@ ADD_LIBRARY( ${PROJECT_NAME} SHARED
     ${main_src}
     )
 
+IF (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    SET_SOURCE_FILES_PROPERTIES (lib/interface.cpp PROPERTIES
+        COMPILE_FLAGS "-Wno-deprecated-declarations")
+ENDIF ()
+
 # Library target properties
 SET_TARGET_PROPERTIES ( ${PROJECT_NAME} PROPERTIES
     CLEAN_DIRECT_OUTPUT 1)

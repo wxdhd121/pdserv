@@ -80,22 +80,24 @@ const char *Signal::getValue(const PdServ::SessionTask* st) const
 }
 
 //////////////////////////////////////////////////////////////////////
-int Signal::copy(const struct pdvariable *var,
+void Signal::pollValue(void* dst, struct timespec* mtime) const
+{
+    task->getCurrentTime(mtime);
+
+    read_cb(reinterpret_cast<const struct pdvariable*>(
+                static_cast<const Variable*>(this)),
+            dst, addr, memSize, mtime, priv_data);
+}
+
+//////////////////////////////////////////////////////////////////////
+int Signal::copy(const struct pdvariable *,
         void *buf, const void *src, size_t len,
-        struct timespec* time, void *)
+        struct timespec*, void *)
 {
 //    cout << __PRETTY_FUNCTION__ << checkOnly << endl;
     std::copy( reinterpret_cast<const char*>(src),
             reinterpret_cast<const char*>(src)+len,
             reinterpret_cast<char*>(buf));
-
-    if (time) {
-        const Task* task =
-            static_cast<const Signal*>(
-                    reinterpret_cast<const PdServ::Variable*>(var))->task;
-        if (task->time)
-            *time = *task->time;
-    }
 
     return 0;
 }

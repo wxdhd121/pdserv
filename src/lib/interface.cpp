@@ -53,11 +53,25 @@ void pdserv_config_file( struct pdserv* pdserv, const char *name)
 }
 
 /////////////////////////////////////////////////////////////////////////////
+void pdserv_set_parameter_writelock_cb(struct pdserv* pdserv,
+        void (*fn)(int, void*), void* priv_data)
+{
+    reinterpret_cast<Main*>(pdserv)->setParameterWriteLock(fn, priv_data);
+}
+
+/////////////////////////////////////////////////////////////////////////////
 struct pdtask* pdserv_create_task(struct pdserv* pdserv, double tsample,
         const char *name)
 {
     return reinterpret_cast<struct pdtask*>(
             reinterpret_cast<Main*>(pdserv)->addTask(tsample, name));
+}
+
+/////////////////////////////////////////////////////////////////////////////
+void pdserv_set_signal_readlock_cb(struct pdtask* pdtask,
+        void (*fn)(int, void*), void* priv_data)
+{
+    reinterpret_cast<Task*>(pdtask)->setSignalReadLock(fn, priv_data);
 }
 
 /////////////////////////////////////////////////////////////////////////////
