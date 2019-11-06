@@ -92,7 +92,6 @@ namespace net {
             // Accept a connection
             // throws: std::string on error
             TCPSession(TCPServer *);
-            virtual ~TCPSession() {}
 
             // return: reverse DNS lookup peer name
             std::string getPeerName() const;
