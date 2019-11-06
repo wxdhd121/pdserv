@@ -309,7 +309,6 @@ void Server::final()
 void Server::run()
 {
     while (server->isPendingConnection()) {
-        pthread::MutexLock lock(mutex);
 
         if (sessions.size() == maxConnections) {
             std::string name = server->reject();
@@ -321,6 +320,8 @@ void Server::run()
         }
 
         try {
+            pthread::MutexLock lock(mutex);
+
             LOG4CPLUS_DEBUG_STR(log,
                     LOG4CPLUS_TEXT("New client connection"));
             sessions.insert(new Session(this, server));
