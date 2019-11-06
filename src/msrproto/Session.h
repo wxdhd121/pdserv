@@ -81,7 +81,8 @@ class Session:
     public PdServ::Session {
     public:
         Session( Server *s, net::TCPServer* tcp);
-        ~Session();
+
+        void close();
 
         void broadcast(Session *s, const struct timespec& ts,
                 const std::string &action, const std::string &element);
@@ -100,6 +101,8 @@ class Session:
         }
 
     private:
+        ~Session();
+
         Server * const server;
 
         size_t inBytes;

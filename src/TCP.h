@@ -111,6 +111,9 @@ namespace net {
             //          <0:     -errno on error
             ssize_t writeData(const void *buf, size_t len);
 
+        protected:
+            ~TCPSession() {}
+
         private:
             std::string peerName;
     };
