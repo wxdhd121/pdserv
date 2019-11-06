@@ -29,6 +29,7 @@
 #include <ostream>
 #include <string>
 #include <sys/socket.h> // struct sockaddr
+#include <netinet/tcp.h>        // setsockopt()
 
 #include "PThread.h"
 
@@ -39,6 +40,8 @@ namespace net {
         public:
             // Returns: true if file descriptor is valid
             operator bool() const;
+
+            void setSockOpt(int level, int name, int val);
 
             // return: string <IP><sep><port> of listen socket
             std::string getAddr(char sep = ':') const;

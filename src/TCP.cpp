@@ -38,7 +38,6 @@
 #include <sys/socket.h>
 #include <arpa/inet.h>
 #include <netdb.h>
-#include <fcntl.h>
 
 using namespace net;
 
@@ -155,14 +154,6 @@ std::string TCPSocket::accept(TCPSocket* server)
             .append(": ")
             .append(strerror(errno));
 
-    int flags = ::fcntl(fd, F_GETFL);
-    if (flags < 0 or ::fcntl(fd, F_SETFL, flags | O_NONBLOCK)) {
-        throw std::string("fcntl() on ")
-            .append(server->getAddr())
-            .append(": ")
-            .append(strerror(errno));
-    }
-
     this->addr = *addr;
 
     // Set server FQDN
@@ -172,6 +163,17 @@ std::string TCPSocket::accept(TCPSocket* server)
         return host;
 
     return "Unknown";
+}
+
+/////////////////////////////////////////////////////////////////////////////
+void TCPSocket::setSockOpt(int level, int opt, int val)
+{
+    if (::setsockopt(fd, level, opt, &val, sizeof val)) {
+        throw std::string("setsockopt() on ")
+            .append(getAddr())
+            .append(": ")
+            .append(strerror(errno));
+    }
 }
 
 /////////////////////////////////////////////////////////////////////////////

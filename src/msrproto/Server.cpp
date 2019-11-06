@@ -319,17 +319,25 @@ void Server::run()
             continue;
         }
 
+        Session* session = 0;
         try {
             pthread::MutexLock lock(mutex);
 
             LOG4CPLUS_DEBUG_STR(log,
                     LOG4CPLUS_TEXT("New client connection"));
-            sessions.insert(new Session(this, server));
+            session = new Session(this, server);
+
+            session->setSockOpt(SOL_SOCKET, SO_KEEPALIVE, 1);
+            session->setSockOpt(SOL_TCP, TCP_KEEPIDLE, 300);
+
+            sessions.insert(session);
         }
         catch (const std::string& s) {
             LOG4CPLUS_FATAL(log,
                     LOG4CPLUS_TEXT("Socket failure: ")
                     << LOG4CPLUS_STRING_TO_TSTRING(s));
+            if (session)
+                session->close();
         }
     }
 }
