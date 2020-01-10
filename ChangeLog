@@ -1,8 +1,103 @@
+2020-01-10  Richard Hacker  <lerichi@gmx.net>
+
+	* CMakeLists.txt, scripts/release.sh.in:
+	Removed useless CPack - use 'hg archive' instead
+	[3ba7f28df5ac] [tip]
+
+2019-11-06  Richard Hacker  <lerichi@gmx.net>
+
+	* src/TCP.cpp, src/TCP.h, src/msrproto/Server.cpp:
+	Fixed problem where slow write() caused an EAGAIN failure when large
+	chunks of data needs to be written. Put file description back into
+	blocking, reversed change introduced in 588:827c25910744
+	[0bc8c90fe119]
+
+	* src/TCP.h, src/msrproto/Session.cpp, src/msrproto/Session.h:
+	Tightened up deletion of TCP Sessions
+	[b555d82cd049]
+
+	* src/msrproto/Server.cpp:
+	Tightenend up mutex
+	[6f50742afd0a]
+
+	* src/TCP.h:
+	Removed redundant virtual dtor
+	[6b9f4fa45814]
+
+2019-10-04  Richard Hacker  <lerichi@gmx.net>
+
+	* CMakeLists.txt, NEWS,
+	doc/html/dir_d44c64559bbebec7f509842c48db8b23.html, doc/html
+	/example-st_8c-example.html, doc/html/globals.html,
+	doc/html/globals_func.html, doc/html/globals_type.html,
+	doc/html/pdserv_8h.html, doc/html/pdserv_8h_source.html,
+	doc/html/search/all_9.js, doc/html/search/all_a.js,
+	doc/html/search/functions_0.js, doc/html/search/searchdata.js,
+	doc/html/search/typedefs_1.js, doc/latex/example-st_8c-example.tex,
+	doc/latex/pdserv_8h.tex, example/example-st.c, include/pdserv.h.in,
+	src/CMakeLists.txt, src/lib/Main.cpp, src/lib/Main.h,
+	src/lib/Parameter.cpp, src/lib/Parameter.h, src/lib/Signal.cpp,
+	src/lib/Signal.h, src/lib/Task.cpp, src/lib/Task.h,
+	src/lib/interface.cpp:
+	Added methods to register callbacks that are used when polling
+	signals and writing parameters
+	[a6015e056e05]
+
+	* doc/Doxyfile.in, doc/html/index.html, doc/html/search/pages_1.html,
+	doc/html/search/pages_1.js, doc/latex/index.tex,
+	doc/latex/msr_lang.tex, doc/latex/pdserv_8h.tex,
+	doc/latex/refman.tex:
+	Tuned documentation generation
+	[d57c1075bc40]
+
+	* README.md:
+	README
+	[d0f03b53eb2f]
+
+2019-09-27  Richard Hacker  <lerichi@gmx.net>
+
+	* INSTALL:
+	Updated install instructions to use out-of-source build
+	[ebbfc6a09390]
+
+	* CMakeLists.txt:
+	Some comments
+	[b88fd2c1c9c2]
+
+2019-09-04  Richard Hacker  <lerichi@gmx.net>
+
+	* doc/html/example-st_8c-example.html, doc/html/examples.html,
+	doc/html/files.html, doc/html/globals.html,
+	doc/html/globals_defs.html, doc/html/globals_func.html,
+	doc/html/globals_type.html, doc/html/globals_vars.html,
+	doc/html/graph_legend.html, doc/html/index.html,
+	doc/html/msr_lang.html, doc/html/pages.html,
+	doc/html/pdserv_8h.html, doc/html/pdserv_8h_source.html,
+	doc/html/search/all_9.js, doc/html/search/searchdata.js:
+	html documentation update
+	[234218da3b71]
+
+	* CMakeLists.txt, README.md, README.txt, doc/Doxyfile.in:
+	README also as first page in doxygen
+	[086dd329d8c3]
+
 2019-08-14  Richard Hacker  <lerichi@gmx.net>
+
+	* CMakeLists.txt, src/CMakeLists.txt:
+	Added support for cmake < 2
+	[c84ec25512bd]
+
+	* .hgtags:
+	Added tag 3.1.0 for changeset d7a2e97654f6
+	[df10c9bd09bc]
+
+	* CMakeLists.txt, ChangeLog, NEWS:
+	release-3.1.0
+	[d7a2e97654f6] [3.1.0]
 
 	* CMakeLists.txt, pdserv.spec.in:
 	Removed RPM stuff
-	[391803169e49] [tip]
+	[391803169e49]
 
 	* CMakeLists.txt, doc/CMakeLists.txt, doc/html/bc_s.png,
 	doc/html/bdwn.png, doc/html/closed.png, doc/html/doc.png,
@@ -310,13 +405,6 @@
 	Log messages for TLS
 	[85465645bd49]
 
-2019-01-02  Florian Pose  <fp@igh.de>
-
-	* src/lib/SessionTaskData.cpp, src/lib/ShmemDataStructures.h,
-	src/lib/Task.cpp:
-	Transplanted 90fefe8b0e99.
-	[bc1a50f88de7] <stable-2.0>
-
 2018-10-26  Richard Hacker  <lerichi@gmx.net>
 
 	* src/Main.cpp, src/Main.h, src/msrproto/Event.cpp,
@@ -418,6 +506,13 @@
 	* src/Main.cpp:
 	Comments
 	[3861de529368]
+
+2019-01-02  Florian Pose  <fp@igh.de>
+
+	* src/lib/SessionTaskData.cpp, src/lib/ShmemDataStructures.h,
+	src/lib/Task.cpp:
+	Transplanted 90fefe8b0e99.
+	[bc1a50f88de7] <stable-2.0>
 
 2018-06-20  Richard Hacker  <lerichi@gmx.net>
 
@@ -524,14 +619,6 @@
 	* merge
 	[079922840585]
 
-2018-03-14  Andreas Stewering-Bone  <ab@igh-essen.com>
-
-	* src/Main.cpp:
-	Uninitialized pointers
-	[5f491e90393a]
-
-2018-05-18  Richard Hacker  <lerichi@gmx.net>
-
 	* AUTHORS, CMakeLists.txt, libpdserv.spec.in, pdserv.spec.in:
 	RPM package management
 	[294e931f7c7e]
@@ -552,6 +639,12 @@
 	Eye candy
 	[1d66b49d7c65]
 
+2018-03-14  Andreas Stewering-Bone  <ab@igh-essen.com>
+
+	* src/Main.cpp:
+	Uninitialized pointers
+	[5f491e90393a]
+
 2018-01-04  Richard Hacker  <lerichi@gmx.net>
 
 	* src/Main.cpp:
@@ -560,12 +653,6 @@
 
 	* merge
 	[1699d992d664]
-
-2018-01-04  Dr.-Ing. Wilhelm Hagemeister  <hm@igh.de>
-
-	* src/msrproto/Server.cpp:
-	Fixed compile error on 32-bit systems
-	[db6fe6ffa45d]
 
 2017-11-15  Richard Hacker  <lerichi@gmx.net>
 
@@ -577,6 +664,12 @@
 	Fixed bug race condition deadlock where catching up to the correct
 	PDO goes wrong when disconnect and reconnect is very fast
 	[9c970dcebd07]
+
+2018-01-04  Dr.-Ing. Wilhelm Hagemeister  <hm@igh.de>
+
+	* src/msrproto/Server.cpp:
+	Fixed compile error on 32-bit systems
+	[db6fe6ffa45d]
 
 2017-11-10  Richard Hacker  <lerichi@gmx.net>
 
@@ -595,18 +688,18 @@
 	* merge
 	[bfbb9e5c9561]
 
-2017-11-03  Richard Hacker  <ha@igh-essen.com>
-
-	* CMakeLists.txt:
-	Fixed warnings in cmake
-	[0b9e6a16b77e]
-
 2017-04-05  Richard Hacker  <lerichi@gmx.net>
 
 	* src/lib/Main.cpp, src/lib/Main.h, src/lib/SessionTaskData.cpp,
 	src/lib/ShmemDataStructures.h, src/lib/Task.cpp, src/lib/Task.h:
 	Added volatile attribute to selected shared memory variables
 	[062bf4754d4e]
+
+2017-11-03  Richard Hacker  <ha@igh-essen.com>
+
+	* CMakeLists.txt:
+	Fixed warnings in cmake
+	[0b9e6a16b77e]
 
 2017-01-25  Richard Hacker  <lerichi@gmx.net>
 
@@ -768,14 +861,6 @@
 	merge
 	[9920aba169dd]
 
-2016-09-22  Florian Pose  <fp@igh-essen.com>
-
-	* src/Config.cpp, src/Config.h:
-	Fixed double-free caused by copying Config object.
-	[d030f6b425e4]
-
-2016-10-11  Richard Hacker  <lerichi@gmx.net>
-
 	* src/msrproto/XmlElement.cpp:
 	merge
 	[b892ffb2a4cd]
@@ -825,6 +910,12 @@
 	src/msrproto/XmlParser.h, test/parser.cpp:
 	Reworked XML parser to read from streambuf; Improved performance
 	[1d10e08a7739]
+
+2016-09-22  Florian Pose  <fp@igh-essen.com>
+
+	* src/Config.cpp, src/Config.h:
+	Fixed double-free caused by copying Config object.
+	[d030f6b425e4]
 
 2016-09-09  Richard Hacker  <ha@igh-essen.com>
 
@@ -1537,6 +1628,15 @@
 	Version 1.0.0.
 	[61f91b55ab3c] [release-1.0.0]
 
+2012-12-18  Richard Hacker  <lerichi@gmx.net>
+
+	* src/CMakeLists.txt, src/etlproto/Action.cpp, src/etlproto/Action.h,
+	src/etlproto/Directory.cpp, src/etlproto/Directory.h,
+	src/etlproto/Server.cpp, src/etlproto/Server.h,
+	src/etlproto/Session.h:
+	Refined list action
+	[18e49fc7ddf7] <EtlProto>
+
 2012-12-17  Florian Pose  <fp@igh-essen.com>
 
 	* src/msrproto/SubscriptionManager.cpp:
@@ -1546,24 +1646,6 @@
 	* src/msrproto/Variable.cpp:
 	Merge.
 	[ba6450034486]
-
-2012-12-14  Florian Pose  <fp@igh-essen.com>
-
-	* merge
-	[197caf21fbe2]
-
-	* src/msrproto/Variable.cpp:
-	Removed duplicate unit attribute.
-	[f3f04852fb7a]
-
-2012-12-18  Richard Hacker  <lerichi@gmx.net>
-
-	* src/CMakeLists.txt, src/etlproto/Action.cpp, src/etlproto/Action.h,
-	src/etlproto/Directory.cpp, src/etlproto/Directory.h,
-	src/etlproto/Server.cpp, src/etlproto/Server.h,
-	src/etlproto/Session.h:
-	Refined list action
-	[18e49fc7ddf7] <EtlProto>
 
 2012-12-17  Richard Hacker  <lerichi@gmx.net>
 
@@ -1589,6 +1671,15 @@
 	src/etlproto/Session.h:
 	LIST command working.
 	[56f993c72e13] <EtlProto>
+
+2012-12-14  Florian Pose  <fp@igh-essen.com>
+
+	* merge
+	[197caf21fbe2]
+
+	* src/msrproto/Variable.cpp:
+	Removed duplicate unit attribute.
+	[f3f04852fb7a]
 
 2012-12-09  Richard Hacker  <lerichi@gmx.net>
 
@@ -1696,6 +1787,10 @@
 	merge
 	[09bc7ca0bd4d]
 
+	* src/msrproto/Session.cpp, src/msrproto/Session.h:
+	Fixed memory leak on every network disconnect
+	[21e7b657a99c]
+
 2012-11-01  Florian Pose  <fp@igh-essen.com>
 
 	* src/msrproto/Channel.cpp, src/msrproto/Session.cpp:
@@ -1713,12 +1808,6 @@
 	* src/msrproto/Channel.cpp:
 	Minor change.
 	[1617b356d66f]
-
-2012-11-01  Richard Hacker  <lerichi@gmx.net>
-
-	* src/msrproto/Session.cpp, src/msrproto/Session.h:
-	Fixed memory leak on every network disconnect
-	[21e7b657a99c]
 
 2012-10-28  Richard Hacker  <lerichi@gmx.net>
 
@@ -1850,19 +1939,6 @@
 	merge
 	[7c91566cc979]
 
-2012-06-25  lan  <lan@lansim.igh-essen.int>
-
-	* src/buddy/Main.cpp, src/buddy/Parameter.cpp,
-	src/buddy/SignalInfo.cpp, src/buddy/SignalInfo.h:
-	Updated buddy to use generic data types
-	[905f6f079db6]
-
-	* src/msrproto/Directory.cpp:
-	Fixed bug where not all parameters were added in traditional mode
-	[31094dd588f7]
-
-2012-06-26  Richard Hacker  <lerichi@gmx.net>
-
 	* src/DataType.cpp, src/msrproto/Channel.cpp,
 	src/msrproto/Parameter.cpp, src/msrproto/Variable.cpp,
 	src/msrproto/Variable.h, src/msrproto/XmlElement.cpp,
@@ -1884,6 +1960,17 @@
 	Removed unnecessary level of indirection when setting attributes for
 	channels and parameters
 	[fcdea28cfd41]
+
+2012-06-25  lan  <lan@lansim.igh-essen.int>
+
+	* src/buddy/Main.cpp, src/buddy/Parameter.cpp,
+	src/buddy/SignalInfo.cpp, src/buddy/SignalInfo.h:
+	Updated buddy to use generic data types
+	[905f6f079db6]
+
+	* src/msrproto/Directory.cpp:
+	Fixed bug where not all parameters were added in traditional mode
+	[31094dd588f7]
 
 2012-06-25  Richard Hacker  <lerichi@gmx.net>
 
@@ -2014,14 +2101,6 @@
 	Merge
 	[399b7c616f30]
 
-2012-06-14  Florian Pose  <fp@igh-essen.com>
-
-	* src/lib/Main.cpp:
-	Removed whitespace.
-	[14f737f3f0ce]
-
-2012-06-16  Richard Hacker  <lerichi@gmx.net>
-
 	* src/CMakeLists.txt, src/Main.h, src/Session.cpp, src/Session.h,
 	src/SessionShadow.h, src/Signal.h, src/Task.h, src/Variable.h,
 	src/buddy/Main.cpp, src/lib/Main.cpp, src/lib/Main.h,
@@ -2043,6 +2122,14 @@
 	* src/msrproto/Session.cpp:
 	Fixed bug in response to gethostname() replying with ENAMETOOLONG
 	[7fdfc33e4797]
+
+2012-06-14  Florian Pose  <fp@igh-essen.com>
+
+	* src/lib/Main.cpp:
+	Removed whitespace.
+	[14f737f3f0ce]
+
+2012-06-14  Richard Hacker  <lerichi@gmx.net>
 
 	* pdserv.conf, src/Main.cpp, src/lib/Main.cpp,
 	src/msrproto/Server.cpp, src/msrproto/Server.h:
@@ -2273,6 +2360,20 @@
 	Merge
 	[f519f3090845]
 
+	* src/lib/Main.cpp:
+	Fixed parameter writing bug in library
+	[d168ecf05592]
+
+	* config.h.in:
+	Avoid namespace conflict "#define CONFIG_H"
+	[9160a84639d9]
+
+2012-01-08  Richard Hacker  <lerichi@gmx.net>
+
+	* src/lib/Main.cpp, src/lib/Task.cpp:
+	Fixed bug with more than one task
+	[ab052a28a24f]
+
 2012-01-13  Florian Pose  <fp@igh-essen.com>
 
 	* CMakeLists.txt, src/CMakeLists.txt:
@@ -2309,21 +2410,7 @@
 	Configure version in spec file.
 	[96f56735ff24]
 
-2012-01-14  Richard Hacker  <lerichi@gmx.net>
-
-	* src/lib/Main.cpp:
-	Fixed parameter writing bug in library
-	[d168ecf05592]
-
-	* config.h.in:
-	Avoid namespace conflict "#define CONFIG_H"
-	[9160a84639d9]
-
 2012-01-08  Richard Hacker  <lerichi@gmx.net>
-
-	* src/lib/Main.cpp, src/lib/Task.cpp:
-	Fixed bug with more than one task
-	[ab052a28a24f]
 
 	* src/Signal.cpp, src/Signal.h, src/buddy/Signal.cpp,
 	src/lib/Signal.cpp, src/msrproto/Channel.cpp,
@@ -2715,14 +2802,6 @@
 	* merge
 	[d78a636d1291]
 
-2011-12-12  Florian Pose  <fp@igh-essen.com>
-
-	* src/msrproto/Parameter.cpp:
-	Fixed SEGV on writing scalar paremeters.
-	[905132360307]
-
-2011-12-14  Richard Hacker  <lerichi@gmx.net>
-
 	* include/pdserv/pdserv.h, src/Parameter.cpp, src/Parameter.h,
 	src/Session.cpp, src/Session.h, src/SessionShadow.h, src/Signal.cpp,
 	src/Signal.h, src/TaskStatistics.h, src/Variable.cpp,
@@ -2739,6 +2818,12 @@
 	Reworked process statistics. Made user space library shared memory
 	more robust
 	[80a62f324d6f]
+
+2011-12-12  Florian Pose  <fp@igh-essen.com>
+
+	* src/msrproto/Parameter.cpp:
+	Fixed SEGV on writing scalar paremeters.
+	[905132360307]
 
 2011-12-11  Richard Hacker  <lerichi@gmx.net>
 
@@ -2842,14 +2927,6 @@
 	merge
 	[28512b27f2a7]
 
-2011-12-08  Richard Hacker  <ha@igh-essen.com>
-
-	* CMakeLists.txt, src/msrproto/Session.cpp,
-	src/msrproto/XmlParser.cpp, src/msrproto/XmlParser.h,
-	test/parser.cpp:
-	Reworked XML Parser
-	[26318a0213bb]
-
 2011-12-06  Richard Hacker  <lerichi@gmx.net>
 
 	* include/pdserv/pdserv.h, src/Main.cpp, src/Main.h,
@@ -2858,6 +2935,14 @@
 	src/msrproto/Server.cpp, src/msrproto/Server.h, test/test1.cpp:
 	Removed argc and argv from Main
 	[2782b6ed9e32]
+
+2011-12-08  Richard Hacker  <ha@igh-essen.com>
+
+	* CMakeLists.txt, src/msrproto/Session.cpp,
+	src/msrproto/XmlParser.cpp, src/msrproto/XmlParser.h,
+	test/parser.cpp:
+	Reworked XML Parser
+	[26318a0213bb]
 
 2011-12-06  lan  <lan@lansim.igh-essen.int>
 

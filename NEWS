@@ -1,6 +1,11 @@
 
 $Id$
 
+Version 3.2.0
+- Bumped minor version number to clean up and consolidate changes in 3.1.x
+- Updated documentation, especially documenting MSR
+- Added a good working example. See example/
+
 Version 3.1.1
 - Added functions for locking when reading signals and writing parameters
 - Interface changes in pdserv.h
@@ -67,3 +72,4 @@ Version 0.99.3
 
 - Changed License to LGPLv3.
 
+vim: tw=78
