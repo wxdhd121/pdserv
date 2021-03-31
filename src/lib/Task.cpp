@@ -354,7 +354,10 @@ void Task::nrt_update()
 
     const PdServ::TaskStatistics *stat;
     const struct timespec *dummy_time;
-    while (rxPdo(persist, &dummy_time, &stat));
+    while (rxPdo(persist, &dummy_time, &stat)) {
+        // Required for persistent signal->parameter pair
+        m_time = *dummy_time;
+    }
 }
 
 /////////////////////////////////////////////////////////////////////////////
