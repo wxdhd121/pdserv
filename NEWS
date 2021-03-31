@@ -1,5 +1,9 @@
-
 $Id$
+
+Version 3.2.1
+- Fixed bug in persistent parameter, where the value was not updated in a
+  signal-parameter pair
+- Example got command line parameters for config file and duration
 
 Version 3.2.0
 - Bumped minor version number to clean up and consolidate changes in 3.1.x

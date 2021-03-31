@@ -1,8 +1,39 @@
+2021-03-31  Richard Hacker  <lerichi@gmx.net>
+
+	* pdserv.conf, src/Main.cpp:
+	Documentation and logging of persistent variables
+	[6bd2a85026e1] [tip]
+
+	* src/lib/Task.cpp:
+	Fixed bug where persistent signal<->parameter pairs were not written
+	[3ae040478474]
+
+	* src/lib/Main.cpp:
+	Fixed minor bug in log_debug() code
+	[0436c76e89f6]
+
+	* example/example-st.c:
+	Added config file and running duration command line options to
+	example
+	[4b4803530241]
+
+	* CMakeLists.txt:
+	Using ctags instead of etags for compatibility with vim
+	[159a1996d125]
+
 2020-01-10  Richard Hacker  <lerichi@gmx.net>
+
+	* .hgtags:
+	Added tag release-3.2.0 for changeset 0304b0906ccf
+	[3919610c9f6a]
+
+	* CMakeLists.txt, ChangeLog, NEWS:
+	Release 3.2.0
+	[0304b0906ccf] [release-3.2.0]
 
 	* CMakeLists.txt, scripts/release.sh.in:
 	Removed useless CPack - use 'hg archive' instead
-	[3ba7f28df5ac] [tip]
+	[3ba7f28df5ac]
 
 2019-11-06  Richard Hacker  <lerichi@gmx.net>
 
