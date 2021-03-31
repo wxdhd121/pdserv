@@ -578,9 +578,11 @@ void Main::savePersistent()
                         LOG4CPLUS_STRING_TO_TSTRING(os.str()));
             }
 
-            LOG4CPLUS_TRACE(persistentLog,
-                    LOG4CPLUS_TEXT("Saved persistent parameter: ")
-                    << LOG4CPLUS_STRING_TO_TSTRING(param->path));
+            LOG4CPLUS_DEBUG(persistentLog,
+                    LOG4CPLUS_TEXT("Saved persistent parameter ")
+                    << LOG4CPLUS_STRING_TO_TSTRING(param->path)
+                    << LOG4CPLUS_TEXT(" from signal ")
+                    << LOG4CPLUS_STRING_TO_TSTRING(signal->path));
         }
     }
 }
