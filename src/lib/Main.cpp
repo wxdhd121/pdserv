@@ -725,9 +725,7 @@ void Main::run()
                         sdo.paramChangeReq.count,
                         &sdo.paramChangeAck.time);
 
-                log_debug("Parameter change of %s; rv=%i\n",
-                        sdo.paramChangeReq.parameter->path.c_str(),
-                        sdo.paramChangeAck.rv);
+                log_debug("Parameter change rv=%i\n", sdo.paramChangeAck.rv);
 
                 break;
 
