@@ -52,6 +52,8 @@
 
 int priority = -1;      /**< Task priority, -1 means RT (maximum). */
 int daemonize = 0;      /**< Become a daemon. */
+unsigned int duration_ns = 0;
+const char *config = 0;
 
 /***************************************************************************
  * Support functions
@@ -97,6 +99,8 @@ void usage(FILE *f, const char *base_name)
     fprintf(f,
             "Usage: %s [OPTIONS]\n"
             "Options:\n"
+            "  --duration       -d secs    Set duration <float>\n"
+            "  --config         -c conffile Set configuration file\n"
             "  --priority       -p <PRIO>  Set task priority. Default: RT.\n"
             "  --help           -h         Show this help.\n",
             base_name);
@@ -110,13 +114,15 @@ void get_options(int argc, char **argv)
 
     static struct option longOptions[] = {
         //name,           has_arg,           flag, val
+        {"duration",      required_argument, NULL, 'd'},
+        {"config",        required_argument, NULL, 'c'},
         {"priority",      required_argument, NULL, 'p'},
         {"help",          no_argument,       NULL, 'h'},
         {NULL,            no_argument,       NULL,   0}
     };
 
     do {
-        c = getopt_long(argc, argv, "p:h", longOptions, NULL);
+        c = getopt_long(argc, argv, "d:c:p:h", longOptions, NULL);
 
         switch (c) {
             case 'p':
@@ -130,6 +136,14 @@ void get_options(int argc, char **argv)
                         exit(1);
                     }
                 }
+                break;
+
+            case 'd':
+                duration_ns = atof(optarg) * NSEC_PER_SEC;
+                break;
+
+            case 'c':
+                config = optarg;
                 break;
 
             case 'h':
@@ -199,7 +213,7 @@ int main(int argc, char **argv)
     double exec_time, cycle_time;
     unsigned int overruns = 0;
     struct timespec monotonic_time, world_time;
-    struct timespec start_time, end_time, last_start_time;
+    struct timespec start_time, stop_time, end_time, last_start_time;
 
     // Variables for real time task: sin/cos oscillator and saw tooth generator
     // Parameters:
@@ -227,6 +241,9 @@ int main(int argc, char **argv)
         err = "Failed to init pdserv.";
         goto out;
     }
+
+    if (config)
+        pdserv_config_file(pdserv, config);
 
     /* Create a task */
     if (!(pdtask = pdserv_create_task(pdserv, 1.0e-9*tsample_ns, NULL))) {
@@ -331,7 +348,11 @@ int main(int argc, char **argv)
 
     clock_gettime(CLOCK_MONOTONIC, &monotonic_time);
     last_start_time = monotonic_time;
-    while (running) {
+    if (duration_ns) {
+        stop_time = last_start_time;
+        timer_add(&stop_time, duration_ns);
+    }
+    while (running && (!duration_ns || DIFF_NS(last_start_time, stop_time) > 0)) {
         clock_gettime(CLOCK_MONOTONIC, &start_time);
         clock_gettime(CLOCK_REALTIME, &world_time);
 
