@@ -1,5 +1,9 @@
 $Id$
 
+Version 3.2.2
+- Fixed bug in persistent parameter, where subindex parameter writes
+  were incorrectly saved
+
 Version 3.2.1
 - Fixed bug in persistent parameter, where the value was not updated in a
   signal-parameter pair

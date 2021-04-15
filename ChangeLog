@@ -1,8 +1,23 @@
+2021-04-15  Richard Hacker  <lerichi@gmx.net>
+
+	* src/Main.cpp:
+	Fixed bug in persistent parameters where a parameter subindex was
+	changed. Thanks to Michael Kiausch
+	[ff3e450e43d9] [tip]
+
 2021-03-31  Richard Hacker  <lerichi@gmx.net>
+
+	* .hgtags:
+	Added tag release-3.2.1 for changeset 6dbbfd49cf22
+	[2d92222019cd]
+
+	* CMakeLists.txt, ChangeLog, NEWS:
+	Release 3.2.1
+	[6dbbfd49cf22] [release-3.2.1]
 
 	* pdserv.conf, src/Main.cpp:
 	Documentation and logging of persistent variables
-	[6bd2a85026e1] [tip]
+	[6bd2a85026e1]
 
 	* src/lib/Task.cpp:
 	Fixed bug where persistent signal<->parameter pairs were not written
