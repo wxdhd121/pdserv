@@ -213,7 +213,7 @@ int main(int argc, char **argv)
     double exec_time, cycle_time;
     unsigned int overruns = 0;
     struct timespec monotonic_time, world_time;
-    struct timespec start_time, stop_time, end_time, last_start_time;
+    struct timespec start_time, stop_time = {0,0}, end_time, last_start_time;
 
     // Variables for real time task: sin/cos oscillator and saw tooth generator
     // Parameters:
