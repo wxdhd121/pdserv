@@ -327,12 +327,9 @@ int Main::setValue(const ProcessParameter* p, const Session* /*session*/,
 
     // Save persistent parameter
     if (persistent) {
-        char buf[p->memSize];
-        static_cast<const Variable*>(p)->getValue(0, buf);
-
         PdServ::Database(persistentLog,
                 persistentConfig["database"].toString())
-            .save(p, buf, time);
+            .save(p, data, time);
 
         if (persistentLogTraceOn)
             LOG4CPLUS_INFO_STR(persistentLogTrace,

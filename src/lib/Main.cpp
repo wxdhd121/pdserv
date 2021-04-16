@@ -417,7 +417,7 @@ int Main::setValue(const PdServ::ProcessParameter* p,
         // Write failure. Restore data
         std::copy(backup, backup + count, shmAddr);
 
-    *value = shmAddr;
+    *value = param->shmAddr;
     *time = &param->mtime;
 
     return sdo.paramChangeAck.rv;
