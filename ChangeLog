@@ -1,9 +1,28 @@
+2021-04-16  Richard Hacker  <lerichi@gmx.net>
+
+	* src/Main.cpp, src/lib/Main.cpp:
+	Fixed mutex double lock introduced in 659:ff3e450e43d9. Used patch
+	from Michael Kiausch
+	[3fa53fcb2749] [tip]
+
 2021-04-15  Richard Hacker  <lerichi@gmx.net>
+
+	* example/example-st.c:
+	Fixed warning in example
+	[a4a24faaff25]
+
+	* .hgtags:
+	Added tag release-3.2.2 for changeset 1f7402a92e01
+	[2ef24c1d478d]
+
+	* CMakeLists.txt, ChangeLog, NEWS:
+	release-3.2.2
+	[1f7402a92e01] [release-3.2.2]
 
 	* src/Main.cpp:
 	Fixed bug in persistent parameters where a parameter subindex was
 	changed. Thanks to Michael Kiausch
-	[ff3e450e43d9] [tip]
+	[ff3e450e43d9]
 
 2021-03-31  Richard Hacker  <lerichi@gmx.net>
 

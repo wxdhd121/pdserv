@@ -1,5 +1,9 @@
 $Id$
 
+Version 3.2.3
+- Fixed double mutex deadlock.
+- Fixed compiler warnings
+
 Version 3.2.2
 - Fixed bug in persistent parameter, where subindex parameter writes
   were incorrectly saved
