@@ -1,7 +1,5 @@
-syntax: glob
-
-build*/
-bak/
-*~
-*.sw?
 *.orig
+*.sw?
+*~
+bak/
+build*/
