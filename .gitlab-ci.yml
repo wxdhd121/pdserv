@@ -7,7 +7,7 @@ build:
         - zypper install -y cmake
 
     script:
-        - cmake
+        - cmake .
         - make
 
 include:
