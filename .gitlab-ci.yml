@@ -3,6 +3,9 @@ image: opensuse/leap
 build:
     stage: build
 
+    before_script:
+        - zypper install -y cmake
+
     script:
         - cmake
         - make
