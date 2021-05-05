@@ -107,14 +107,23 @@ void *Thread::start_routine(void *arg)
 {
     Thread* self = reinterpret_cast<Thread*>(arg);
 
+    // RAII wrapper to run final() in case of pthread_cancel
+    struct ThreadFinalizer
+    {
+        Thread* thread_;
+        ThreadFinalizer(Thread* thread) : thread_(thread) {}
+        ~ThreadFinalizer()
+        {
+            thread_->final();
+            int state;
+            pthread_attr_getdetachstate(&thread_->attr, &state);
+            if (state == PTHREAD_CREATE_DETACHED)
+                delete thread_;
+        }
+    } finalizer(self);
+
     self->initial();
     self->run();
-    self->final();
-
-    int state;
-    pthread_attr_getdetachstate(&self->attr, &state);
-    if (state == PTHREAD_CREATE_DETACHED)
-        delete self;
 
     return 0;
 }
