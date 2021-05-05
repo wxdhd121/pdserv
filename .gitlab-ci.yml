@@ -1,10 +1,10 @@
 image: opensuse/leap
 
+before_script:
+    - zypper install -y cmake gcc-c++ log4cplus-devel pkg-config libyaml-devel libdb-4_8-devel cyrus-sasl-devel libgnutls-devel
+
 build:
     stage: build
-
-    before_script:
-        - zypper install -y cmake gcc-c++ log4cplus-devel pkg-config libyaml-devel libdb-4_8-devel cyrus-sasl-devel libgnutls-devel
 
     script:
         - mkdir build
@@ -19,9 +19,6 @@ build:
 test:
     stage: test
     needs: [build]
-
-    before_script:
-        - zypper install -y cmake gcc-c++ log4cplus-devel pkg-config libyaml-devel libdb-4_8-devel cyrus-sasl-devel libgnutls-devel
 
     script:
         - cd build
