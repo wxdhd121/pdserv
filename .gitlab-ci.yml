@@ -1,0 +1,11 @@
+image: opensuse/leap
+
+build:
+    stage: build
+
+    script:
+        - cmake
+        - make
+
+include:
+    - template: 'Workflows/MergeRequest-Pipelines.gitlab-ci.yml'
