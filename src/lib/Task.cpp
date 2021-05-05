@@ -372,7 +372,11 @@ void Task::rt_update(const struct timespec *t)
         calculateCopyList();
     }
 
-    m_time = *t;
+    if (t) {
+        m_time = *t;
+    } else {
+        m_time = {0, 0};
+    }
 
     copyData(t);
 }
