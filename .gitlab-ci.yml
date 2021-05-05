@@ -4,7 +4,7 @@ build:
     stage: build
 
     before_script:
-        - zypper install -y cmake
+        - zypper install -y cmake gcc-c++ 
 
     script:
         - cmake .
