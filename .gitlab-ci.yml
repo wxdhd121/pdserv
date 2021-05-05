@@ -20,6 +20,9 @@ test:
     stage: test
     needs: [build]
 
+    before_script:
+        - zypper install -y cmake gcc-c++ log4cplus-devel pkg-config libyaml-devel libdb-4_8-devel cyrus-sasl-devel libgnutls-devel
+
     script:
         - cd build
         - make test
