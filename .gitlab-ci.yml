@@ -4,7 +4,7 @@ build:
     stage: build
 
     before_script:
-        - zypper install -y cmake gcc-c++ log4cplus-devel pkg-config libyaml-devel libdb-4_8-devel cyrus-sasl-devel
+        - zypper install -y cmake gcc-c++ log4cplus-devel pkg-config libyaml-devel libdb-4_8-devel cyrus-sasl-devel libgnutls-devel
 
     script:
         - cmake .
