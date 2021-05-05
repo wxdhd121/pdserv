@@ -10,5 +10,12 @@ build:
         - cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_TEST=1 .
         - make
 
+test:
+    stage: test
+    needs: [build]
+
+    script:
+        - make test
+
 include:
     - template: 'Workflows/MergeRequest-Pipelines.gitlab-ci.yml'
