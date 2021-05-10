@@ -28,6 +28,7 @@
 
 #include <set>
 #include <map>
+#include <memory>
 
 namespace PdServ {
     class Task;
@@ -97,7 +98,7 @@ class SubscriptionManager: public PdServ::SessionTask {
         //                      -> subscriptionSet
         //                      -> subscription
         struct SubscriptionSet: std::set<Subscription*> {
-            uint64_t *time;
+            std::unique_ptr<uint64_t[]> time;
             uint64_t *timePtr;
         };
         typedef DecimationCounter<SubscriptionSet> BlocksizeGroup;

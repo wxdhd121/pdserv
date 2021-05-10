@@ -156,8 +156,8 @@ void SubscriptionManager::newSignal( const PdServ::Signal *s)
             if (g->empty()) {
                 // The blocksize group jas just been created, add data space for
                 // current time
-                g->time = new uint64_t[s->blocksize + !s->blocksize];
-                g->timePtr = g->time;
+                g->time.reset(new uint64_t[s->blocksize + !s->blocksize]);
+                g->timePtr = g->time.get();
                 log_debug("s=%zu %zu:%zu:%zu %p", s->blocksize,
                         git->first, s->decimation, s->blocksize, g->time);
             }
@@ -192,7 +192,6 @@ void SubscriptionManager::remove (Subscription *s, size_t group)
         return;
 
     // blocksize group is empty, erase it
-    delete[] bit->second.time;
     dit->second.erase(bit);
     if (!dit->second.empty())
         return;
@@ -244,7 +243,7 @@ void SubscriptionManager::rxPdo(bool quiet)
                     print = false;
                     if (bit->first) {
                         ++bit->second.timePtr;
-                        print = (bit->second.time + bit->first)
+                        print = (bit->second.time.get() + bit->first)
                             == bit->second.timePtr;
                     }
 
@@ -282,11 +281,11 @@ void SubscriptionManager::rxPdo(bool quiet)
 
                             XmlElement time(dataTag.createChild("time"));
                             XmlElement::Attribute value(time, "d");
-                            value.base64(bit->second.time, len);
+                            value.base64(bit->second.time.get(), len);
                         }
 
                         // Reset timePtr
-                        bit->second.timePtr = bit->second.time;
+                        bit->second.timePtr = bit->second.time.get();
 
                         // Print every subscription
                         for (s = printQ; s; s = s->next)
@@ -312,7 +311,7 @@ void SubscriptionManager::sync()
                 dit != git->second.end(); ++dit) {
             for (bit = dit->second.begin();
                     bit != dit->second.end(); ++bit) {
-                bit->second.timePtr = bit->second.time;
+                bit->second.timePtr = bit->second.time.get();
                 for (sit = bit->second.begin();
                         sit != bit->second.end(); ++sit)
                     (*sit)->reset();
