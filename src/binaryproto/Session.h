@@ -23,6 +23,9 @@
 #define BINARYPROTO_SESSION_H
 
 #include <time.h>
+#include <atomic>
+#include <unordered_set>
+#include <memory>
 
 #include "../Session.h"
 #include "../PThread.h"
@@ -31,17 +34,45 @@
 namespace BinaryProto
 {
 class Server;
+class SubscriptionManager;
 
 class Session:
     public net::TCPSession,
     public PdServ::Session
 {
+public:
     Session(Server* s, net::TCPServer* tcp);
+    ~Session();
+
+    void terminateAndForgetServer()
+    {
+        server = nullptr;
+        terminate();
+    }
+
 private:
     void initial() override;
     void run() override;
+    void final() override;
 
-    Server* server;
+
+    // Reimplemented from PdServ::Session
+    ssize_t write(const void* buf, size_t len) override
+    {
+        return writeData(buf, len);
+    }
+    ssize_t read(void* buf, size_t len) override
+    {
+        return readData(buf, len);
+    }
+    std::string peerAddr(char sep) const override
+    {
+        return getAddr(sep);
+    }
+    std::string localAddr(char sep) const override;
+
+    std::atomic<Server*> server;
+    std::unordered_set<std::unique_ptr<SubscriptionManager>> subscription_managers;
 };
 
 } // namespace BinaryProto

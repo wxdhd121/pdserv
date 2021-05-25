@@ -25,6 +25,8 @@
 
 #include <log4cplus/logger.h>
 #include <memory>
+#include <mutex>
+#include <unordered_set>
 #include <time.h>
 
 #include "../PThread.h"
@@ -44,12 +46,15 @@ namespace net {
 
 namespace BinaryProto
 {
+class Session;
 
 class Server : public pthread::Thread
 {
     public:
     Server(const PdServ::Main *main, const PdServ::Config &config);
     ~Server();
+
+    std::string getAddr(char sep = ':') const;
 
     log4cplus::Logger log;
     const PdServ::Main * const main;
@@ -59,6 +64,32 @@ class Server : public pthread::Thread
         return time_interval;
     }
 
+    class SessionSet
+    {
+        mutable std::mutex mutex;
+        std::unordered_set<Session*> sessions;
+    public:
+        void add(std::unique_ptr<Session> session);
+        void remove(Session* session);
+        std::size_t size() const
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            return sessions.size();
+        }
+        template<typename T>
+        void iterate(T&& fn) const
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            for(auto s: sessions)
+                fn(s);
+        }
+        ~SessionSet();
+    };
+
+    void parameterChanged(const PdServ::Parameter *mainParam,
+        size_t offset, size_t count);
+
+
 private:
     void initial() override;
     void run() override;
@@ -66,6 +97,9 @@ private:
     std::unique_ptr<net::TCPServer> server;
     std::string bindaddr;
     ::timespec time_interval;
+    std::size_t maxConnections;
+public:
+    SessionSet sessions;
 };
 
 } // namespace BinaryProto

@@ -22,7 +22,11 @@
 #include "Session.h"
 
 #include <time.h>
+#include "../Main.h"
+#include "../Signal.h"
+#include "../Task.h"
 
+#include "SubscriptionManager.h"
 #include "Server.h"
 
 ::timespec TsAdd(const ::timespec *ts1, const ::timespec *ts2);
@@ -30,17 +34,36 @@
 BinaryProto::Session::Session(Server* s, net::TCPServer* tcp)
     : net::TCPSession(tcp), PdServ::Session(s->main, s->log)
 {
+    const auto tasks = s->main->getTasks();
+    subscription_managers.reserve(tasks.size());
+    for (auto task_ptr : tasks)
+    {
+        subscription_managers.emplace(new SubscriptionManager(this, task_ptr));
+    }
 
+    detach();
+}
+
+BinaryProto::Session::~Session() = default;
+
+void BinaryProto::Session::final()
+{
+    if (auto s = server.load())
+    {
+        // make server forget us
+        s->sessions.remove(this);
+        server = nullptr;
+    }
 }
 
 void BinaryProto::Session::run()
 {
     static constexpr clockid_t used_clock = CLOCK_MONOTONIC;
     ::timespec next_timepoint;
-    for(;;)
+    while(const auto s = server.load())
     {
         ::clock_gettime(used_clock, &next_timepoint);
-        next_timepoint = TsAdd(next_timepoint, server->getInverval());
+        next_timepoint = TsAdd(next_timepoint, s->getInverval());
 
 
 
@@ -62,4 +85,9 @@ static ::timespec TsAdd(const ::timespec &ts1, const ::timespec &ts2)
         tr.tv_nsec = tr.tv_nsec - NS_IN_SEC;
     }
     return tr;
+}
+
+std::string BinaryProto::Session::localAddr(char sep) const
+{
+    return server.load()->getAddr(sep);
 }
