@@ -63,6 +63,7 @@
 #include "Session.h"
 //#include "etlproto/Server.h"
 #include "msrproto/Server.h"
+#include "binaryproto/Server.h"
 
 #ifndef _GNU_SOURCE
 #    define _GNU_SOURCE
@@ -279,6 +280,7 @@ void Main::startServers()
             LOG4CPLUS_TEXT("Starting servers"));
 
     msrproto   = new   MsrProto::Server(this, config("msr"));
+    binaryproto.reset(new BinaryProto::Server(this, config("binaryproto")));
 
 //    EtlProto::Server etlproto(this);
 }

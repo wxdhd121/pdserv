@@ -25,6 +25,7 @@
 #define MAIN_H
 
 #include <map>
+#include <memory>
 #include <set>
 #include <list>
 #include <string>
@@ -45,6 +46,12 @@ struct timespec;
 class TlsSessionDB;
 
 namespace MsrProto {
+    class Server;
+}
+
+
+namespace BinaryProto
+{
     class Server;
 }
 
@@ -157,6 +164,7 @@ class Main {
         PersistentMap persistentMap;
 
         MsrProto::Server *msrproto;
+        std::unique_ptr<BinaryProto::Server> binaryproto;
 //        EtlProto::Server etlproto(this);
 
         void consoleLogging();
