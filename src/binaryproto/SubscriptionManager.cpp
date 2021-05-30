@@ -22,11 +22,43 @@
 #include "SubscriptionManager.h"
 
 #include "../Signal.h"
+#include "../TaskStatistics.h"
+#include "../Task.h"
 
+#include <cstring>
+
+#include "Session.h"
 #include "Server.h"
+
+BinaryProto::SubscriptionManager::SubscriptionManager(BinaryProto::Session *session, PdServ::Task const *task)
+ : PdServ::SessionTask(task), session(session)
+{
+    const ::timespec *taskTime = nullptr;
+    const PdServ::TaskStatistics *taskStatistics = nullptr;
+
+    task->rxPdo(this, &taskTime, &taskStatistics);
+    task->rxPdo(this, &taskTime, &taskStatistics);
+}
+
+void BinaryProto::SubscriptionManager::rxPdo()
+{
+
+    const ::timespec *taskTime = nullptr;
+    const PdServ::TaskStatistics *taskStatistics = nullptr;
+
+    while (task->rxPdo(this, &taskTime, &taskStatistics))
+    {
+        for (auto signal : signals)
+        {
+            const auto offset = session->server->getSignals().at(signal);
+            std::memcpy(session->tx_buffer.data() + offset, signal->getValue(this), signal->memSize);
+        }
+    }
+}
 
 
 void BinaryProto::SubscriptionManager::newSignal(const PdServ::Signal* signal)
 {
-    server->signals.rxPdo(signal);
+    session->pending_signals_.erase(signal);
+    signals.insert(signal);
 }

@@ -23,6 +23,7 @@
 #define BINARYPROTO_SESSION_H
 
 #include <time.h>
+#include <unordered_map>
 #include <unordered_set>
 #include <memory>
 #include <vector>
@@ -30,6 +31,15 @@
 #include "../Session.h"
 #include "../PThread.h"
 #include "../TCP.h"
+
+namespace PdServ {
+    class Main;
+    class Task;
+    class Config;
+    class Parameter;
+    class Signal;
+    class Variable;
+}
 
 namespace BinaryProto
 {
@@ -41,8 +51,27 @@ class Session:
     public PdServ::Session
 {
 public:
-    Session(Server* s, net::TCPServer* tcp, size_t blocksize);
+    Session(Server* s, net::TCPServer* tcp);
     ~Session();
+
+    friend class SubscriptionManager;
+
+    class SubscriptionManagerMap
+    {
+    public:
+        SubscriptionManagerMap(Session * session, const std::unordered_map<const PdServ::Signal*, size_t> & signals);
+        SubscriptionManagerMap(SubscriptionManagerMap&&) = delete;
+        SubscriptionManagerMap(SubscriptionManagerMap const&) = delete;
+        ~SubscriptionManagerMap();
+        SubscriptionManagerMap& operator=(SubscriptionManagerMap&&) = delete;
+        SubscriptionManagerMap& operator=(SubscriptionManagerMap const&) = delete;
+
+        void rxPdo();
+
+    private:
+        // these are owning pointers
+        std::unordered_map<const PdServ::Task*, SubscriptionManager*> managers_;
+    };
 
 private:
     void initial() override;
@@ -66,6 +95,8 @@ private:
     std::string localAddr(char sep) const override;
 
     Server* server;
+    std::unordered_set<const PdServ::Signal*> pending_signals_;
+    SubscriptionManagerMap managers_;
     std::vector<char> tx_buffer;
 };
 

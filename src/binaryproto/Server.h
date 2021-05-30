@@ -27,22 +27,18 @@
 #include <condition_variable>
 #include <memory>
 #include <mutex>
-#include <forward_list>
+#include <list>
 #include <unordered_map>
 #include <unordered_set>
 #include <time.h>
-
-#include "SubscriptionManager.h"
 
 #include "../PThread.h"
 
 namespace PdServ {
     class Main;
-    class Task;
     class Config;
-    class Parameter;
     class Signal;
-    class Variable;
+    class Task;
 }
 
 namespace net {
@@ -63,22 +59,17 @@ class Server : public pthread::Thread
 
     log4cplus::Logger log;
     const PdServ::Main * const main;
+    const size_t blocksize;
+    const ::timespec time_interval;
 
-    ::timespec const & getInverval() const
-    {
-        return time_interval;
-    }
-
+    /// \brief Thread-Safe container for Sessions, which deregister themselves.
     class SessionSet
     {
         mutable std::mutex mutex;
         mutable std::condition_variable shutdown_cv;
+        // non-owning pointers
         std::unordered_set<Session*> sessions;
     public:
-        struct BackrefDeleter
-        {
-            void operator()(Server *);
-        };
 
         void remove(Session* session);
 
@@ -98,56 +89,31 @@ class Server : public pthread::Thread
         ~SessionSet();
     };
 
-    class SubscribedSignals
+    using SignalMap = std::unordered_map<const PdServ::Signal*, std::size_t>;
+
+    const SignalMap & getSignals() const
     {
-    public:
-        struct SignalAttributes
-        {
-            size_t offset_in_bytes;
-            PdServ::SessionTask* task;
-        };
+        return signals;
+    }
 
-        SubscribedSignals(Server *server, std::size_t blocksize, std::forward_list<std::string> names);
-        SubscribedSignals(SubscribedSignals const&) = delete;
-        SubscribedSignals& operator=(SubscribedSignals const&) = delete;
-        ~SubscribedSignals();
 
-        void rxPdo(const PdServ::Signal *signal);
-        void copyBuffer(std::vector<char>& out_buf) const
-        {
-            pthread::ReadLock lck(rwlock_);
-            out_buf = data_;
-        }
-        auto blocksize() const noexcept
-        {
-            return data_.size();
-        }
-
-        private:
-        mutable pthread::RWLock rwlock_;
-        std::vector<char> data_;
-        std::vector<SubscriptionManager> subscription_managers = {};
-        std::unordered_map<const PdServ::Signal*, SignalAttributes> map_;
-    };
-
-    void parameterChanged(const PdServ::Parameter *mainParam,
-        size_t offset, size_t count);
-
+    void removeSession(Session* session)
+    {
+        sessions.remove(session);
+    }
 
 private:
     void initial() override;
     void run() override;
 
-    void subscribeSignals(std::forward_list<std::string> names);
+
+    bool findAndAddSignal(const std::string& path, size_t & offset_in_bytes, const std::list<const PdServ::Task*>& tasks);
 
     std::unique_ptr<net::TCPServer> server;
-public:
-    SubscribedSignals signals;
-private:
-    std::string bindaddr;
-    ::timespec time_interval;
-    std::size_t maxConnections;
-public:
+    SignalMap signals;
+    const std::string bindaddr;
+    const std::size_t maxConnections;
+
     SessionSet sessions;
 };
 

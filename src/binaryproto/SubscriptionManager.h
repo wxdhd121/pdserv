@@ -21,27 +21,38 @@
 
 #ifndef BINARYPROTO_SUBSCRIPTIONMANAGER_H
 #define BINARYPROTO_SUBSCRIPTIONMANAGER_H
+
 #include "../SessionTask.h"
+
+#include <unordered_set>
 
 namespace PdServ
 {
     class Signal;
+    class Task;
 } // namespace PdServ
 
 
 namespace BinaryProto
 {
-class Server;
+class Session;
 
 class SubscriptionManager : public PdServ::SessionTask {
 
 public:
-    SubscriptionManager(Server *server, PdServ::Task const *task) : PdServ::SessionTask(task), server(server)
-    {}
+    SubscriptionManager(Session *session, PdServ::Task const *task);
+
+    void rxPdo();
 
     void newSignal(const PdServ::Signal*) override;
+    const std::unordered_set<const PdServ::Signal*> & getSignals() const
+    {
+        return signals;
+    }
+
 private:
-    Server *server;
+    Session *session;
+    std::unordered_set<const PdServ::Signal*> signals;
 };
 
 } // namespace BinaryProto

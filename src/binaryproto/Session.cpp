@@ -31,9 +31,22 @@
 
 static ::timespec TsAdd(const ::timespec &ts1, const ::timespec &ts2);
 
-BinaryProto::Session::Session(Server* s, net::TCPServer* tcp, size_t blocksize)
-    : net::TCPSession(tcp), PdServ::Session(s->main, s->log), server(s), tx_buffer(blocksize, 0)
+static std::unordered_set<const PdServ::Signal*> transformSignals(BinaryProto::Server::SignalMap const& signals)
 {
+    std::unordered_set<const PdServ::Signal*> ans;
+    ans.reserve(signals.size());
+    for (const auto& signal : signals)
+        ans.insert(signal.first);
+    return ans;
+}
+
+BinaryProto::Session::Session(Server* s, net::TCPServer* tcp)
+    : net::TCPSession(tcp), PdServ::Session(s->main, s->log), server(s),
+    pending_signals_(transformSignals(server->getSignals())),
+    managers_(this, server->getSignals()),
+    tx_buffer(server->blocksize, 0)
+{
+
     detach();
 }
 
@@ -42,12 +55,18 @@ BinaryProto::Session::~Session() = default;
 void BinaryProto::Session::initial()
 {
 
+    while(! pending_signals_.empty())
+    {
+        managers_.rxPdo();
+        sleep(50);
+    }
+
 }
 
 void BinaryProto::Session::final()
 {
     // make server forget us
-    server->sessions.remove(this);
+    server->removeSession(this);
     server = nullptr;
 }
 
@@ -58,8 +77,8 @@ void BinaryProto::Session::run()
     for(;;)
     {
         ::clock_gettime(used_clock, &next_timepoint);
-        next_timepoint = TsAdd(next_timepoint, server->getInverval());
-        server->signals.copyBuffer(tx_buffer);
+        next_timepoint = TsAdd(next_timepoint, server->time_interval);
+        managers_.rxPdo();
         writeData(tx_buffer.data(), tx_buffer.size());
 
         clock_nanosleep(used_clock, TIMER_ABSTIME, &next_timepoint, nullptr);
@@ -85,4 +104,31 @@ static ::timespec TsAdd(const ::timespec &ts1, const ::timespec &ts2)
 std::string BinaryProto::Session::localAddr(char sep) const
 {
     return server->getAddr(sep);
+}
+
+BinaryProto::Session::SubscriptionManagerMap::SubscriptionManagerMap(BinaryProto::Session * session, const std::unordered_map<const PdServ::Signal*, size_t> & signals)
+{
+    for (const auto signal : signals)
+    {
+        const auto m = managers_.find(signal.first->task);
+        if (m == managers_.end())
+            managers_[signal.first->task] = new SubscriptionManager(session, signal.first->task);
+        signal.first->subscribe(managers_[signal.first->task]);
+    }
+}
+
+void BinaryProto::Session::SubscriptionManagerMap::rxPdo()
+{
+    for (const auto& manager : managers_)
+        manager.second->rxPdo();
+}
+
+BinaryProto::Session::SubscriptionManagerMap::~SubscriptionManagerMap()
+{
+    for (const auto& manager : managers_)
+    {
+        for (const auto signal : manager.second->getSignals())
+            signal->unsubscribe(manager.second);
+        delete manager.second;
+    }
 }
