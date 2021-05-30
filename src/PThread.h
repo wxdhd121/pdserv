@@ -29,6 +29,17 @@
 namespace pthread {
 
     //////////////////////////////////////////////////////////////////////
+    class CancelationGuard
+    {
+        public:
+            CancelationGuard();
+            ~CancelationGuard();
+        private:
+            int old_state;
+    };
+
+
+    //////////////////////////////////////////////////////////////////////
     class RWLock {
         public:
             RWLock();

@@ -28,6 +28,16 @@
 
 using namespace pthread;
 
+CancelationGuard::CancelationGuard()
+{
+    pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &old_state);
+}
+
+CancelationGuard::~CancelationGuard()
+{
+    pthread_setcancelstate(old_state, nullptr);
+}
+
 ////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////
 RWLock::RWLock()
