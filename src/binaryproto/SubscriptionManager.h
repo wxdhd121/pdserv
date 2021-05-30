@@ -19,6 +19,8 @@
  *
  *****************************************************************************/
 
+#ifndef BINARYPROTO_SUBSCRIPTIONMANAGER_H
+#define BINARYPROTO_SUBSCRIPTIONMANAGER_H
 #include "../SessionTask.h"
 
 namespace PdServ
@@ -29,18 +31,19 @@ namespace PdServ
 
 namespace BinaryProto
 {
-class Session;
+class Server;
 
-class SubscriptionManager : PdServ::SessionTask {
+class SubscriptionManager : public PdServ::SessionTask {
 
 public:
-    SubscriptionManager(Session * session, PdServ::Task const *task) : PdServ::SessionTask(task), session(session)
+    SubscriptionManager(Server *server, PdServ::Task const *task) : PdServ::SessionTask(task), server(server)
     {}
 
-    void rxPdo(bool quiet);
     void newSignal(const PdServ::Signal*) override;
 private:
-    Session *session;
+    Server *server;
 };
 
 } // namespace BinaryProto
+
+#endif  // BINARYPROTO_SUBSCRIPTIONMANAGER_H

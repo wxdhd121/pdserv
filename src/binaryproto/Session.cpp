@@ -29,43 +29,38 @@
 #include "SubscriptionManager.h"
 #include "Server.h"
 
-::timespec TsAdd(const ::timespec *ts1, const ::timespec *ts2);
+static ::timespec TsAdd(const ::timespec &ts1, const ::timespec &ts2);
 
-BinaryProto::Session::Session(Server* s, net::TCPServer* tcp)
-    : net::TCPSession(tcp), PdServ::Session(s->main, s->log)
+BinaryProto::Session::Session(Server* s, net::TCPServer* tcp, size_t blocksize)
+    : net::TCPSession(tcp), PdServ::Session(s->main, s->log), server(s), tx_buffer(blocksize, 0)
 {
-    const auto tasks = s->main->getTasks();
-    subscription_managers.reserve(tasks.size());
-    for (auto task_ptr : tasks)
-    {
-        subscription_managers.emplace(new SubscriptionManager(this, task_ptr));
-    }
-
     detach();
 }
 
 BinaryProto::Session::~Session() = default;
 
+void BinaryProto::Session::initial()
+{
+
+}
+
 void BinaryProto::Session::final()
 {
-    if (auto s = server.load())
-    {
-        // make server forget us
-        s->sessions.remove(this);
-        server = nullptr;
-    }
+    // make server forget us
+    server->sessions.remove(this);
+    server = nullptr;
 }
 
 void BinaryProto::Session::run()
 {
     static constexpr clockid_t used_clock = CLOCK_MONOTONIC;
     ::timespec next_timepoint;
-    while(const auto s = server.load())
+    for(;;)
     {
         ::clock_gettime(used_clock, &next_timepoint);
-        next_timepoint = TsAdd(next_timepoint, s->getInverval());
-
-
+        next_timepoint = TsAdd(next_timepoint, server->getInverval());
+        server->signals.copyBuffer(tx_buffer);
+        writeData(tx_buffer.data(), tx_buffer.size());
 
         clock_nanosleep(used_clock, TIMER_ABSTIME, &next_timepoint, nullptr);
     }
@@ -89,5 +84,5 @@ static ::timespec TsAdd(const ::timespec &ts1, const ::timespec &ts2)
 
 std::string BinaryProto::Session::localAddr(char sep) const
 {
-    return server.load()->getAddr(sep);
+    return server->getAddr(sep);
 }

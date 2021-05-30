@@ -24,10 +24,15 @@
 
 
 #include <log4cplus/logger.h>
+#include <condition_variable>
 #include <memory>
 #include <mutex>
+#include <forward_list>
+#include <unordered_map>
 #include <unordered_set>
 #include <time.h>
+
+#include "SubscriptionManager.h"
 
 #include "../PThread.h"
 
@@ -67,10 +72,17 @@ class Server : public pthread::Thread
     class SessionSet
     {
         mutable std::mutex mutex;
+        mutable std::condition_variable shutdown_cv;
         std::unordered_set<Session*> sessions;
     public:
-        void add(std::unique_ptr<Session> session);
+        struct BackrefDeleter
+        {
+            void operator()(Server *);
+        };
+
         void remove(Session* session);
+
+        void add(std::unique_ptr<Session> session);
         std::size_t size() const
         {
             std::lock_guard<std::mutex> lock(mutex);
@@ -86,6 +98,38 @@ class Server : public pthread::Thread
         ~SessionSet();
     };
 
+    class SubscribedSignals
+    {
+    public:
+        struct SignalAttributes
+        {
+            size_t offset_in_bytes;
+            PdServ::SessionTask* task;
+        };
+
+        SubscribedSignals(Server *server, std::size_t blocksize, std::forward_list<std::string> names);
+        SubscribedSignals(SubscribedSignals const&) = delete;
+        SubscribedSignals& operator=(SubscribedSignals const&) = delete;
+        ~SubscribedSignals();
+
+        void rxPdo(const PdServ::Signal *signal);
+        void copyBuffer(std::vector<char>& out_buf) const
+        {
+            pthread::ReadLock lck(rwlock_);
+            out_buf = data_;
+        }
+        auto blocksize() const noexcept
+        {
+            return data_.size();
+        }
+
+        private:
+        mutable pthread::RWLock rwlock_;
+        std::vector<char> data_;
+        std::vector<SubscriptionManager> subscription_managers = {};
+        std::unordered_map<const PdServ::Signal*, SignalAttributes> map_;
+    };
+
     void parameterChanged(const PdServ::Parameter *mainParam,
         size_t offset, size_t count);
 
@@ -94,7 +138,12 @@ private:
     void initial() override;
     void run() override;
 
+    void subscribeSignals(std::forward_list<std::string> names);
+
     std::unique_ptr<net::TCPServer> server;
+public:
+    SubscribedSignals signals;
+private:
     std::string bindaddr;
     ::timespec time_interval;
     std::size_t maxConnections;

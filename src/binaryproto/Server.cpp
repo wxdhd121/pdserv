@@ -23,8 +23,48 @@
 
 #include <log4cplus/loggingmacros.h>
 
+#include <algorithm>
+#include <cstring>
+
 #include "Session.h"
+
+#include "../Main.h"
+#include "../Signal.h"
+#include "../Task.h"
 #include "../TCP.h"
+
+
+static std::forward_list<std::string> convertList(const PdServ::Config& config)
+{
+    std::forward_list<std::string> ans;
+    for(size_t n = 0; ; n++)
+    {
+        PdServ::Config i = config[n];
+        if (!i)
+            break;
+        ans.push_front(i.toString());
+    }
+    ans.reverse();
+    return ans;
+}
+
+static ::timespec ms_to_timespec(unsigned int msecs)
+{
+    ::timespec ans;
+    ans.tv_sec = msecs / 1000;
+    ans.tv_nsec = (msecs % 1000) * 1'000'000;
+    return ans;
+}
+
+BinaryProto::Server::Server(const PdServ::Main *main, const PdServ::Config &config)
+    : pthread::Thread(), log(log4cplus::Logger::getInstance(LOG4CPLUS_TEXT("binaryproto"))),
+    main(main), server(new net::TCPServer(5)),
+    signals(this, config["blocksize"].toUInt(), convertList(config["signals"])),
+    bindaddr(config["bindaddr"].toString()),
+    time_interval(ms_to_timespec(config["interval_in_ms"]))
+{
+    start();
+}
 
 BinaryProto::Server::~Server()
 {
@@ -46,7 +86,7 @@ void BinaryProto::Server::run()
         }
 
         try {
-            std::unique_ptr<BinaryProto::Session> session {new BinaryProto::Session(this, server.get())};
+            std::unique_ptr<BinaryProto::Session> session {new BinaryProto::Session(this, server.get(), signals.blocksize())};
             session->setSockOpt(SOL_SOCKET, SO_KEEPALIVE, 1);
             session->setSockOpt(SOL_TCP, TCP_KEEPIDLE, 300);
             sessions.add(std::move(session));
@@ -96,10 +136,54 @@ void BinaryProto::Server::initial()
     }
 }
 
-BinaryProto::Server::Server(const PdServ::Main *main, const PdServ::Config &config)
-    : log(log4cplus::Logger::getInstance(LOG4CPLUS_TEXT("binaryproto"))),
-    main(main), server(new net::TCPServer(5))
+BinaryProto::Server::SubscribedSignals::SubscribedSignals(BinaryProto::Server *server, size_t blocksize, std::forward_list<std::string> names)
+: data_(blocksize, 0)
 {
+    size_t offset_in_bytes = 0;
+    const auto tasks = server->main->getTasks();
+    subscription_managers.reserve(tasks.size());
+    {
+        size_t count = 0;
+        for(auto it = names.cbegin(); it != names.cend(); it++)
+            count++;
+        map_.reserve(count);
+    }
+    for(const auto task : tasks)
+    {
+        subscription_managers.emplace_back(server, task);
+        const auto current_task = &subscription_managers.back();
+        for (const auto available_signal : task->getSignals())
+        {
+            names.remove_if([&](const std::string& requested_signal)
+            {
+                if (available_signal->path != requested_signal)
+                    return false;
+                available_signal->subscribe(current_task);
+                map_.insert({available_signal,{offset_in_bytes, current_task}});
+                LOG4CPLUS_DEBUG(server->log, LOG4CPLUS_TEXT("Subscribed Signal ") +
+                    LOG4CPLUS_STRING_TO_TSTRING(available_signal->path) +
+                    LOG4CPLUS_TEXT(" at offset (bytes) ") << offset_in_bytes);
+                offset_in_bytes += available_signal->memSize;
+                return true;
+            });
+        }
+    }
+    if (names.begin() != names.end())
+    {
+        LOG4CPLUS_ERROR(server->log, LOG4CPLUS_TEXT("The following signals couldn't be subscribed:"));
+        for (const auto& name : names)
+            LOG4CPLUS_ERROR(server->log, LOG4CPLUS_TEXT("   ") << name);
+    }
+}
+
+void BinaryProto::Server::SubscribedSignals::rxPdo(const PdServ::Signal *signal)
+{
+    const auto attrs = map_.find(signal);
+    if (attrs == map_.end())
+        return;
+
+    pthread::WriteLock lck(rwlock_);
+    std::memcpy(data_.data() + attrs->second.offset_in_bytes, signal->getValue(attrs->second.task), signal->memSize);
 }
 
 void BinaryProto::Server::SessionSet::add(std::unique_ptr<BinaryProto::Session> session)
@@ -115,15 +199,25 @@ void BinaryProto::Server::SessionSet::remove(Session* session)
         return;
     std::lock_guard<std::mutex> lock(mutex);
     sessions.erase(session);
+    shutdown_cv.notify_all();
 }
 
 BinaryProto::Server::SessionSet::~SessionSet()
 {
-    std::lock_guard<std::mutex> lock(mutex);
+    pthread::CancelationGuard cancel_guard;
+    std::unique_lock<std::mutex> lock(mutex);
     for(auto session : sessions)
     {
-        session->terminateAndForgetServer();
+        session->terminate();
     }
+    while(!sessions.empty())
+        shutdown_cv.wait(lock);
+}
+
+BinaryProto::Server::SubscribedSignals::~SubscribedSignals()
+{
+    for (const auto signaltask : map_)
+        signaltask.first->unsubscribe(signaltask.second.task);
 }
 
 std::string BinaryProto::Server::getAddr(char sep) const

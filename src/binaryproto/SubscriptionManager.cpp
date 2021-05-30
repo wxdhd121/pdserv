@@ -21,15 +21,12 @@
 
 #include "SubscriptionManager.h"
 
-#include "Subscription.h"
 #include "../Signal.h"
 
+#include "Server.h"
 
-void BinaryProto::SubscriptionManager::rxPdo(bool quiet)
+
+void BinaryProto::SubscriptionManager::newSignal(const PdServ::Signal* signal)
 {
-
-}
-void BinaryProto::SubscriptionManager::newSignal(const PdServ::Signal*)
-{
-
+    server->signals.rxPdo(signal);
 }

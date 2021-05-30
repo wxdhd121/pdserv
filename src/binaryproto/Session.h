@@ -23,9 +23,9 @@
 #define BINARYPROTO_SESSION_H
 
 #include <time.h>
-#include <atomic>
 #include <unordered_set>
 #include <memory>
+#include <vector>
 
 #include "../Session.h"
 #include "../PThread.h"
@@ -41,14 +41,8 @@ class Session:
     public PdServ::Session
 {
 public:
-    Session(Server* s, net::TCPServer* tcp);
+    Session(Server* s, net::TCPServer* tcp, size_t blocksize);
     ~Session();
-
-    void terminateAndForgetServer()
-    {
-        server = nullptr;
-        terminate();
-    }
 
 private:
     void initial() override;
@@ -71,8 +65,8 @@ private:
     }
     std::string localAddr(char sep) const override;
 
-    std::atomic<Server*> server;
-    std::unordered_set<std::unique_ptr<SubscriptionManager>> subscription_managers;
+    Server* server;
+    std::vector<char> tx_buffer;
 };
 
 } // namespace BinaryProto
