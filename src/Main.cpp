@@ -289,6 +289,7 @@ void Main::startServers()
 void Main::stopServers()
 {
     delete msrproto;
+    binaryproto.reset();
 
     savePersistent();
 

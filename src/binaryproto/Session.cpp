@@ -79,7 +79,8 @@ void BinaryProto::Session::run()
         ::clock_gettime(used_clock, &next_timepoint);
         next_timepoint = TsAdd(next_timepoint, server->time_interval);
         managers_.rxPdo();
-        writeData(tx_buffer.data(), tx_buffer.size());
+        if (writeData(tx_buffer.data(), tx_buffer.size()) < 0)
+            break;
 
         clock_nanosleep(used_clock, TIMER_ABSTIME, &next_timepoint, nullptr);
     }
