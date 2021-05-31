@@ -89,9 +89,10 @@ class Server : public pthread::Thread
         ~SessionSet();
     };
 
-    using SignalMap = std::unordered_map<const PdServ::Signal*, std::size_t>;
+    /// \brief Mapping of Signals and their offset in the binary block.
+    using SignalOffsetMap = std::unordered_map<const PdServ::Signal*, std::size_t>;
 
-    const SignalMap & getSignals() const
+    const SignalOffsetMap & getSignals() const
     {
         return signals;
     }
@@ -110,7 +111,7 @@ private:
     bool findAndAddSignal(const std::string& path, size_t & offset_in_bytes, const std::list<const PdServ::Task*>& tasks);
 
     std::unique_ptr<net::TCPServer> server;
-    SignalMap signals;
+    SignalOffsetMap signals;
     const std::string bindaddr;
     const std::size_t maxConnections;
 

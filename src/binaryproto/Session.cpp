@@ -31,7 +31,7 @@
 
 static ::timespec TsAdd(const ::timespec &ts1, const ::timespec &ts2);
 
-static std::unordered_set<const PdServ::Signal*> transformSignals(BinaryProto::Server::SignalMap const& signals)
+static std::unordered_set<const PdServ::Signal*> transformSignals(BinaryProto::Server::SignalOffsetMap const& signals)
 {
     std::unordered_set<const PdServ::Signal*> ans;
     ans.reserve(signals.size());
