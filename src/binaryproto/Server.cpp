@@ -107,6 +107,8 @@ BinaryProto::Server::~Server()
 
 void BinaryProto::Server::run()
 {
+    if (!server)
+        return;
     while (server->isPendingConnection()) {
 
         if (maxConnections > 0 and sessions.size() == maxConnections) {
@@ -128,9 +130,6 @@ void BinaryProto::Server::run()
                     LOG4CPLUS_TEXT("Socket failure: ")
                     << LOG4CPLUS_STRING_TO_TSTRING(s));
         }
-
-
-
     }
 }
 
@@ -150,7 +149,7 @@ void BinaryProto::Server::initial()
         port = bindaddr.substr(colon+1);
     }
 
-    bool listen_ans;
+    bool listen_ans = false;
     try {
         listen_ans = server->listenTo(interface, port);
     } catch (std::string const& s) {
@@ -166,6 +165,7 @@ void BinaryProto::Server::initial()
         LOG4CPLUS_ERROR(log,
                 LOG4CPLUS_TEXT("Port ") << LOG4CPLUS_STRING_TO_TSTRING(port)
                 << LOG4CPLUS_TEXT(" is busy."));
+        server.reset();
     }
 }
 
