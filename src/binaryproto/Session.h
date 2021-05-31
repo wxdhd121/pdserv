@@ -60,6 +60,7 @@ public:
     {
     public:
         SubscriptionManagerMap(Session * session, const std::unordered_map<const PdServ::Signal*, size_t> & signals);
+        // disable copying and moving
         SubscriptionManagerMap(SubscriptionManagerMap&&) = delete;
         SubscriptionManagerMap(SubscriptionManagerMap const&) = delete;
         ~SubscriptionManagerMap();

@@ -46,7 +46,6 @@ BinaryProto::Session::Session(Server* s, net::TCPServer* tcp)
     managers_(this, server->getSignals()),
     tx_buffer(server->blocksize, 0)
 {
-
     detach();
 }
 
@@ -54,13 +53,11 @@ BinaryProto::Session::~Session() = default;
 
 void BinaryProto::Session::initial()
 {
-
     while(! pending_signals_.empty())
     {
         managers_.rxPdo();
         sleep(50);
     }
-
 }
 
 void BinaryProto::Session::final()
@@ -111,10 +108,10 @@ BinaryProto::Session::SubscriptionManagerMap::SubscriptionManagerMap(BinaryProto
 {
     for (const auto signal : signals)
     {
-        const auto m = managers_.find(signal.first->task);
-        if (m == managers_.end())
-            managers_[signal.first->task] = new SubscriptionManager(session, signal.first->task);
-        signal.first->subscribe(managers_[signal.first->task]);
+        auto& manager = managers_[signal.first->task];
+        if (!manager)
+            manager = new SubscriptionManager(session, signal.first->task);
+        signal.first->subscribe(manager);
     }
 }
 

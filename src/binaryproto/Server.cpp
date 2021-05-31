@@ -193,6 +193,7 @@ BinaryProto::Server::SessionSet::~SessionSet()
     {
         session->terminate();
     }
+    // releases the mutex temporarily while waiting
     while(!sessions.empty())
         shutdown_cv.wait(lock);
 }

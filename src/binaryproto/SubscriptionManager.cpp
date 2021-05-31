@@ -36,8 +36,7 @@ BinaryProto::SubscriptionManager::SubscriptionManager(BinaryProto::Session *sess
     const ::timespec *taskTime = nullptr;
     const PdServ::TaskStatistics *taskStatistics = nullptr;
 
-    task->rxPdo(this, &taskTime, &taskStatistics);
-    task->rxPdo(this, &taskTime, &taskStatistics);
+    while(task->rxPdo(this, &taskTime, &taskStatistics));
 }
 
 void BinaryProto::SubscriptionManager::rxPdo()

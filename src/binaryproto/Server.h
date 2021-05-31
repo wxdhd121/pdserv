@@ -62,7 +62,9 @@ class Server : public pthread::Thread
     const size_t blocksize;
     const ::timespec time_interval;
 
-    /// \brief Thread-Safe container for Sessions, which deregister themselves.
+    /** \brief Thread-Safe container for Sessions,
+     * which deregister themselves at the end of their lifetime.
+     */
     class SessionSet
     {
         mutable std::mutex mutex;
