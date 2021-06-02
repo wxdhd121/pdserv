@@ -55,7 +55,7 @@ class BinaryPacketClient:
 
 
 if __name__ == "__main__":
-    config = [ ("Value1", "l"), ("Value3", "H") ]
-    b = BinaryPacketClient("127.0.0.1", 2010, 20, config)
+    config = [ ("Var1", "c"), ("Var2", "d") ]
+    b = BinaryPacketClient("127.0.0.1", 2010, 32, config)
     for data in b.do_read():
         print(data)
