@@ -27,23 +27,25 @@
 #include <cc++/thread.h>
 
 namespace PdServ {
+namespace impl {
     class Main;
-}
 
 namespace EtlProto {
 
 class Server:public ost::Thread {
     public:
-        Server(PdServ::Main *main);
+        Server(PdServ::impl::Main *main);
         ~Server();
 
     private:
 
-        PdServ::Main * const main;
+        PdServ::impl::Main * const main;
 
         void run();
 
 };
 
-}
+}  // namespace EtlProto
+}  // namespace impl
+}  // namespace PdServ
 #endif //ETLSERVER_H

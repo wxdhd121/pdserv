@@ -31,9 +31,9 @@
 #include <memory>
 
 namespace PdServ {
+namespace impl {
     class Task;
     struct TaskStatistics;
-}
 
 namespace MsrProto {
 
@@ -41,9 +41,9 @@ class Channel;
 class Subscription;
 class Session;
 
-class SubscriptionManager: public PdServ::SessionTask {
+class SubscriptionManager: public PdServ::impl::SessionTask {
     public:
-        SubscriptionManager(Session *session, const PdServ::Task*);
+        SubscriptionManager(Session *session, const PdServ::impl::Task*);
         ~SubscriptionManager();
 
         Session * const session;
@@ -59,11 +59,11 @@ class SubscriptionManager: public PdServ::SessionTask {
         void sync();
 
         const struct timespec *taskTime;
-        const PdServ::TaskStatistics *taskStatistics;
+        const PdServ::impl::TaskStatistics *taskStatistics;
 
     private:
         static struct timespec dummyTime;
-        static PdServ::TaskStatistics dummyTaskStatistics;
+        static PdServ::impl::TaskStatistics dummyTaskStatistics;
 
         // Here is a map of all subscribed channels. Organization:
         // signalSubscriptionMap
@@ -74,7 +74,7 @@ class SubscriptionManager: public PdServ::SessionTask {
         typedef std::map<size_t, Subscription*> SubscriptionGroup;
         typedef std::map<const Channel*, SubscriptionGroup>
             ChannelSubscriptionMap;
-        typedef std::map<const PdServ::Signal*, ChannelSubscriptionMap>
+        typedef std::map<const PdServ::impl::Signal*, ChannelSubscriptionMap>
             SignalSubscriptionMap;
         SignalSubscriptionMap signalSubscriptionMap;
 
@@ -106,13 +106,16 @@ class SubscriptionManager: public PdServ::SessionTask {
         typedef std::map<size_t, DecimationGroup> ActiveSignals;
         ActiveSignals activeSignals;
 
-        std::set<const PdServ::Signal*> activeSignalSet;
+        std::set<const PdServ::impl::Signal*> activeSignalSet;
 
         void remove(Subscription *s, size_t group);
 
-        // Reimplemented from PdServ::SessionTask
-        void newSignal( const PdServ::Signal *);
+        // Reimplemented from PdServ::impl::SessionTask
+        void newSignal( const PdServ::impl::Signal *);
 };
 
-}
+
+}  // namespace MsrProto
+}  // namespace impl
+}  // namespace PdServ
 #endif //SUBSCRIPTIONMANAGER_H

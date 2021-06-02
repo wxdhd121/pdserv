@@ -24,7 +24,7 @@
 #include "Signal.h"
 #include "Task.h"
 
-using namespace PdServ;
+using namespace PdServ::impl;
 
 //////////////////////////////////////////////////////////////////////
 Signal::Signal(

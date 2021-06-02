@@ -30,20 +30,22 @@
 #include "../Main.h"
 #include "../Event.h"
 
-struct EventData;
 
 namespace PdServ {
+namespace impl {
     class Signal;
     class DataType;
-}
 
+namespace lib {
+
+struct EventData;
 class Parameter;
 class Session;
 class Signal;
 class Event;
 class Task;
 
-class Main: public PdServ::Main, public pthread::Thread {
+class Main: public PdServ::impl::Main, public pthread::Thread {
     public:
         Main( const char *name, const char *version,
                 int (*gettime)(struct timespec*));
@@ -54,16 +56,16 @@ class Main: public PdServ::Main, public pthread::Thread {
 
         Task* addTask(double sampleTime, const char *name);
 
-        Event* addEvent(const char *path, 
+        Event* addEvent(const char *path,
                 size_t nelem, const char * const *messages);
         void setEvent(const Event* event, size_t element,
-                PdServ::Event::Priority prio, const timespec* t);
+                PdServ::impl::Event::Priority prio, const timespec* t);
         void resetEvent(const Event* event, size_t element, const timespec* t);
 
         void setParameterWriteLock(
                 void(*fn)(int state, void* priv_data), void* priv_data);
         Parameter* addParameter( const char *path,
-                unsigned int mode, const PdServ::DataType& datatype,
+                unsigned int mode, const PdServ::impl::DataType& datatype,
                 void *addr, size_t n, const size_t *dim);
 
         int getValue(const Signal* s, void* dst, struct timespec* time);
@@ -93,7 +95,7 @@ class Main: public PdServ::Main, public pthread::Thread {
 
         int pid;
         std::string configFile;
-        PdServ::Config m_config;
+        PdServ::impl::Config m_config;
 
         size_t shmem_len = 0;
         void *shmem = nullptr;
@@ -119,28 +121,28 @@ class Main: public PdServ::Main, public pthread::Thread {
 
         int readConfiguration();
 
-        // Reimplemented from PdServ::Main
+        // Reimplemented from PdServ::impl::Main
         int prefork_init();
         int postfork_rt_setup();
         int postfork_nrt_setup();
         // can throw RtProcessExited
         void postfork_nrt_subscribe_persistent_signals();
         int gettime(struct timespec *) const;
-        std::list<const PdServ::Task*> getTasks() const;
-        std::list<const PdServ::Event*> getEvents() const;
-        std::list<const PdServ::Parameter*> getParameters() const;
-        void prepare(PdServ::Session *session) const;
-        void cleanup(const PdServ::Session *session) const;
-        const PdServ::Event *getNextEvent(const PdServ::Session* session,
+        std::list<const PdServ::impl::Task*> getTasks() const;
+        std::list<const PdServ::impl::Event*> getEvents() const;
+        std::list<const PdServ::impl::Parameter*> getParameters() const;
+        void prepare(PdServ::impl::Session *session) const;
+        void cleanup(const PdServ::impl::Session *session) const;
+        const PdServ::impl::Event *getNextEvent(const PdServ::impl::Session* session,
                 size_t *index, bool *state, struct timespec *t) const;
-        void initializeParameter(PdServ::Parameter* p,
+        void initializeParameter(PdServ::impl::Parameter* p,
                 const char* data, const struct timespec* mtime,
-                const PdServ::Signal* s);
-        bool getPersistentSignalValue(const PdServ::Signal *s,
+                const PdServ::impl::Signal* s);
+        bool getPersistentSignalValue(const PdServ::impl::Signal *s,
                 char* buf, struct timespec* time);
-        PdServ::Parameter* findParameter(const std::string& path) const;
-        PdServ::Config config(const char*) const;
-        int setValue(const PdServ::ProcessParameter* p,
+        PdServ::impl::Parameter* findParameter(const std::string& path) const;
+        PdServ::impl::Config config(const char*) const;
+        int setValue(const PdServ::impl::ProcessParameter* p,
                 const char* buf, size_t offset, size_t count,
                 const char** value, const struct timespec**);
 
@@ -149,4 +151,7 @@ class Main: public PdServ::Main, public pthread::Thread {
         void final();
 };
 
+}  // namespace lib
+}  // namespace impl
+}  // namespace PdServ
 #endif // LIB_MAIN_H

@@ -28,6 +28,9 @@
 #include <cstring>
 #include <algorithm>
 
+using PdServ::impl::datum_string;
+using PdServ::impl::TlsSessionDB;
+
 /////////////////////////////////////////////////////////////////////////////
 static unsigned char hexchar(char c)
 {

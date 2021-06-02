@@ -108,7 +108,7 @@ int kill_daemon()
         }
     }
     else {
-        std::cerr << "Failed to read pid from " 
+        std::cerr << "Failed to read pid from "
             << daemon_pid_file_proc_default()
             << std::endl;
         daemon_pid_file_remove();
@@ -159,7 +159,7 @@ void parse_command_line (int argc, char **argv)
 }
 
 /////////////////////////////////////////////////////////////////////////////
-int serve(const std::string& file, const PdServ::Config& config,
+int serve(const std::string& file, const PdServ::impl::Config& config,
         int mainfd)
 {
     struct app_properties app_properties;
@@ -222,7 +222,7 @@ out:
 /////////////////////////////////////////////////////////////////////////////
 int main(int argc, char **argv)
 {
-    PdServ::Config config;
+    PdServ::impl::Config config;
     pid_t pid;
     int sigfd, maxfd, rv, etl_main;
     log4cplus::Logger log = log4cplus::Logger::getRoot();

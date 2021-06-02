@@ -36,10 +36,11 @@
 //#include "rtlab/etl_data_info.h"
 
 namespace PdServ {
+namespace impl {
     class Main;
     class Signal;
     class Variable;
-}
+
 
 namespace EtlProto {
 
@@ -98,5 +99,8 @@ class Session: public ost::SocketPort, private std::streambuf {
         void disconnect();
 };
 
-}
+}  // namespace EtlProto
+}  // namespace impl
+}  // namespace PdServ
+
 #endif //ETLSESSION

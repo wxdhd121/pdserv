@@ -29,6 +29,7 @@
 #include <yaml.h>
 
 namespace PdServ {
+namespace impl {
 
 class Config {
     public:
@@ -75,5 +76,6 @@ inline Config Config::operator[](char *key) const {
     return operator[](static_cast<const char *>(key));
 }
 
-};
+}  // namespace impl
+}  // namespace PdServ
 #endif // CONFIGFILE_H

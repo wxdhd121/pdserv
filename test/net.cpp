@@ -6,12 +6,14 @@
 #include "../src/Debug.h"
 #include "../src/TCP.h"
 
-using namespace std;
+using std::cout;
+using std::cerr;
+using std::endl;
 
-typedef pthread::AtomicCounter<int> Counter;
+typedef PdServ::impl::pthread::AtomicCounter<int> Counter;
 
-struct session: net::TCPSession {
-    session(net::TCPServer *server, Counter &c):
+struct session: PdServ::impl::net::TCPSession {
+    session(PdServ::impl::net::TCPServer *server, Counter &c):
         TCPSession(server), counter(c) {
         ++counter;
         detach();
@@ -56,7 +58,7 @@ int main(int argc, char **argv)
     if (argc < 3)
         return 0;
 
-    net::TCPServer server(5);
+    PdServ::impl::net::TCPServer server(5);
     try {
         if (!server.listenTo(argv[1], argv[2]))
             return 0;
@@ -93,7 +95,7 @@ int main(int argc, char **argv)
                 timersub(&timerconnectqueue.back(),
                         &timerconnectqueue.front(),
                         &time);
-                pthread::Thread::sleep(
+                PdServ::impl::pthread::Thread::sleep(
                         time.tv_sec * 1000 + time.tv_usec/1000);
             }
         }
@@ -105,5 +107,3 @@ int main(int argc, char **argv)
 
     return 0;
 }
-
-

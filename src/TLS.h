@@ -31,6 +31,9 @@
 #include <gnutls/x509.h>
 #include "PThread.h"
 
+namespace PdServ {
+namespace impl {
+
 // Maximum count of TLS session memory
 #define TLS_DB_SIZE 100
 
@@ -66,5 +69,8 @@ class TlsSessionDB {
 
         std::list<map_type::iterator> list;
 };
+
+}  // namespace impl
+}  // namespace PdServ
 
 #endif //TLS_H

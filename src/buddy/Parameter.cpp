@@ -28,7 +28,7 @@
 //////////////////////////////////////////////////////////////////////
 Parameter::Parameter( Main *main, char *parameterData,
         const SignalInfo &si):
-    PdServ::ProcessParameter(main, &valueBuf, &mtime,
+    PdServ::impl::ProcessParameter(main, &valueBuf, &mtime,
             si.path(), 0x666, si.dataType(), si.ndim(), si.getDim()),
     valueBuf(parameterData),
     main(main)

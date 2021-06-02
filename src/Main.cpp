@@ -74,7 +74,7 @@
 log4cplus::Logger tlsLogger;
 #endif
 
-using namespace PdServ;
+using namespace PdServ::impl;
 
 /////////////////////////////////////////////////////////////////////////////
 inline bool operator== (const struct timespec& t1, const struct timespec& t2)
@@ -96,7 +96,7 @@ inline bool operator! (const struct timespec& t)
 
 /////////////////////////////////////////////////////////////////////////////
 struct Main::EventInstance {
-    const PdServ::Event* event;
+    const Event* event;
     size_t index;
     Event::Priority priority;
     uint32_t seqNo;
@@ -327,7 +327,7 @@ int Main::setValue(const ProcessParameter* p, const Session* /*session*/,
 
     // Save persistent parameter
     if (persistent) {
-        PdServ::Database(persistentLog,
+        Database(persistentLog,
                 persistentConfig["database"].toString())
             .save(p, data, time);
 
@@ -368,7 +368,7 @@ unsigned int Main::setupPersistent()
         return 0;
 
     // Get variable list
-    PdServ::Config varList(persistentConfig["variables"]);
+    Config varList(persistentConfig["variables"]);
     if (!varList[size_t(0)]) {
         LOG4CPLUS_INFO_STR(persistentLog,
                 LOG4CPLUS_TEXT("Persistent variable list is empty"));
@@ -398,10 +398,10 @@ unsigned int Main::setupPersistent()
     TaskList task = getTasks();
     for (TaskList::iterator it = task.begin();
             it != task.end(); ++it) {
-        typedef std::list<const PdServ::Signal*> SignalList;
+        typedef std::list<const Signal*> SignalList;
 
         SignalList signals =
-            static_cast<const PdServ::Task*>(*it)->getSignals();
+            static_cast<const Task*>(*it)->getSignals();
 
         for (SignalList::iterator it = signals.begin();
                 it != signals.end(); ++it)
@@ -421,7 +421,7 @@ unsigned int Main::setupPersistent()
     //     - parameter: /path/to/integrator/offset
     //       signal: "/path/to/integrator"
     for (size_t i = 0; varList[i]; ++i) {
-        const PdServ::Config& item = varList[i];
+        const Config& item = varList[i];
         Parameter* param;
         const Signal* signal = 0;
 
@@ -544,7 +544,7 @@ void Main::savePersistent()
             LOG4CPLUS_TEXT("Saving persistent parameters"));
 
     // Open database and return if there are problems
-    PdServ::Database db(persistentLog,
+    Database db(persistentLog,
             persistentConfig["database"].toString());
     if (!db)
         return;
@@ -643,22 +643,22 @@ void Main::newEvent(const Event* event,
 
     log4cplus::LogLevel log_prio;
     switch (priority) {
-        case PdServ::Event::Emergency:
-        case PdServ::Event::Alert:
-        case PdServ::Event::Critical:
+        case Event::Emergency:
+        case Event::Alert:
+        case Event::Critical:
             log_prio = log4cplus::FATAL_LOG_LEVEL;
             break;
-        case PdServ::Event::Error:
+        case Event::Error:
             log_prio = log4cplus::ERROR_LOG_LEVEL;
             break;
-        case PdServ::Event::Warning:
+        case Event::Warning:
             log_prio = log4cplus::WARN_LOG_LEVEL;
             break;
-        case PdServ::Event::Notice:
-        case PdServ::Event::Info:
+        case Event::Notice:
+        case Event::Info:
             log_prio = log4cplus::INFO_LOG_LEVEL;
             break;
-        case PdServ::Event::Debug:
+        case Event::Debug:
         default:
             log_prio = log4cplus::DEBUG_LOG_LEVEL;
             break;

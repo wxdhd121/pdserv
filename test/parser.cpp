@@ -33,7 +33,7 @@ using std::cout;
 using std::cerr;
 using std::endl;
 
-using namespace MsrProto;
+using namespace PdServ::impl::MsrProto;
 
 #include <algorithm>
 
@@ -72,7 +72,7 @@ int main(int , const char *[])
     assert(!inbuf);
 
     buffer << "<>";
-    do { 
+    do {
         assert(!inbuf);
         inbuf.read(buffer.rdbuf());
     } while (buffer.rdbuf()->in_avail());
@@ -213,18 +213,18 @@ int main(int , const char *[])
     assert(!inbuf);
 
     buffer << " lkj <wrong/ >\n<correct /> <right> lkjs dfkl";
-    do { 
+    do {
         assert(buffer.rdbuf()->in_avail());
         inbuf.read(buffer.rdbuf());
     } while (!inbuf);
     assert(!strcmp(inbuf.tag(), "correct"));
     assert(!inbuf);
-    do { 
+    do {
         assert(buffer.rdbuf()->in_avail());
         inbuf.read(buffer.rdbuf());
     } while (!inbuf);
     assert(!strcmp(inbuf.tag(), "right"));
-    do { 
+    do {
         assert(!inbuf);
         inbuf.read(buffer.rdbuf());
     } while (buffer.rdbuf()->in_avail());
@@ -256,7 +256,7 @@ int main(int , const char *[])
 
     buffer
         << "<tag with=no-quot/>attr and=\"quo\\\"ted /> > &quot; &apos;\" />";
-    do { 
+    do {
         assert(buffer.rdbuf()->in_avail());
         inbuf.read(buffer.rdbuf());
     } while (!inbuf);
@@ -265,13 +265,13 @@ int main(int , const char *[])
     assert(inbuf.find("with", &s));
     assert(!strcmp(s, "no-quot/"));
     assert(!inbuf);
-    do { 
+    do {
         inbuf.read(buffer.rdbuf());
         assert(!inbuf);
     } while ( buffer.rdbuf()->in_avail());
 
     buffer << "<with=no-quot-attr and=\"quoted /> > &quot; &apos;\" />";
-    do { 
+    do {
         assert(buffer.rdbuf()->in_avail());
         inbuf.read(buffer.rdbuf());
     } while (!inbuf);
@@ -286,7 +286,7 @@ int main(int , const char *[])
     buffer.chunk = 1;
     buffer << "<rk index=23 path=/path/to/var>"
         << "<rp index=\"23\" path=\"/path/to/v/\"/>";
-    do { 
+    do {
         assert(buffer.rdbuf()->in_avail());
         inbuf.read(buffer.rdbuf());
     } while (!inbuf);
@@ -294,7 +294,7 @@ int main(int , const char *[])
     assert(inbuf.find("path", &s));
     assert(!strcmp(s, "/path/to/var"));
     assert(!inbuf);
-    do { 
+    do {
         assert(buffer.rdbuf()->in_avail());
         inbuf.read(buffer.rdbuf());
     } while (!inbuf);

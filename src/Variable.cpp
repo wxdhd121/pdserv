@@ -25,7 +25,7 @@
 
 #include <stdint.h>
 
-using namespace PdServ;
+using namespace PdServ::impl;
 
 //////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////
@@ -52,18 +52,18 @@ Variable::~Variable()
 //     dtype.print(os, data, dim.nelem
 //     if (!nelem)
 //         nelem = 1;
-// 
+//
 //     char delim = '\0';
-// 
+//
 //     log_debug("%s = %zu %zu", path.c_str(), dim.nelem, nelem);
 //     while (nelem--) {
-// 
+//
 //         if (delim)
 //             os << delim;
 //         delim = ';';
-// 
+//
 //         dtype.print(os, data, 1); //dim.nelem);
-// 
+//
 //         data += memSize;
 //     }
 // }

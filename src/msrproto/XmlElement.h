@@ -30,6 +30,8 @@
 #include <ostream>
 #include <string>
 
+namespace PdServ {
+namespace impl {
 namespace MsrProto {
 
 class Variable;
@@ -92,6 +94,8 @@ std::ostream& XmlElement::Attribute::operator<<(T const& val)
     return os;
 }
 
-}
+}  // namespace MsrProto
+}  // namespace impl
+}  // namespace PdServ
 
 #endif // XMLDOC_H

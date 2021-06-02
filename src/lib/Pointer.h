@@ -24,6 +24,10 @@
 #ifndef LIB_POINTER_H
 #define LIB_POINTER_H
 
+namespace PdServ {
+namespace impl {
+namespace lib {
+
 /////////////////////////////////////////////////////////////////////////////
 template<class T>
 inline T* ptr_align(void *p)
@@ -38,5 +42,8 @@ inline size_t ptr_align(size_t len)
     const size_t mask = sizeof(void*) - 1;
     return (len + mask) & ~mask;
 }
+}  // namespace lib
+}  // namespace impl
+}  // namespace PdServ
 
 #endif // LIB_POINTER_H

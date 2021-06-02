@@ -29,6 +29,7 @@
 #include <stdint.h>
 
 namespace PdServ {
+namespace impl {
 
 class Event {
     public:
@@ -57,6 +58,6 @@ struct EventData {
     struct timespec time;
 };
 
-}
-
+}  // namespace impl
+}  // namespace PdServ
 #endif //EVENT_H

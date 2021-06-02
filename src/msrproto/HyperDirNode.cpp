@@ -27,7 +27,7 @@
 #include "HyperDirNode.h"
 #include "../Debug.h"
 
-using namespace MsrProto;
+using namespace PdServ::impl::MsrProto;
 
 /////////////////////////////////////////////////////////////////////////////
 HyperDirNode::HyperDirNode(DirectoryNode* parent, const std::string* name):

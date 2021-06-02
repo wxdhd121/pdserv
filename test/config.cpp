@@ -24,11 +24,12 @@
 #include <iostream>
 #include "../src/Config.h"
 
-using namespace std;
+using std::endl;
+using std::cout;
 
 int main(int argc, char **argv)
 {
-    PdServ::Config conf;
+    PdServ::impl::Config conf;
 
     if (argc > 1) {
         const char *err = conf.load(argv[1]);
@@ -38,7 +39,7 @@ int main(int argc, char **argv)
         }
     }
 
-    PdServ::Config c(conf["lan"]);
+    PdServ::impl::Config c(conf["lan"]);
     cout << (int)conf["lan"] << endl;
     cout << (int)conf["lan"]["msr"]["port"] << endl;
 

@@ -29,6 +29,8 @@
 #include <string>
 #include <cstddef>
 
+namespace PdServ {
+namespace impl {
 namespace MsrProto {
 
 class Attr {
@@ -60,5 +62,8 @@ class Attr {
         typedef std::multimap<size_t,AttrPtrs> AttrMap;
         AttrMap attrMap;
 };
-}
+
+}  // namespace MsrProto
+}  // namespace impl
+}  // namespace PdServ
 #endif //MSRATTRIBUTE_H

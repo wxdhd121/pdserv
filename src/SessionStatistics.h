@@ -28,6 +28,7 @@
 #include <string>
 
 namespace PdServ {
+namespace impl {
 
 struct SessionStatistics {
     std::string remote;
@@ -37,5 +38,6 @@ struct SessionStatistics {
     struct timespec connectedTime;
 };
 
-}
+}  // namespace impl
+}  // namespace PdServ
 #endif // SESSIONSTATISTICS_H

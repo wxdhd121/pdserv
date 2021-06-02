@@ -25,13 +25,13 @@
 #include "Event.h"
 #include "XmlElement.h"
 
-using namespace MsrProto;
+using namespace PdServ::impl::MsrProto;
 
 /////////////////////////////////////////////////////////////////////////////
-bool Event::toXml(Session* session, const PdServ::EventData& eventData,
+bool Event::toXml(Session* session, const PdServ::impl::EventData& eventData,
         XmlElement* parent)
 {
-    const PdServ::Event* event = eventData.event;
+    const PdServ::impl::Event* event = eventData.event;
 
     if (event) {
         const char* tag =
@@ -57,23 +57,23 @@ bool Event::toXml(Session* session, const PdServ::EventData& eventData,
 }
 
 /////////////////////////////////////////////////////////////////////////////
-const char *Event::getTagName(PdServ::Event::Priority priority)
+const char *Event::getTagName(PdServ::impl::Event::Priority priority)
 {
-    struct Map: std::map<PdServ::Event::Priority, const char*> {
+    struct Map: std::map<PdServ::impl::Event::Priority, const char*> {
         Map() {
             const char* crit_error = "crit_error";
             const char* error = "error";
             const char* warn = "warn";
             const char* info = "info";
 
-            insert(std::make_pair(PdServ::Event::Emergency, crit_error));
-            insert(std::make_pair(PdServ::Event::Alert,    crit_error));
-            insert(std::make_pair(PdServ::Event::Critical, crit_error));
-            insert(std::make_pair(PdServ::Event::Error,    error));
-            insert(std::make_pair(PdServ::Event::Warning,  warn));
-            insert(std::make_pair(PdServ::Event::Notice,   info));
-            insert(std::make_pair(PdServ::Event::Info,     info));
-            insert(std::make_pair(PdServ::Event::Debug,    info));
+            insert(std::make_pair(PdServ::impl::Event::Emergency, crit_error));
+            insert(std::make_pair(PdServ::impl::Event::Alert,    crit_error));
+            insert(std::make_pair(PdServ::impl::Event::Critical, crit_error));
+            insert(std::make_pair(PdServ::impl::Event::Error,    error));
+            insert(std::make_pair(PdServ::impl::Event::Warning,  warn));
+            insert(std::make_pair(PdServ::impl::Event::Notice,   info));
+            insert(std::make_pair(PdServ::impl::Event::Info,     info));
+            insert(std::make_pair(PdServ::impl::Event::Debug,    info));
         }
     };
 
@@ -84,18 +84,18 @@ const char *Event::getTagName(PdServ::Event::Priority priority)
 }
 
 /////////////////////////////////////////////////////////////////////////////
-const char *Event::getPrioStr(PdServ::Event::Priority priority)
+const char *Event::getPrioStr(PdServ::impl::Event::Priority priority)
 {
-    struct Map: std::map<PdServ::Event::Priority, const char*> {
+    struct Map: std::map<PdServ::impl::Event::Priority, const char*> {
         Map() {
-            insert(std::make_pair(PdServ::Event::Emergency, "emergency"));
-            insert(std::make_pair(PdServ::Event::Alert,    "alert"));
-            insert(std::make_pair(PdServ::Event::Critical, "critical"));
-            insert(std::make_pair(PdServ::Event::Error,    "error"));
-            insert(std::make_pair(PdServ::Event::Warning,  "warning"));
-            insert(std::make_pair(PdServ::Event::Notice,   "notice"));
-            insert(std::make_pair(PdServ::Event::Info,     "info"));
-            insert(std::make_pair(PdServ::Event::Debug,    "debug"));
+            insert(std::make_pair(PdServ::impl::Event::Emergency, "emergency"));
+            insert(std::make_pair(PdServ::impl::Event::Alert,    "alert"));
+            insert(std::make_pair(PdServ::impl::Event::Critical, "critical"));
+            insert(std::make_pair(PdServ::impl::Event::Error,    "error"));
+            insert(std::make_pair(PdServ::impl::Event::Warning,  "warning"));
+            insert(std::make_pair(PdServ::impl::Event::Notice,   "notice"));
+            insert(std::make_pair(PdServ::impl::Event::Info,     "info"));
+            insert(std::make_pair(PdServ::impl::Event::Debug,    "debug"));
         }
     };
     static const Map map;
@@ -105,18 +105,18 @@ const char *Event::getPrioStr(PdServ::Event::Priority priority)
 }
 
 /////////////////////////////////////////////////////////////////////////////
-int Event::getPrioInt(PdServ::Event::Priority priority)
+int Event::getPrioInt(PdServ::impl::Event::Priority priority)
 {
-    struct Map: std::map<PdServ::Event::Priority, int> {
+    struct Map: std::map<PdServ::impl::Event::Priority, int> {
         Map() {
-            insert(std::make_pair(PdServ::Event::Emergency, 0));
-            insert(std::make_pair(PdServ::Event::Alert,    1));
-            insert(std::make_pair(PdServ::Event::Critical, 2));
-            insert(std::make_pair(PdServ::Event::Error,    3));
-            insert(std::make_pair(PdServ::Event::Warning,  4));
-            insert(std::make_pair(PdServ::Event::Notice,   5));
-            insert(std::make_pair(PdServ::Event::Info,     6));
-            insert(std::make_pair(PdServ::Event::Debug,    7));
+            insert(std::make_pair(PdServ::impl::Event::Emergency, 0));
+            insert(std::make_pair(PdServ::impl::Event::Alert,    1));
+            insert(std::make_pair(PdServ::impl::Event::Critical, 2));
+            insert(std::make_pair(PdServ::impl::Event::Error,    3));
+            insert(std::make_pair(PdServ::impl::Event::Warning,  4));
+            insert(std::make_pair(PdServ::impl::Event::Notice,   5));
+            insert(std::make_pair(PdServ::impl::Event::Info,     6));
+            insert(std::make_pair(PdServ::impl::Event::Debug,    7));
         }
     };
     static const Map map;

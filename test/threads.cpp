@@ -2,7 +2,7 @@
 
 #include "../src/PThread.h"
 
-using namespace std;
+namespace pthread = PdServ::impl::pthread;
 
 pthread::Mutex mutex;
 
@@ -26,7 +26,7 @@ int main(int argc, char**)
                 }
 
                 pthread::Thread::sleep(100);
-                cerr << '+';
+                std::cerr << '+';
             } while (true);
 
             mythread* t = new mythread;
@@ -60,4 +60,3 @@ int main(int argc, char**)
 
     return 0;
 }
-

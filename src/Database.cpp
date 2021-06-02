@@ -33,7 +33,7 @@
 #include <log4cplus/logger.h>
 #include <log4cplus/loggingmacros.h>
 
-using namespace PdServ;
+using namespace PdServ::impl;
 
 struct pdata {
     uint8_t version;

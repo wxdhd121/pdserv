@@ -28,7 +28,7 @@
 
 class Signal;
 
-class Event: public PdServ::Event {
+class Event: public PdServ::impl::Event {
     public:
         Event(const Signal *s, size_t index, int id, const std::string& prio);
 
@@ -37,7 +37,7 @@ class Event: public PdServ::Event {
     private:
         const Signal * const signal;
         double * const value;
-        static PdServ::Event::Priority getPriority(const std::string& prio);
+        static PdServ::impl::Event::Priority getPriority(const std::string& prio);
 };
 
 #endif //BUDDY_EVENT

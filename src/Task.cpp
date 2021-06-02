@@ -24,7 +24,7 @@
 #include "Task.h"
 #include "Signal.h"
 
-using namespace PdServ;
+using namespace PdServ::impl;
 
 /////////////////////////////////////////////////////////////////////////////
 Task::Task(size_t index, double sampleTime):

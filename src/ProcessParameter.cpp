@@ -26,7 +26,7 @@
 #include "ProcessParameter.h"
 #include "Main.h"
 
-using namespace PdServ;
+using namespace PdServ::impl;
 
 //////////////////////////////////////////////////////////////////////
 ProcessParameter::ProcessParameter(
@@ -35,7 +35,7 @@ ProcessParameter::ProcessParameter(
         const struct timespec* mtime,
         const std::string& path,
         unsigned int mode,
-        const PdServ::DataType& dtype,
+        const PdServ::impl::DataType& dtype,
         size_t ndims,
         const size_t *dim):
     Parameter(path, mode, dtype, ndims, dim),
@@ -44,7 +44,7 @@ ProcessParameter::ProcessParameter(
 }
 
 //////////////////////////////////////////////////////////////////////
-int ProcessParameter::setValue(const PdServ::Session* session,
+int ProcessParameter::setValue(const Session* session,
         const char *buf, size_t offset, size_t count) const
 {
     pthread::WriteLock lock(mutex);
@@ -53,7 +53,7 @@ int ProcessParameter::setValue(const PdServ::Session* session,
 }
 
 //////////////////////////////////////////////////////////////////////
-int ProcessParameter::getValue(const PdServ::Session* /*session*/,
+int ProcessParameter::getValue(const Session* /*session*/,
         void* buf,  struct timespec *time) const
 {
     pthread::ReadLock lock(mutex);

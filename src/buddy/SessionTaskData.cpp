@@ -38,7 +38,7 @@ SessionTaskData::SessionTaskData (const char *album,
             - app_properties->num_tasks*sizeof(struct task_stats))
 {
     const struct timespec *time;
-    const PdServ::TaskStatistics *stat;
+    const PdServ::impl::TaskStatistics *stat;
 
     current = photoReady;
     next = photoReady + 1;
@@ -50,7 +50,7 @@ SessionTaskData::SessionTaskData (const char *album,
 
 ////////////////////////////////////////////////////////////////////////////
 bool SessionTaskData::rxPdo(const struct timespec **time,
-        const PdServ::TaskStatistics **stat)
+        const PdServ::impl::TaskStatistics **stat)
 {
     if (*next - *current != 1U)
         return false;

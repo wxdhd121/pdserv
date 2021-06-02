@@ -26,6 +26,8 @@
 
 #include <pthread.h>
 
+namespace PdServ {
+namespace impl {
 namespace pthread {
 
     //////////////////////////////////////////////////////////////////////
@@ -165,6 +167,8 @@ namespace pthread {
             pthread_t id;
             bool was_started = false;
     };
-}
+}  // namespace pthread
+}  // namespace impl
+}  // namespace PdServ
 
 #endif // PTHREAD_H

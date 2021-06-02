@@ -29,8 +29,10 @@
 #include "ShmemDataStructures.h"
 #include "Signal.h"
 
+using namespace PdServ::impl::lib;
+
 ////////////////////////////////////////////////////////////////////////////
-SessionTaskData::SessionTaskData (PdServ::SessionTask *st,
+SessionTaskData::SessionTaskData (PdServ::impl::SessionTask *st,
         const std::vector<Signal*>* signals,
         struct Pdo *txMemBegin, const void *txMemEnd):
     sessionTask(st),
@@ -52,7 +54,7 @@ SessionTaskData::~SessionTaskData ()
     for (SignalSet::const_iterator it = subscribedSet.begin();
             it != subscribedSet.end(); it++) {
         //log_debug("Auto unsubscribe from %s", (*it)->path.c_str());
-        static_cast<const PdServ::Signal*>(*it)->unsubscribe(sessionTask);
+        static_cast<const PdServ::impl::Signal*>(*it)->unsubscribe(sessionTask);
     }
 }
 
@@ -130,7 +132,7 @@ void SessionTaskData::unsubscribe(const Signal* s)
 
 ////////////////////////////////////////////////////////////////////////////
 bool SessionTaskData::rxPdo (const struct timespec **time,
-        const PdServ::TaskStatistics **statistics)
+        const PdServ::impl::TaskStatistics **statistics)
 {
     while (pdo->next) {
         size_t n;
@@ -229,7 +231,7 @@ void SessionTaskData::loadSignalList(const Signal * const* sp, size_t n,
 }
 
 ////////////////////////////////////////////////////////////////////////////
-const char *SessionTaskData::getValue(const PdServ::Signal *s) const
+const char *SessionTaskData::getValue(const PdServ::impl::Signal *s) const
 {
     return
         signalBuffer + signalPosition[static_cast<const Signal*>(s)->index];
@@ -242,7 +244,7 @@ const struct timespec *SessionTaskData::getTaskTime() const
 }
 
 ////////////////////////////////////////////////////////////////////////////
-const PdServ::TaskStatistics* SessionTaskData::getTaskStatistics() const
+const PdServ::impl::TaskStatistics* SessionTaskData::getTaskStatistics() const
 {
     return &pdo->taskStatistics;
 }

@@ -27,8 +27,9 @@
 #include "Variable.h"
 
 namespace PdServ {
-    class Signal;
-}
+namespace impl {
+class Signal;
+
 
 namespace MsrProto {
 
@@ -36,9 +37,9 @@ class XmlElement;
 
 class Channel: public Variable {
     public:
-        Channel(const PdServ::Signal *s, size_t index,
-                const PdServ::DataType& dtype,
-                const PdServ::DataType::DimType& dim,
+        Channel(const PdServ::impl::Signal *s, size_t index,
+                const PdServ::impl::DataType& dtype,
+                const PdServ::impl::DataType::DimType& dim,
                 size_t offset);
 
         void setXmlAttributes(XmlElement&,
@@ -46,9 +47,11 @@ class Channel: public Variable {
                 const char *signalBuf, std::streamsize precision,
                 struct timespec* time) const;
 
-        const PdServ::Signal* const signal;
+        const PdServ::impl::Signal* const signal;
 };
 
-}
+}  // namespace MsrProto
+}  // namespace impl
+}  // namespace PdServ
 
 #endif //MSRCHANNEL_H

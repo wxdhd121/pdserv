@@ -31,7 +31,7 @@
 
 #include <algorithm>
 
-using namespace MsrProto;
+using namespace PdServ::impl::MsrProto;
 
 /////////////////////////////////////////////////////////////////////////////
 Subscription::Subscription(const Channel *channel,

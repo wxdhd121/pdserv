@@ -31,15 +31,15 @@
 #include "Session.h"
 #include "Subscription.h"
 
-using namespace MsrProto;
+using namespace PdServ::impl::MsrProto;
 
 /////////////////////////////////////////////////////////////////////////////
 struct timespec SubscriptionManager::dummyTime;
-PdServ::TaskStatistics SubscriptionManager::dummyTaskStatistics;
+PdServ::impl::TaskStatistics SubscriptionManager::dummyTaskStatistics;
 
 /////////////////////////////////////////////////////////////////////////////
 SubscriptionManager::SubscriptionManager(
-        Session *s, const PdServ::Task* task):
+        Session *s, const PdServ::impl::Task* task):
     SessionTask(task), session(s)
 {
     taskTime = &dummyTime;
@@ -133,7 +133,7 @@ void SubscriptionManager::clear()
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void SubscriptionManager::newSignal( const PdServ::Signal *s)
+void SubscriptionManager::newSignal( const PdServ::impl::Signal *s)
 {
     SignalSubscriptionMap::const_iterator sit = signalSubscriptionMap.find(s);
 

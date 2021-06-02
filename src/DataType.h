@@ -33,6 +33,7 @@
 #include <ostream>
 
 namespace PdServ {
+namespace impl {
 
 class DataType {
     public:
@@ -234,6 +235,7 @@ void DataType::Iterator<C>::iterateFields(
     }
 }
 
-};
+}  // namespace impl
+}  // namespace PdServ
 
 #endif //DATATYPE_H

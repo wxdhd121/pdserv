@@ -36,7 +36,7 @@
 #include <sstream>
 #include <iostream>
 
-using namespace MsrProto;
+using namespace PdServ::impl::MsrProto;
 
 /////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////
@@ -203,7 +203,7 @@ void DirectoryNode::rename (const std::string* name, DirectoryNode *parent)
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void DirectoryNode::list( PdServ::Session *session, XmlElement& parent,
+void DirectoryNode::list( PdServ::impl::Session *session, XmlElement& parent,
         const std::string& path, size_t pos, bool hex, bool derived) const
 {
     std::string name;

@@ -27,17 +27,21 @@
 #include "../ProcessParameter.h"
 #include "pdserv.h"
 
+namespace PdServ {
+namespace impl {
+namespace lib {
+
 class Main;
 class Signal;
 class Persistent;
 
-class Parameter: public PdServ::ProcessParameter {
+class Parameter: public PdServ::impl::ProcessParameter {
     public:
         Parameter ( Main* main,
                 void *addr,
                 const char *path,
                 unsigned int mode,
-                const PdServ::DataType& dtype,
+                const PdServ::impl::DataType& dtype,
                 size_t ndims = 1,
                 const size_t *dim = 0);
 
@@ -62,4 +66,7 @@ class Parameter: public PdServ::ProcessParameter {
                 struct timespec* time, void *priv_data);
 };
 
+}  // namespace lib
+}  // namespace impl
+}  // namespace PdServ
 #endif //LIB_PARAMETER

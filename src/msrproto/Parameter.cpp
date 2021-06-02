@@ -50,12 +50,12 @@
 #define MSR_RP (MSR_R | MSR_P)
 
 
-using namespace MsrProto;
+using namespace PdServ::impl::MsrProto;
 
 /////////////////////////////////////////////////////////////////////////////
-Parameter::Parameter(const PdServ::Parameter *p, size_t index,
-                const PdServ::DataType& dtype,
-                const PdServ::DataType::DimType& dim,
+Parameter::Parameter(const PdServ::impl::Parameter *p, size_t index,
+                const PdServ::impl::DataType& dtype,
+                const PdServ::impl::DataType::DimType& dim,
                 size_t offset, Parameter *parent):
     Variable(p, index, dtype, dim, offset),
     mainParam(p),
@@ -164,12 +164,12 @@ int Parameter::setHexValue(const Session *session,
 
 /////////////////////////////////////////////////////////////////////////////
 int Parameter::setElements(std::istream& is,
-        const PdServ::DataType& dtype, const PdServ::DataType::DimType& dim,
+        const PdServ::impl::DataType& dtype, const PdServ::impl::DataType::DimType& dim,
         char*& buf, size_t& count) const
 {
     if (dtype.primary() == dtype.compound_T) {
-        const PdServ::DataType::FieldList& fieldList = dtype.getFieldList();
-        PdServ::DataType::FieldList::const_iterator it;
+        const PdServ::impl::DataType::FieldList& fieldList = dtype.getFieldList();
+        PdServ::impl::DataType::FieldList::const_iterator it;
         for (size_t i = 0; i < dim.nelem; ++i) {
             for (it = fieldList.begin(); it != fieldList.end(); ++it) {
                 int rv = setElements(is, (*it)->type, (*it)->dim, buf, count);

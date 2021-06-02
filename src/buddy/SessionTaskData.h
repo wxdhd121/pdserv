@@ -37,7 +37,7 @@ class SessionTaskData {
 
         const char *getValue(const Signal *) const;
         bool rxPdo(const struct timespec **time,
-                const PdServ::TaskStatistics **stat);
+                const PdServ::impl::TaskStatistics **stat);
 
     private:
         const char * const album;
@@ -50,7 +50,7 @@ class SessionTaskData {
         const unsigned int* next;
 
         const char *photo;
-        PdServ::TaskStatistics stat;
+        PdServ::impl::TaskStatistics stat;
         struct timespec time;
 
         void updateStatistics();

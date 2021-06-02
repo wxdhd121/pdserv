@@ -24,7 +24,7 @@
 #include "SessionTask.h"
 #include "Task.h"
 
-using namespace PdServ;
+using namespace PdServ::impl;
 
 /////////////////////////////////////////////////////////////////////////////
 SessionTask::SessionTask (const Task* task): task(task)

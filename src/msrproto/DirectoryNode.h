@@ -29,8 +29,9 @@
 #include <map>
 
 namespace PdServ {
+namespace impl {
     class Session;
-}
+
 
 namespace MsrProto {
 
@@ -43,7 +44,7 @@ class DirectoryNode {
                 const std::string& name = std::string());
         virtual ~DirectoryNode();
 
-        void list(PdServ::Session *, XmlElement& parent,
+        void list(PdServ::impl::Session *, XmlElement& parent,
                 const std::string& path, size_t pos, bool hex,
                 bool derived) const;
         std::string path() const;
@@ -95,6 +96,8 @@ class DirectoryNode {
         static std::string split(const std::string& path, size_t& pos);
 };
 
-}
+}  // namespace MsrProto
+}  // namespace impl
+}  // namespace PdServ
 
 #endif  // DIRECTORYNODE_H

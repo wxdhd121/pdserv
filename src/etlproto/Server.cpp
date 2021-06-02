@@ -26,10 +26,10 @@
 
 #include "Session.h"
 
-using namespace EtlProto;
+using namespace PdServ::impl::EtlProto;
 
 /////////////////////////////////////////////////////////////////////////////
-Server::Server(PdServ::Main *main): main(main)
+Server::Server(PdServ::impl::Main *main): main(main)
 {
 }
 

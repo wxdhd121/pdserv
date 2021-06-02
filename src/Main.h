@@ -42,6 +42,9 @@
 #endif
 
 struct timespec;
+
+namespace PdServ {
+namespace impl {
 class TlsSessionDB;
 
 namespace MsrProto {
@@ -51,7 +54,6 @@ namespace MsrProto {
 struct Blacklist;
 class TlsSessionDB;
 
-namespace PdServ {
 
 class Signal;
 class Event;
@@ -154,7 +156,7 @@ class Main {
         bool persistentLogTraceOn;
         log4cplus::Logger persistentLog;
         log4cplus::Logger persistentLogTrace;
-        PdServ::Config persistentConfig;
+        PdServ::impl::Config persistentConfig;
         typedef std::map<const Parameter*, const Signal*> PersistentMap;
         PersistentMap persistentMap;
 
@@ -195,5 +197,6 @@ class Main {
 #endif
 };
 
-}
+}  // namespace impl
+}  // namespace PdServ
 #endif // MAIN_H

@@ -34,7 +34,7 @@ class SignalInfo {
         std::string path() const;
         size_t ndim() const;
         const size_t *getDim() const;
-        const PdServ::DataType& dataType() const;
+        const PdServ::impl::DataType& dataType() const;
 
         const struct signal_info * const si;
 

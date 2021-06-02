@@ -29,34 +29,34 @@
 #include "../Task.h"
 #include "../DataType.h"
 
-using namespace MsrProto;
+using namespace PdServ::impl::MsrProto;
 
 /////////////////////////////////////////////////////////////////////////////
-StatSignal::StatSignal(const PdServ::Task *task, Type type, size_t index):
-    PdServ::Signal("StatSignal", task, 1U, PdServ::DataType::float64),
+StatSignal::StatSignal(const PdServ::impl::Task *task, Type type, size_t index):
+    PdServ::impl::Signal("StatSignal", task, 1U, PdServ::impl::DataType::float64),
     Channel(this, index,
-            this->PdServ::Signal::dtype, this->PdServ::Signal::dim, 0),
+            this->PdServ::impl::Signal::dtype, this->PdServ::impl::Signal::dim, 0),
     type(type)
 {
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void StatSignal::subscribe(PdServ::SessionTask *session) const
+void StatSignal::subscribe(PdServ::impl::SessionTask *session) const
 {
     session->newSignal(this);
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void StatSignal::unsubscribe(PdServ::SessionTask *) const
+void StatSignal::unsubscribe(PdServ::impl::SessionTask *) const
 {
 }
 
 /////////////////////////////////////////////////////////////////////////////
 double StatSignal::getValue (
-        const PdServ::Session *s, struct timespec *t) const
+        const PdServ::impl::Session *s, struct timespec *t) const
 {
     const Session *session = static_cast<const Session*>(s);
-    const PdServ::TaskStatistics* stats =
+    const PdServ::impl::TaskStatistics* stats =
         session->getTaskStatistics(task);
 
     if (t)
@@ -81,7 +81,7 @@ double StatSignal::getValue (
 }
 
 /////////////////////////////////////////////////////////////////////////////
-double StatSignal::poll(const PdServ::Session *session,
+double StatSignal::poll(const PdServ::impl::Session *session,
         void *buf, struct timespec *t) const
 {
     *reinterpret_cast<double*>(buf) = getValue(session, t);
@@ -90,7 +90,7 @@ double StatSignal::poll(const PdServ::Session *session,
 }
 
 /////////////////////////////////////////////////////////////////////////////
-const char *StatSignal::getValue(const PdServ::SessionTask* std) const
+const char *StatSignal::getValue(const PdServ::impl::SessionTask* std) const
 {
     const SubscriptionManager* sm =
         static_cast<const SubscriptionManager*>(std);
@@ -102,7 +102,7 @@ const char *StatSignal::getValue(const PdServ::SessionTask* std) const
 }
 
 /////////////////////////////////////////////////////////////////////////////
-int StatSignal::getValue( const PdServ::Session *session,
+int StatSignal::getValue( const PdServ::impl::Session *session,
         void *buf, struct timespec* t) const
 {
 //    cout << __PRETTY_FUNCTION__ << endl;

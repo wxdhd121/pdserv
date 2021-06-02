@@ -29,14 +29,16 @@
 #include "../DataType.h"
 #include <pdserv.h>
 
-typedef std::vector<PdServ::DataType*> CompoundVector;
+using namespace PdServ::impl::lib;
+
+typedef std::vector<PdServ::impl::DataType*> CompoundVector;
 CompoundVector compoundType;
 
 const char* pdserv_version_str =  QUOTE(PDSERV_VERSION_MAJOR)
     "." QUOTE(PDSERV_VERSION_MINOR)
     "." QUOTE(PDSERV_VERSION_PATCH);
 
-static const PdServ::DataType& getDataType(int dt);
+static const PdServ::impl::DataType& getDataType(int dt);
 
 /////////////////////////////////////////////////////////////////////////////
 struct pdserv* pdserv_create( const char *name, const char *version,
@@ -78,7 +80,7 @@ void pdserv_set_signal_readlock_cb(struct pdtask* pdtask,
 int pdserv_create_compound( const char *name, size_t size)
 {
     int dt = pd_datatype_end + compoundType.size();
-    compoundType.push_back(new PdServ::DataType(name, size));
+    compoundType.push_back(new PdServ::impl::DataType(name, size));
     return dt;
 }
 
@@ -114,7 +116,7 @@ void pdserv_update(struct pdtask* task, const struct timespec *t)
 }
 
 /////////////////////////////////////////////////////////////////////////////
-static const PdServ::DataType& getExtendedDataType(int dt)
+static const PdServ::impl::DataType& getExtendedDataType(int dt)
 {
     int size = 0;
     switch (dt) {
@@ -145,33 +147,33 @@ static const PdServ::DataType& getExtendedDataType(int dt)
 
     switch (size) {
         case 1: return sign
-                ? PdServ::DataType::uint8 : PdServ::DataType::int8;
+                ? PdServ::impl::DataType::uint8 : PdServ::impl::DataType::int8;
         case 2: return sign
-                ? PdServ::DataType::uint16 : PdServ::DataType::int16;
+                ? PdServ::impl::DataType::uint16 : PdServ::impl::DataType::int16;
         case 4: return sign
-                ? PdServ::DataType::uint32 : PdServ::DataType::int32;
+                ? PdServ::impl::DataType::uint32 : PdServ::impl::DataType::int32;
         case 8: return sign
-                ? PdServ::DataType::uint64 : PdServ::DataType::int64;
+                ? PdServ::impl::DataType::uint64 : PdServ::impl::DataType::int64;
         default:
             return *compoundType[dt - pd_datatype_end];
     }
 }
 
 /////////////////////////////////////////////////////////////////////////////
-static const PdServ::DataType& getDataType(int dt)
+static const PdServ::impl::DataType& getDataType(int dt)
 {
     switch (dt) {
-        case pd_boolean_T: return PdServ::DataType::boolean;
-        case pd_uint8_T:   return PdServ::DataType::uint8;
-        case pd_uint16_T:  return PdServ::DataType::uint16;
-        case pd_uint32_T:  return PdServ::DataType::uint32;
-        case pd_uint64_T:  return PdServ::DataType::uint64;
-        case pd_sint8_T:   return PdServ::DataType::int8;
-        case pd_sint16_T:  return PdServ::DataType::int16;
-        case pd_sint32_T:  return PdServ::DataType::int32;
-        case pd_sint64_T:  return PdServ::DataType::int64;
-        case pd_double_T:  return PdServ::DataType::float64;
-        case pd_single_T:  return PdServ::DataType::float32;
+        case pd_boolean_T: return PdServ::impl::DataType::boolean;
+        case pd_uint8_T:   return PdServ::impl::DataType::uint8;
+        case pd_uint16_T:  return PdServ::impl::DataType::uint16;
+        case pd_uint32_T:  return PdServ::impl::DataType::uint32;
+        case pd_uint64_T:  return PdServ::impl::DataType::uint64;
+        case pd_sint8_T:   return PdServ::impl::DataType::int8;
+        case pd_sint16_T:  return PdServ::impl::DataType::int16;
+        case pd_sint32_T:  return PdServ::impl::DataType::int32;
+        case pd_sint64_T:  return PdServ::impl::DataType::int64;
+        case pd_double_T:  return PdServ::impl::DataType::float64;
+        case pd_single_T:  return PdServ::impl::DataType::float32;
         default:
                            return getExtendedDataType(dt);
     }
@@ -246,7 +248,7 @@ struct pdvariable *pdserv_signal(
             decimation, path, getDataType(datatype), addr, n, dim);
 
     return reinterpret_cast<struct pdvariable *>(
-            static_cast<PdServ::Variable*>(s));
+            static_cast<PdServ::impl::Variable*>(s));
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -256,8 +258,8 @@ void pdserv_signal_set_read_cb(
         void* priv_data
         )
 {
-    Signal* s = 
-        static_cast<Signal*>(reinterpret_cast<PdServ::Variable*>(var));
+    Signal* s =
+        static_cast<Signal*>(reinterpret_cast<PdServ::impl::Variable*>(var));
 
     if (read_cb)
         s->read_cb = read_cb;
@@ -305,25 +307,25 @@ struct pdvariable *pdserv_parameter(
     p->priv_data = priv_data;
 
     return reinterpret_cast<struct pdvariable *>
-        (static_cast<PdServ::Variable*>(p));
+        (static_cast<PdServ::impl::Variable*>(p));
 }
 
 /////////////////////////////////////////////////////////////////////////////
 void pdserv_set_alias(struct pdvariable *var, const char *alias)
 {
-    reinterpret_cast<PdServ::Variable*>(var)->alias = alias;
+    reinterpret_cast<PdServ::impl::Variable*>(var)->alias = alias;
 }
 
 /////////////////////////////////////////////////////////////////////////////
 void pdserv_set_unit(struct pdvariable *var, const char *unit)
 {
-    reinterpret_cast<PdServ::Variable*>(var)->unit = unit;
+    reinterpret_cast<PdServ::impl::Variable*>(var)->unit = unit;
 }
 
 /////////////////////////////////////////////////////////////////////////////
 void pdserv_set_comment(struct pdvariable *var, const char *comment)
 {
-    reinterpret_cast<PdServ::Variable*>(var)->comment = comment;
+    reinterpret_cast<PdServ::impl::Variable*>(var)->comment = comment;
 }
 
 /////////////////////////////////////////////////////////////////////////////
