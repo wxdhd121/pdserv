@@ -43,7 +43,7 @@ struct PdServDeleter
 
 using PdServHandle = std::unique_ptr<pdserv, PdServDeleter>;
 
-class Main
+class MyMain
 {
     PdServHandle serv;
     pdtask * task1, *task2;
@@ -54,19 +54,19 @@ public:
     static constexpr int decimation_wrap{10};
     static constexpr double task1_tsample{0.01};
     static constexpr double task2_tsample{task1_tsample * decimation_wrap};
-    Main();
+    MyMain();
     void execute();
 };
 
 int main()
 {
     signal(SIGINT, [](int) { running = false; });
-    Main m;
+    MyMain m;
     m.execute();
 }
 
 
-Main::Main() :
+MyMain::MyMain() :
     serv(pdserv_create("MyServer", "1.0",[](timespec *t) { return clock_gettime(CLOCK_REALTIME, t); } )),
     task1(pdserv_create_task(serv.get(), task1_tsample, "Task 1")),
     task2(pdserv_create_task(serv.get(), task2_tsample, "Task 2"))
@@ -77,7 +77,7 @@ Main::Main() :
         throw std::runtime_error("prepare() failed");
 }
 
-void Main::execute()
+void MyMain::execute()
 {
     int decimation_counter = 0;
     timespec current_time;
