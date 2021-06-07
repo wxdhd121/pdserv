@@ -63,15 +63,19 @@ public:
         // disable copying and moving
         SubscriptionManagerMap(SubscriptionManagerMap&&) = delete;
         SubscriptionManagerMap(SubscriptionManagerMap const&) = delete;
-        ~SubscriptionManagerMap();
         SubscriptionManagerMap& operator=(SubscriptionManagerMap&&) = delete;
         SubscriptionManagerMap& operator=(SubscriptionManagerMap const&) = delete;
 
         void rxPdo();
 
     private:
-        // these are owning pointers
-        std::unordered_map<const PdServ::Task*, SubscriptionManager*> managers_;
+        struct SMDeleter
+        {
+            // will unsubscribe() signals before deleting the manager
+            void operator()(SubscriptionManager *) const;
+        };
+        using SMPtr = std::unique_ptr<SubscriptionManager, SMDeleter>;
+        std::unordered_map<const PdServ::Task*, SMPtr> managers_;
     };
 
 private:

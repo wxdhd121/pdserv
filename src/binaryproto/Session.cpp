@@ -110,8 +110,8 @@ BinaryProto::Session::SubscriptionManagerMap::SubscriptionManagerMap(BinaryProto
     {
         auto& manager = managers_[signal.first->task];
         if (!manager)
-            manager = new SubscriptionManager(session, signal.first->task);
-        signal.first->subscribe(manager);
+            manager.reset(new SubscriptionManager(session, signal.first->task));
+        signal.first->subscribe(manager.get());
     }
 }
 
@@ -121,12 +121,11 @@ void BinaryProto::Session::SubscriptionManagerMap::rxPdo()
         manager.second->rxPdo();
 }
 
-BinaryProto::Session::SubscriptionManagerMap::~SubscriptionManagerMap()
+void BinaryProto::Session::SubscriptionManagerMap::SMDeleter::operator()(BinaryProto::SubscriptionManager* sm) const
 {
-    for (const auto& manager : managers_)
-    {
-        for (const auto signal : manager.second->getSignals())
-            signal->unsubscribe(manager.second);
-        delete manager.second;
-    }
+    if (!sm)
+        return;
+    for (const auto signal : sm->getSignals())
+        signal->unsubscribe(sm);
+    delete sm;
 }
