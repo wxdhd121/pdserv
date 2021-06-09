@@ -110,7 +110,7 @@ private:
     void run() override;
 
 
-    bool findAndAddSignal(const std::string& path, size_t & offset_in_bytes, const std::list<const PdServ::Task*>& tasks);
+    bool findAndAddSignal(const std::string& path, unsigned int expected_size, size_t & offset_in_bytes, const std::list<const PdServ::Task*>& tasks);
 
     std::unique_ptr<net::TCPServer> server;
     SignalOffsetMap signals;

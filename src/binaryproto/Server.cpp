@@ -52,7 +52,7 @@ BinaryProto::Server::Server(const PdServ::Main *main, const PdServ::Config &conf
     maxConnections(config["maxconnections"].toUInt(0))
 {
     size_t offset_in_bytes = 0;
-    const PdServ::Config requested_signals = config["signals"];
+    const PdServ::Config requested_signals = config["variables"];
     const auto tasks = main->getTasks();
 
     for(size_t n = 0; ; ++n)
@@ -60,8 +60,9 @@ BinaryProto::Server::Server(const PdServ::Main *main, const PdServ::Config &conf
         const PdServ::Config s = requested_signals[n];
         if (! s)
             break;
-        const std::string requested_signal_path = s.toString();
-        if (! findAndAddSignal(requested_signal_path, offset_in_bytes, tasks))
+        const std::string requested_signal_path = s["path"].toString();
+        const unsigned int requested_bytesize = s["bytesize"].toUInt();
+        if (! findAndAddSignal(requested_signal_path, requested_bytesize, offset_in_bytes, tasks))
         {
             signals = {};
             return;
@@ -77,7 +78,7 @@ BinaryProto::Server::Server(const PdServ::Main *main, const PdServ::Config &conf
     start();
 }
 
-bool BinaryProto::Server::findAndAddSignal(const std::string& path, size_t & offset_in_bytes, const std::list<const PdServ::Task*>& tasks)
+bool BinaryProto::Server::findAndAddSignal(const std::string& path, const unsigned int expected_size, size_t & offset_in_bytes, const std::list<const PdServ::Task*>& tasks)
 {
     for(const auto task : tasks)
     {
@@ -85,10 +86,18 @@ bool BinaryProto::Server::findAndAddSignal(const std::string& path, size_t & off
         {
             if (path == available_signal->path)
             {
+                if (expected_size != available_signal->memSize)
+                {
+                    LOG4CPLUS_ERROR(log,
+                        LOG4CPLUS_TEXT("Variable size mismatch, the variable is ")
+                        << available_signal->memSize << LOG4CPLUS_TEXT(" bytes large but ")
+                        << expected_size << LOG4CPLUS_TEXT(" bytes were expected"));
+                    return false;
+                }
                 signals[available_signal] = offset_in_bytes;
                 LOG4CPLUS_DEBUG(log, LOG4CPLUS_TEXT("Found Signal ") +
                     LOG4CPLUS_STRING_TO_TSTRING(available_signal->path) +
-                    LOG4CPLUS_TEXT(" with (bytes) ") << offset_in_bytes);
+                    LOG4CPLUS_TEXT(" at offset (bytes) ") << offset_in_bytes);
                 offset_in_bytes += available_signal->memSize;
                 return true;
             }
