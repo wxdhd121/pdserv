@@ -34,11 +34,12 @@
 #include "../TCP.h"
 
 
-static ::timespec ms_to_timespec(unsigned int msecs)
+static ::timespec to_timespec(unsigned int nsecs, unsigned int secs)
 {
     ::timespec ans;
-    ans.tv_sec = msecs / 1000;
-    ans.tv_nsec = (msecs % 1000) * 1'000'000;
+    constexpr unsigned int secs_in_nsecs{1000000000};
+    ans.tv_sec = secs + nsecs / secs_in_nsecs;
+    ans.tv_nsec = nsecs % secs_in_nsecs;
     return ans;
 }
 
@@ -46,11 +47,16 @@ BinaryProto::Server::Server(const PdServ::Main *main, const PdServ::Config &conf
     : pthread::Thread(), log(log4cplus::Logger::getInstance(LOG4CPLUS_TEXT("binaryproto"))),
     main(main),
     blocksize(config["blocksize"].toUInt()),
-    time_interval(ms_to_timespec(config["interval_in_ms"].toUInt())),
+    time_interval(to_timespec(config["interval_in_ns"].toUInt(100000000), config["interval_in_s"].toUInt())),
     server(new net::TCPServer(5)),
     bindaddr(config["bindaddr"].toString()),
     maxConnections(config["maxconnections"].toUInt(0))
 {
+    if (blocksize == 0)
+    {
+        LOG4CPLUS_ERROR(log, LOG4CPLUS_TEXT("Blocksize must not be 0."));
+        return;
+    }
     size_t offset_in_bytes = 0;
     const PdServ::Config requested_signals = config["variables"];
     const auto tasks = main->getTasks();
