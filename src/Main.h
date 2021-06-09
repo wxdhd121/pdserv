@@ -164,7 +164,7 @@ class Main {
         PersistentMap persistentMap;
 
         MsrProto::Server *msrproto;
-        std::unique_ptr<BinaryProto::Server> binaryproto;
+        std::vector<std::unique_ptr<BinaryProto::Server>> binaryproto_instances;
 //        EtlProto::Server etlproto(this);
 
         void consoleLogging();

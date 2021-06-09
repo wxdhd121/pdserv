@@ -280,8 +280,15 @@ void Main::startServers()
             LOG4CPLUS_TEXT("Starting servers"));
 
     msrproto   = new   MsrProto::Server(this, config("msr"));
-    binaryproto.reset(new BinaryProto::Server(this, config("binaryproto")));
-
+    // Start all BinaryProto instances
+    const Config all_binary_config = config("binaryproto");
+    for(size_t n = 0; ; ++n)
+    {
+        const Config c = all_binary_config[n];
+        if (!c)
+            break;
+        binaryproto_instances.emplace_back(new BinaryProto::Server(this, c));
+    }
 //    EtlProto::Server etlproto(this);
 }
 
@@ -289,7 +296,8 @@ void Main::startServers()
 void Main::stopServers()
 {
     delete msrproto;
-    binaryproto.reset();
+    for(auto & binaryproto : binaryproto_instances)
+        binaryproto.reset();
 
     savePersistent();
 
