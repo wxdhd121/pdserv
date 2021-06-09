@@ -78,7 +78,13 @@ Thread::~Thread()
 ////////////////////////////////////////////////////////////////////////////
 int Thread::start()
 {
-    return pthread_create(&id, &attr, &start_routine, this);
+    if (was_started)
+        return 0;
+
+    const int ans = pthread_create(&id, &attr, &start_routine, this);
+    if (ans == 0)
+        was_started = true;
+    return ans;
 }
 
 ////////////////////////////////////////////////////////////////////////////
@@ -91,14 +97,16 @@ int Thread::detach()
 ////////////////////////////////////////////////////////////////////////////
 void Thread::terminate()
 {
-    pthread_cancel(id);
+    if (was_started)
+        pthread_cancel(id);
 }
 
 ////////////////////////////////////////////////////////////////////////////
 void *Thread::join()
 {
-    void *retval;
-    pthread_join(id, &retval);
+    void *retval = nullptr;
+    if (was_started)
+        pthread_join(id, &retval);
     return retval;
 }
 

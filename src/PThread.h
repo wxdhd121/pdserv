@@ -163,6 +163,7 @@ namespace pthread {
 
             pthread_attr_t attr;
             pthread_t id;
+            bool was_started = false;
     };
 }
 
