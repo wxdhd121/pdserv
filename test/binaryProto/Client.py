@@ -16,7 +16,7 @@ import struct
 # d    8  double
 
 
-class BinaryPacketClient:
+class BinaryProtoClient:
     def __init__(self, host: str, port: int, packet_length: int, config: list):
         """
         config: list of (name, type code) tuples
@@ -55,7 +55,8 @@ class BinaryPacketClient:
 
 
 if __name__ == "__main__":
+    # list of (variable name, type code)
     config = [ ("Var1", "c"), ("Var2", "d") ]
-    b = BinaryPacketClient("127.0.0.1", 2010, 32, config)
+    b = BinaryProtoClient("127.0.0.1", 2010, 32, config)
     for data in b.do_read():
         print(data)
