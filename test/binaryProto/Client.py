@@ -40,7 +40,7 @@ class BinaryProtoClient:
         if data[self._decoder.size:] != bytes(self._packet_length - self._decoder.size):
             raise ValueError("Buffer is not zero-filled")
 
-        for (name, _), value in zip(self._config, self._decoder.iter_unpack(data[:self._decoder.size])):
+        for (name, _), value in zip(self._config, self._decoder.unpack(data[:self._decoder.size])):
             yield (name, value)
 
     def do_read(self):
