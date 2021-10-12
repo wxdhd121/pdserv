@@ -39,7 +39,7 @@
 #  to the repository ID. This prevents incompatabilites during development
 #  and/or intermediate versions. To disable this, set
 #       -DUSESOVERSION=1
-#  
+#
 #  For debugging, use
 #
 #       -DCMAKE_BUILD_TYPE=Debug|Release|RelWithDebInfo|MinSizeRel
@@ -117,7 +117,7 @@ IF (CMAKE_CXX_COMPILER_ID STREQUAL "GNU"
         AND NOT ${CMAKE_VERSION} VERSION_LESS "3")
     ADD_COMPILE_OPTIONS (-Wall -Wextra)
 ENDIF ()
-    
+
 ADD_SUBDIRECTORY (src)
 ADD_SUBDIRECTORY (doc)
 
@@ -155,6 +155,10 @@ CONFIGURE_FILE (
 INSTALL (FILES "${PROJECT_BINARY_DIR}/include/pdserv.h"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
     )
+
+INSTALL (FILES "include/pdservpp.h"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+)
 
 set (CONFFILE pdserv.conf)
 IF (NOT EXISTS ${CMAKE_INSTALL_FULL_SYSCONFDIR}/${CONFFILE})
