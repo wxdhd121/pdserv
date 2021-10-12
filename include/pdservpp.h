@@ -23,6 +23,7 @@
 
 #include "pdserv.h"
 
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -155,6 +156,23 @@ struct Task
         return {pdserv_signal(task_, decimation, path, dtype, addr, n, dim)};
     }
 
+    template <typename T>
+    typename std::enable_if<std::is_arithmetic<T>::value, Variable>::type
+    signal(unsigned int decimation, const char *path, T const &var)
+    {
+        constexpr auto dtype = details::DatatypeTraits<T>::identifier;
+        return {pdserv_signal(task_, decimation, path, dtype, &var, 1, nullptr)};
+    }
+    template <typename T>
+    typename std::enable_if<!std::is_arithmetic<T>::value, Variable>::type
+    signal(unsigned int decimation, const char *path, T const &var)
+    {
+        constexpr auto dtype = details::DatatypeTraits<typename T::value_type>::identifier;
+        return {pdserv_signal(task_, decimation, path, dtype, var.data(), var.size(), nullptr)};
+    }
+    template <typename T>
+    Variable signal(unsigned int decimation, const char *path, T const &&var) = delete;
+
     void update(const timespec &t = {0, 0}) { pdserv_update(task_, &t); }
 
     template <class T, void (T::*cb)(int)>
@@ -169,7 +187,7 @@ struct Task
                 t);
     }
 
-    void set_signal_writelock(std::mutex &mut)
+    void set_signal_readlock(std::mutex &mut)
     {
         pdserv_set_signal_readlock_cb(
                 task_,
@@ -231,9 +249,9 @@ class ServBase
             throw prepare_failed();
     }
 
-    Task create_task(double tsample, const char *name)
+    Task create_task(std::chrono::duration<double> tsample, const char *name)
     {
-        auto ans = pdserv_create_task(instance_.get(), tsample, name);
+        auto ans = pdserv_create_task(instance_.get(), tsample.count(), name);
         return {ans};
     }
 
@@ -310,7 +328,9 @@ class ServBase
 };
 
 struct Server : public ServBase
-{};
+{
+   using ServBase::ServBase;
+};
 
 class Compound
 {
