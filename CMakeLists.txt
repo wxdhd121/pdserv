@@ -70,6 +70,7 @@ LIST (APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake/Modules/")
 INCLUDE (GNUInstallDirs)
 INCLUDE (CMakeDependentOption)
 INCLUDE (InstallRequiredSystemLibraries)
+INCLUDE (CMakePackageConfigHelpers)
 
 SET (ENABLE_BUDDY "${ENABLE_BUDDY}" CACHE BOOL
     "Build etherlab_buddy" FORCE)
