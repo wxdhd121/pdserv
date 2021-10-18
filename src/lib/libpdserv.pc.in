@@ -26,7 +26,7 @@ includedir=@CMAKE_INSTALL_FULL_INCLUDEDIR@
 
 Name: @PROJECT_NAME@
 Description: Process data communications library
-Version: @MAJOR_VERSION@.@MINOR_VERSION@.@PATCH_LEVEL@
+Version: @PROJECT_VERSION@
 URL: http://www.etherlab.org
 Libs:  -L${libdir} -l@PROJECT_NAME@
 Cflags: -I${includedir}
