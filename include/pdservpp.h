@@ -161,17 +161,22 @@ struct Task
     signal(unsigned int decimation, const char *path, T const &var)
     {
         constexpr auto dtype = details::DatatypeTraits<T>::identifier;
-        return {pdserv_signal(task_, decimation, path, dtype, &var, 1, nullptr)};
+        return {pdserv_signal(
+                task_, decimation, path, dtype, &var, 1, nullptr)};
     }
     template <typename T>
     typename std::enable_if<!std::is_arithmetic<T>::value, Variable>::type
     signal(unsigned int decimation, const char *path, T const &var)
     {
-        constexpr auto dtype = details::DatatypeTraits<typename T::value_type>::identifier;
-        return {pdserv_signal(task_, decimation, path, dtype, var.data(), var.size(), nullptr)};
+        constexpr auto dtype =
+                details::DatatypeTraits<typename T::value_type>::identifier;
+        return {pdserv_signal(
+                task_, decimation, path, dtype, var.data(), var.size(),
+                nullptr)};
     }
     template <typename T>
-    Variable signal(unsigned int decimation, const char *path, T const &&var) = delete;
+    Variable
+    signal(unsigned int decimation, const char *path, T const &&var) = delete;
 
     void update(const timespec &t = {0, 0}) { pdserv_update(task_, &t); }
 
@@ -309,6 +314,56 @@ class ServBase
         return {ans};
     }
 
+    template <
+            typename C,
+            int (C::*cb)(
+                    const ::pdvariable *,
+                    void *,
+                    const void *,
+                    size_t,
+                    ::timespec *),
+            typename T>
+    typename std::enable_if<std::is_integral<T>::value, Variable>::type
+    parameter(C *c, const char *path, unsigned int mode, T &val)
+    {
+        constexpr auto dtype  = details::DatatypeTraits<T>::identifier;
+        pdvariable *const ans = pdserv_parameter(
+                instance_.get(), path, mode, dtype, &val, 1, nullptr,
+                [](const struct pdvariable *param, void *dst, const void *src,
+                   size_t len, struct timespec *time, void *priv_data) {
+                    auto &obj = *reinterpret_cast<C *>(priv_data);
+                    (obj.*cb)(param, dst, src, len, time);
+                },
+                c);
+        return {ans};
+    }
+
+    template <
+            typename C,
+            int (C::*cb)(
+                    const ::pdvariable *,
+                    void *,
+                    const void *,
+                    size_t,
+                    ::timespec *),
+            typename T>
+    typename std::enable_if<!std::is_integral<T>::value, Variable>::type
+    parameter(C *c, const char *path, unsigned int mode, T &val)
+    {
+        constexpr auto dtype =
+                details::DatatypeTraits<typename T::value_type>::identifier;
+        pdvariable *const ans = pdserv_parameter(
+                instance_.get(), path, mode, dtype, val.data(), val.size(),
+                nullptr,
+                [](const struct pdvariable *param, void *dst, const void *src,
+                   size_t len, struct timespec *time, void *priv_data) {
+                    auto &obj = *reinterpret_cast<C *>(priv_data);
+                    (obj.*cb)(param, dst, src, len, time);
+                },
+                c);
+        return {ans};
+    }
+
     template <typename T>
     Variable parameter(
             const char *path,
@@ -321,6 +376,25 @@ class ServBase
         return {pdserv_parameter(
                 instance_.get(), path, mode, dtype, addr, n, dim, nullptr,
                 nullptr)};
+    }
+    template <typename T>
+    typename std::enable_if<std::is_integral<T>::value, Variable>::type
+    parameter(const char *path, unsigned int mode, T &val)
+    {
+        constexpr auto dtype = details::DatatypeTraits<T>::identifier;
+        return {pdserv_parameter(
+                instance_.get(), path, mode, dtype, &val, 1, nullptr, nullptr,
+                nullptr)};
+    }
+    template <typename T>
+    typename std::enable_if<!std::is_integral<T>::value, Variable>::type
+    parameter(const char *path, unsigned int mode, T &val)
+    {
+        constexpr auto dtype =
+                details::DatatypeTraits<typename T::value_type>::identifier;
+        return {pdserv_parameter(
+                instance_.get(), path, mode, dtype, val.data(), val.size(),
+                nullptr, nullptr, nullptr)};
     }
 
   protected:
