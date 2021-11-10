@@ -37,8 +37,6 @@
 #include <gnutls/gnutls.h>
 #endif
 
-struct Blacklist;
-
 namespace log4cplus {
     class Logger;
 }
@@ -118,7 +116,6 @@ class Session: public std::streambuf {
 
 #ifdef GNUTLS_FOUND
         gnutls_session_t tls_session;
-        const Blacklist* blacklist;
 
         static ssize_t gnutls_pull_func(
                 gnutls_transport_ptr_t, void*, size_t);

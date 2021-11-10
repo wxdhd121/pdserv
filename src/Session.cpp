@@ -402,7 +402,7 @@ int Session::startTLS()
         return result;
     }
 
-    main->initTlsSessionData(tls_session, &blacklist);
+    main->initTlsSessionData(tls_session);
 
     gnutls_session_set_ptr(tls_session, this);
 
@@ -662,7 +662,7 @@ int Session::gnutls_verify_client(gnutls_session_t tls_session)
     int result;
     Session* session =
         reinterpret_cast<Session*>(gnutls_session_get_ptr(tls_session));
-    const Blacklist* blacklist = session->blacklist;
+    const Blacklist& blacklist = session->main->getBlacklist();
 
     unsigned int list_size = ~0U;
     const gnutls_datum_t* certs =
@@ -682,8 +682,8 @@ int Session::gnutls_verify_client(gnutls_session_t tls_session)
                 << LOG4CPLUS_TEXT(" certificates from peer"));
     }
 
-    gnutls_x509_crt_t crt;
-    result = gnutls_x509_crt_init (&crt);
+    gnutls_x509_crt_t raw_crt = nullptr;
+    result = gnutls_x509_crt_init (&raw_crt);
     if (result) {
         LOG4CPLUS_FATAL(session->log,
                 LOG4CPLUS_TEXT("gnutls_x509_crt_init() failed: ")
@@ -694,9 +694,10 @@ int Session::gnutls_verify_client(gnutls_session_t tls_session)
                 << LOG4CPLUS_TEXT(")"));
         return -1;
     }
+    std::unique_ptr<gnutls_x509_crt_int, TlsDeleter> crt(raw_crt);
 
     for (unsigned int i = 0; !result and i < list_size; ++i) {
-        result = gnutls_x509_crt_import (crt, certs++, GNUTLS_X509_FMT_DER);
+        result = gnutls_x509_crt_import (crt.get(), certs++, GNUTLS_X509_FMT_DER);
         if (result) {
             LOG4CPLUS_FATAL(session->log,
                     LOG4CPLUS_TEXT("gnutls_x509_crt_import(")
@@ -712,7 +713,7 @@ int Session::gnutls_verify_client(gnutls_session_t tls_session)
 
         gnutls_datum_t cinfo = { NULL, 0 };
         result = gnutls_x509_crt_print(
-                crt, GNUTLS_CRT_PRINT_ONELINE, &cinfo);
+                crt.get(), GNUTLS_CRT_PRINT_ONELINE, &cinfo);
         if (result == GNUTLS_E_SUCCESS) {
             LOG4CPLUS_INFO(session->log,
                     LOG4CPLUS_TEXT("Certificate[")
@@ -733,10 +734,10 @@ int Session::gnutls_verify_client(gnutls_session_t tls_session)
         }
         gnutls_free(cinfo.data);
 
-        if (!blacklist->empty()) {
+        if (!blacklist.empty()) {
             unsigned char buf[100];
             size_t len = sizeof(buf);
-            result = gnutls_x509_crt_get_key_id(crt, 0, buf, &len);
+            result = gnutls_x509_crt_get_key_id(crt.get(), 0, buf, &len);
             if (result or !len) {
                 LOG4CPLUS_FATAL(session->log,
                         LOG4CPLUS_TEXT("gnutls_x509_crt_get_key_id(")
@@ -752,8 +753,8 @@ int Session::gnutls_verify_client(gnutls_session_t tls_session)
             }
             else {
                 Blacklist::const_iterator it =
-                    blacklist->find(datum_string(buf, len));
-                if (it != blacklist->end()) {
+                    blacklist.find(datum_string(buf, len));
+                if (it != blacklist.end()) {
                     LOG4CPLUS_FATAL(session->log,
                             LOG4CPLUS_TEXT(
                                 "Certificate is blacklisted. Public Key Id = ")
@@ -764,8 +765,6 @@ int Session::gnutls_verify_client(gnutls_session_t tls_session)
             }
         }
     }
-
-    gnutls_x509_crt_deinit (crt);
 
     if (result)
         return result;
