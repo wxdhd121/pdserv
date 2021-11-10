@@ -216,11 +216,7 @@ void Session::initial()
         XmlElement::Attribute(greeting, "appversion") << main->version;
         XmlElement::Attribute(greeting, "version") << MSR_VERSION;
         XmlElement::Attribute(greeting, "features") << MSR_FEATURES
-            << ",login,history,xsap"
-#ifdef GNUTLS_FOUND
-            << (main->tlsReady() ? ",tls" : "")
-#endif
-            ;
+            << ",login,history,xsap";
 
         XmlElement::Attribute(greeting, "endian")
 #if __BYTE_ORDER == __BIG_ENDIAN
@@ -424,9 +420,6 @@ void Session::processCommand(const XmlParser* parser)
         { 3, "rpv",                     &Session::readParamValues       },
         { 4, "list",                    &Session::listDirectory         },
         { 4, "auth",                    &Session::authenticate          },
-#ifdef GNUTLS_FOUND
-        { 8, "starttls",                &Session::startTLS              },
-#endif
         { 9, "broadcast",               &Session::broadcast             },
         {11, "remote_host",             &Session::remoteHost            },
         {12, "read_kanaele",            &Session::readChannel           },
@@ -707,15 +700,6 @@ void Session::readStatistics(const XmlParser* /*parser*/)
         XmlElement::Attribute(client,"countout") << (*it).countOut;
         XmlElement::Attribute(client,"connectedtime") << (*it).connectedTime;
     }
-}
-
-/////////////////////////////////////////////////////////////////////////////
-void Session::startTLS(const XmlParser* /*parser*/)
-{
-    createElement("tls");
-    xmlstream.flush();
-
-    PdServ::Session::startTLS();
 }
 
 /////////////////////////////////////////////////////////////////////////////

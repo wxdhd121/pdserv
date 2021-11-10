@@ -48,11 +48,6 @@ Session::Session(const Main *m, log4cplus::Logger& log, size_t bufsize)
 {
     conn = 0;
     p_eof = false;
-    state = NoTLS;
-
-#ifdef GNUTLS_FOUND
-    tls_session = 0;
-#endif
 
     main->gettime(&connectedTime);
     main->prepare(this);
@@ -64,11 +59,6 @@ Session::Session(const Main *m, log4cplus::Logger& log, size_t bufsize)
 /////////////////////////////////////////////////////////////////////////////
 Session::~Session()
 {
-#ifdef GNUTLS_FOUND
-    if (tls_session)
-        gnutls_deinit(tls_session);
-#endif
-
     saslDispose();
 
     main->cleanup(this);
@@ -385,43 +375,6 @@ int Session::sasl_getopt(void *context, const char* /*plugin_name*/,
 }
 
 /////////////////////////////////////////////////////////////////////////////
-int Session::startTLS()
-{
-#ifdef GNUTLS_FOUND
-    int result;
-
-    result = gnutls_init(&tls_session, GNUTLS_SERVER);
-    if (result) {
-        LOG4CPLUS_FATAL(log,
-                LOG4CPLUS_TEXT("gnutls_init() failed: ")
-                << LOG4CPLUS_C_STR_TO_TSTRING(gnutls_strerror(result))
-                << LOG4CPLUS_TEXT(" (")
-                << LOG4CPLUS_C_STR_TO_TSTRING(
-                    gnutls_strerror_name(result))
-                << LOG4CPLUS_TEXT(")"));
-        return result;
-    }
-
-    main->initTlsSessionData(tls_session);
-
-    gnutls_session_set_ptr(tls_session, this);
-
-    gnutls_transport_set_ptr(tls_session, this);
-    gnutls_transport_set_push_function(tls_session, gnutls_push_func);
-    gnutls_transport_set_pull_function(tls_session, gnutls_pull_func);
-
-    state = InitTLS;
-
-    LOG4CPLUS_INFO_STR(log,
-            LOG4CPLUS_TEXT("Started TLS handshake"));
-
-    return 0;
-#else
-    return -1;
-#endif
-}
-
-/////////////////////////////////////////////////////////////////////////////
 bool Session::eof() const
 {
     return p_eof;
@@ -475,32 +428,10 @@ int Session::flush(bool partial)
         return 0;
 
 //    log_debug("flushing %i %zu", partial, count);
-    int result = 0;
+    ssize_t result = 0;
     do {
-#ifdef GNUTLS_FOUND
-        switch (state) {
-            case NoTLS:
-                result = write(buf, count);
-                break;
 
-            case InitTLS:
-                // Ignore partial flush request, called from Session::sync()
-                if (!partial)
-                    return 0;
-
-                LOG4CPLUS_FATAL_STR(log,
-                        LOG4CPLUS_TEXT(
-                            "Output buffer overflow during TLS handshake"));
-                result = -ENOSPC;
-                break;
-
-            case RunTLS:
-                result = gnutls_record_send(tls_session, buf, count);
-                break;
-        }
-#else
         result = write(buf, count);
-#endif
 
 //        log_debug("flushing result %i", result);
         if (result <= 0)
@@ -511,42 +442,26 @@ int Session::flush(bool partial)
 
     } while (count and !partial);
 
-    // Copy remaining data to buffer start and 
+    // Copy remaining data to buffer start and
     // update std::streambuf's current put pointer pptr()
     std::copy(buf, const_cast<const char*>(pptr()), pbase());
     pbump(pbase() - buf);
 
     // Calculate EOF
     p_eof |= !result
-        or (result < 0 and (state == NoTLS
-#ifdef GNUTLS_FOUND
-        or gnutls_error_is_fatal(result)
-#endif
-        ));
+        or (result < 0 and (result != -EAGAIN));
 
-    if (!p_eof)
+    if (result > 0)
         return 0;
 
     // Interpret EOF
     if (!result)
         LOG4CPLUS_INFO_STR(log,
                 LOG4CPLUS_TEXT("Client closed connection"));
-    else if (state != RunTLS)
+    else if (result != -EAGAIN)
         LOG4CPLUS_ERROR(log,
                 LOG4CPLUS_TEXT("Network write() error: ")
                 << LOG4CPLUS_C_STR_TO_TSTRING(strerror(-result)));
-#ifdef GNUTLS_FOUND
-    else
-        LOG4CPLUS_ERROR(log,
-                LOG4CPLUS_TEXT("gnutls_record_send(")
-                << count
-                << LOG4CPLUS_TEXT("): ")
-                << LOG4CPLUS_C_STR_TO_TSTRING(gnutls_strerror(result))
-                << LOG4CPLUS_TEXT(" (")
-                << LOG4CPLUS_C_STR_TO_TSTRING(
-                    gnutls_strerror_name(result))
-                << ')');
-#endif
 
     return -1;
 }
@@ -561,96 +476,27 @@ int Session::underflow()
 /////////////////////////////////////////////////////////////////////////////
 std::streamsize Session::xsgetn(char* s, std::streamsize n)
 {
-    ssize_t result = 0;
-
-#ifdef GNUTLS_FOUND
-//    log_debug("tlsstate = %i", state);
-    switch (state) {
-        case NoTLS:
-            result = read(s, n);
-            break;
-
-        case InitTLS:
-            result = gnutls_handshake(tls_session);
-            log_debug("gnutls_handshake = %zi", result);
-
-            // break out while still handshaking
-            if (result != GNUTLS_E_SUCCESS)
-                break;
-
-            state = RunTLS;
-            sync();
-
-            {
-                char *info = gnutls_session_get_desc(tls_session);
-                LOG4CPLUS_INFO(log,
-                        LOG4CPLUS_TEXT("TLS handshake finished: ")
-                        << LOG4CPLUS_C_STR_TO_TSTRING(info)
-                        );
-                gnutls_free(info);
-            }
-
-            // return successfully if there is no data available
-            if (!gnutls_record_check_pending(tls_session))
-                return 0;
-
-            /* FALLTHRU */
-
-        case RunTLS:
-            result = gnutls_record_recv(tls_session, s, n);
-//            log_debug("gnutls_record_recv = %zi", result);
-            break;
-    }
-#else
-    result = read(s, n);
-#endif
+    const ssize_t result = read(s, n);
 
     if (result > 0)
         return result;
 
     // Calculate EOF
-    if (!result or state == NoTLS
-#ifdef GNUTLS_FOUND
-            or gnutls_error_is_fatal(result)
-#endif
-       )
+    if (!result and result != -EAGAIN)
         p_eof = true;
 
     // Interpret EOF
     if (p_eof) {
-        if (!result
-#ifdef GNUTLS_FOUND
-                or result == GNUTLS_E_PREMATURE_TERMINATION
-                or result == GNUTLS_E_UNEXPECTED_PACKET_LENGTH
-                or result == GNUTLS_E_SESSION_EOF
-#endif
-                )
+        if (!result)
             LOG4CPLUS_INFO_STR(log,
                     LOG4CPLUS_TEXT("Client closed connection"));
-        else if (state == NoTLS)
+        else if (result != -EAGAIN)
             LOG4CPLUS_ERROR(log,
                     LOG4CPLUS_TEXT("Network error: ")
                     << LOG4CPLUS_C_STR_TO_TSTRING(strerror(-result)));
-#ifdef GNUTLS_FOUND
-        else {
-            const char* func = state == InitTLS
-                ? "gnutls_handshake" : "gnutls_record_recv";
-            LOG4CPLUS_ERROR(log,
-                    LOG4CPLUS_TEXT("TLS error during ")
-                    << LOG4CPLUS_C_STR_TO_TSTRING(func)
-                    << LOG4CPLUS_TEXT("(): ")
-                    << LOG4CPLUS_C_STR_TO_TSTRING(gnutls_strerror(result))
-                    << LOG4CPLUS_TEXT(" (")
-                    << LOG4CPLUS_C_STR_TO_TSTRING(
-                        gnutls_strerror_name(result))
-                    << ')');
-        }
-#endif
-
-        result = 0;
     }
 
-    return result;
+    return 0;
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -815,36 +661,4 @@ int Session::gnutls_verify_client(gnutls_session_t tls_session)
     return 0;
 }
 
-/////////////////////////////////////////////////////////////////////////////
-ssize_t Session::gnutls_push_func(
-                gnutls_transport_ptr_t ptr, const void* buf, size_t count)
-{
-    Session* session = reinterpret_cast<Session*>(ptr);
-    ssize_t result = session->write(buf, count);
-
-//    log_debug("result = %zi", result);
-    if (result >= 0)
-        return result;
-
-    gnutls_transport_set_errno (session->tls_session, -result);
-
-    return -1;
-}
-
-/////////////////////////////////////////////////////////////////////////////
-ssize_t Session::gnutls_pull_func(
-                gnutls_transport_ptr_t ptr, void* buf, size_t count)
-{
-    Session* session = reinterpret_cast<Session*>(ptr);
-    ssize_t result = session->read(buf, count);
-
-//    log_debug("result = %zi", result);
-    if (result >= 0)
-        return result;
-
-    // Session::read() returns a negative value for errno
-    gnutls_transport_set_errno (session->tls_session, -result);
-
-    return -1;
-}
 #endif
