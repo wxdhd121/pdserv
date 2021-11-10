@@ -35,6 +35,11 @@
 #include "../Parameter.h"
 #include "../TCP.h"
 
+#ifdef GNUTLS_FOUND
+#include "../TlsSession.h"
+#include "../TlsSessionImpl.h"
+#endif
+
 #include <string>
 #include <cerrno>
 #include <algorithm>
@@ -79,6 +84,10 @@ Server::Server(const PdServ::Main *main, const PdServ::Config &config):
             bindaddr = host + ':' + port;
         }
     }
+
+#ifdef GNUTLS_FOUND
+    tlsbindaddr = config["tlsbindaddr"].toString();
+#endif
 
     itemize = config["splitvectors"].toUInt();
 
@@ -241,6 +250,10 @@ void Server::initial()
         ~NotifyAtLeave() { cv_.notify_all();}
     } const wakeup_parent_thread(startup_cv);
 
+    // set state to error first, the parent thread won't notice
+    // since we're holding the mutex which keeps it from waking up
+    state_ = Stopped;
+
     LOG4CPLUS_INFO_STR(log, LOG4CPLUS_TEXT("Initializing MSR server"));
 
     // Split bindaddr into interface and port
@@ -256,21 +269,49 @@ void Server::initial()
         port = bindaddr.substr(colon+1);
     }
 
-    server = new net::TCPServer(5);
+    server.reset(new net::TCPServer(5));
 
     if (port.empty()) {
         port = "2345";
     }
-    if (listenTo(interface, port) == 1) {
-        state_ = Running;
-    } else {
-        state_ = Stopped;
+    if (listenTo(interface, port, *server) != 1) {
         LOG4CPLUS_ERROR(
                 log,
                 LOG4CPLUS_TEXT("Port in \"") << LOG4CPLUS_STRING_TO_TSTRING(
                         bindaddr) << LOG4CPLUS_TEXT("\" already in use"));
+        return;
     }
 
+#ifdef GNUTLS_FOUND
+    // skip tls setup if not configured
+    if (!main->tlsReady()) {
+        state_ = Running;
+        return;
+    }
+    secure_server.reset(new net::TCPServer(5));
+    colon = tlsbindaddr.rfind(':');
+    if (colon == std::string::npos) {
+        // No colon specified, assume bindaddr specifies port only
+        port = tlsbindaddr;
+    }
+    else {
+        // split interface:port
+        interface = tlsbindaddr.substr(0, colon);
+        port      = tlsbindaddr.substr(colon + 1);
+    }
+    if (port.empty()) {
+        port = "4523";
+    }
+    if (listenTo(interface, port, *secure_server) != 1) {
+        LOG4CPLUS_ERROR(
+                log,
+                LOG4CPLUS_TEXT("TLS Port in \"") << LOG4CPLUS_STRING_TO_TSTRING(
+                        bindaddr) << LOG4CPLUS_TEXT("\" already in use"));
+        return;
+    }
+
+#endif
+    state_ = Running;
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -278,15 +319,18 @@ void Server::initial()
 //      1: successful
 //      0: could not connect because port is in use
 //     -1: some error occurred
-int Server::listenTo(const std::string& interface, const std::string& port)
+int Server::listenTo(
+        const std::string &interface,
+        const std::string &port,
+        net::TCPServer &server)
 {
     try {
-        if (!server->listenTo(interface, port))
+        if (!server.listenTo(interface, port))
             return 0;
 
         LOG4CPLUS_INFO(log,
                 LOG4CPLUS_TEXT("Server started on ")
-                << LOG4CPLUS_STRING_TO_TSTRING(server->getAddr()));
+                << LOG4CPLUS_STRING_TO_TSTRING(server.getAddr()));
 
         return 1;
     }
@@ -301,7 +345,10 @@ int Server::listenTo(const std::string& interface, const std::string& port)
 /////////////////////////////////////////////////////////////////////////////
 void Server::final()
 {
-    delete server;
+    server.reset();
+#ifdef GNUTLS_FOUND
+    secure_server.reset();
+#endif
 
     state_ = Stopped;
 
@@ -320,7 +367,18 @@ void Server::final()
 /////////////////////////////////////////////////////////////////////////////
 void Server::run()
 {
-    while (active() and server->isPendingConnection()) {
+#ifdef GNUTLS_FOUND
+    const auto servers = secure_server
+            ? std::vector<net::TCPSocket *> {server.get(), secure_server.get()}
+            : std::vector<net::TCPSocket *> {server.get()};
+    while (const auto pending_server = static_cast<net::TCPServer *>(
+                   net::TCPSocket::select(servers))) {
+#else
+    const auto pending_server = server.get();
+    while (server->isPendingConnection()) {
+#endif
+        if (!active())
+            return;
 
         if (sessions.size() == maxConnections) {
             std::string name = server->reject();
@@ -337,7 +395,12 @@ void Server::run()
 
             LOG4CPLUS_DEBUG_STR(log,
                     LOG4CPLUS_TEXT("New client connection"));
-            session = new Session(this, server);
+            if (pending_server == server.get())
+                session = new Session(this, pending_server);
+#ifdef GNUTLS_FOUND
+            else if (pending_server == secure_server.get())
+                session = new PdServ::TlsSession<Session>(this, pending_server);
+#endif
 
             session->setSockOpt(SOL_SOCKET, SO_KEEPALIVE, 1);
             session->setSockOpt(SOL_TCP, TCP_KEEPIDLE, 300);

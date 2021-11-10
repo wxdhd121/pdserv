@@ -63,6 +63,7 @@ class Session: public std::streambuf {
 
     protected:
         struct timespec connectedTime;
+        log4cplus::Logger& log;
 
         const char* saslMechanisms();
         bool saslProcess(const char* mech,
@@ -77,8 +78,6 @@ class Session: public std::streambuf {
 
     private:
         bool p_eof;
-
-        log4cplus::Logger& log;
 
         int flush(bool partial);
 

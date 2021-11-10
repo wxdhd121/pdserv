@@ -196,7 +196,10 @@ void Session::initial()
     LOG4CPLUS_INFO(server->log,
             LOG4CPLUS_TEXT("New session from ")
             << LOG4CPLUS_STRING_TO_TSTRING(getPeerName()));
+}
 
+void Session::sendGreeting()
+{
     // Get the hostname
     char hostname[HOST_NAME_MAX+1];
     if (gethostname(hostname, HOST_NAME_MAX)) {
@@ -248,6 +251,7 @@ void Session::final()
 /////////////////////////////////////////////////////////////////////////////
 void Session::run()
 {
+    sendGreeting();
     XmlParser parser(getReceiveBufSize());
 
     while (server->active()) {
