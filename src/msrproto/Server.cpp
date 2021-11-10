@@ -241,25 +241,15 @@ void Server::initial()
     server = new net::TCPServer(5);
 
     if (port.empty()) {
-        for (uint16_t portnum = 2345; portnum; ++portnum) {
-            if (listenTo(interface, toString(portnum)))
-                return;
-
-            // Increment port and try again
-            LOG4CPLUS_INFO(log,
-                    LOG4CPLUS_TEXT("Port ") << portnum
-                    << LOG4CPLUS_TEXT(" is busy. Trying next one..."));
-        }
-
-        LOG4CPLUS_ERROR(log,
-                LOG4CPLUS_TEXT("Could not find any valid port to bind to"));
+        port = "2345";
     }
-    else if(!listenTo(interface, port)) {
-        LOG4CPLUS_ERROR(log,
-                LOG4CPLUS_TEXT("Port in \"")
-                << LOG4CPLUS_STRING_TO_TSTRING(bindaddr)
-                << LOG4CPLUS_TEXT("\" already in use"));
+    if (listenTo(interface, port) != 1) {
+        LOG4CPLUS_ERROR(
+                log,
+                LOG4CPLUS_TEXT("Port in \"") << LOG4CPLUS_STRING_TO_TSTRING(
+                        bindaddr) << LOG4CPLUS_TEXT("\" already in use"));
     }
+
 }
 
 /////////////////////////////////////////////////////////////////////////////
