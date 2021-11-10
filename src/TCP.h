@@ -27,6 +27,7 @@
 #include <stdint.h>
 #include <unistd.h>     // ssize_t
 #include <ostream>
+#include <vector>
 #include <string>
 #include <sys/socket.h> // struct sockaddr
 #include <netinet/tcp.h>        // setsockopt()
@@ -45,6 +46,9 @@ namespace net {
 
             // return: string <IP><sep><port> of listen socket
             std::string getAddr(char sep = ':') const;
+
+            // select between multiple sockets. returns first available socket or NULL
+            static TCPSocket* select(std::vector<TCPSocket*> const& sockets, int msec = -1);
 
         protected:
             /// Constructor
