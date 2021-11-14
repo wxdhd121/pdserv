@@ -112,7 +112,11 @@ void PdServ::TlsSession<Parent>::initial()
         const int result = gnutls_handshake(session_.get());
         if (result == GNUTLS_E_SUCCESS)
             return;
-        if (gnutls_error_is_fatal(result)) {
+        if (result == GNUTLS_E_AGAIN)
+        {
+            Parent::isPendingRead(40);
+        }
+        else if (gnutls_error_is_fatal(result)) {
             LOG4CPLUS_FATAL(
                     PdServ::Session::log,
                     LOG4CPLUS_TEXT("gnutls_handshake() failed: ")
@@ -125,6 +129,9 @@ void PdServ::TlsSession<Parent>::initial()
             throw pthread::Thread::CancelThread();
         }
     }
+    LOG4CPLUS_FATAL(
+            PdServ::Session::log, LOG4CPLUS_TEXT("gnutls_handshake() failed"));
+    throw pthread::Thread::CancelThread();
 }
 
 #endif  // PDSERV_TLSSESSION_IMPL_H
