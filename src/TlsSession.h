@@ -40,6 +40,7 @@ class TlsSession : public Parent
 {
     std::unique_ptr<gnutls_session_int, TlsDeleter> session_;
     void initial() override;
+    void final() override;
 
   public:
     template <typename... Args>

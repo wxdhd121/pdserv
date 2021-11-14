@@ -134,4 +134,12 @@ void PdServ::TlsSession<Parent>::initial()
     throw pthread::Thread::CancelThread();
 }
 
+template <typename Parent>
+void PdServ::TlsSession<Parent>::final()
+{
+    if (session_)
+        gnutls_bye(session_.get(), GNUTLS_SHUT_RDWR);
+    Parent::final();
+}
+
 #endif  // PDSERV_TLSSESSION_IMPL_H

@@ -160,10 +160,10 @@ class Session:
         void sendGreeting();
         // Reimplemented from pthread::Thread
         void run() override;
-        void final() override;
 
     protected:
         void initial() override;
+        void final() override;
 
         // Reimplemented from PdServ::Session
         ssize_t write(const void* buf, size_t len) override;
