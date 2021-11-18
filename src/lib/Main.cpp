@@ -87,6 +87,7 @@ Main::Main( const char *name, const char *version,
 Main::~Main()
 {
     terminate();
+    join();
 
     while (task.size()) {
         delete task.front();

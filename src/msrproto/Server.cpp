@@ -110,6 +110,7 @@ Server::Server(const PdServ::Main *main, const PdServ::Config &config):
 Server::~Server()
 {
     terminate();
+    join();
 
     // Parameters and Channels are deleted when variable tree
     // is deleted
