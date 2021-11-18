@@ -79,7 +79,10 @@ const char * Config::reload()
 /////////////////////////////////////////////////////////////////////////////
 const char * Config::load(const char *filename)
 {
-    yaml_parser_t parser;
+    struct Parser : yaml_parser_t
+    {
+        ~Parser() { yaml_parser_delete(this); }
+    } parser = {};
     FILE *fh;
 
     /* Initialize parser */
