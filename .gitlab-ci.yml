@@ -24,5 +24,18 @@ test:
         - cd build
         - make test
 
+pages:
+    stage: deploy
+    rules:
+        - if: '$CI_COMMIT_BRANCH == "master"'
+    needs: [build]
+    script:
+        - pushd build; make doc; popd
+        - mkdir public
+        - mv doc/html public/v3
+    artifacts:
+        paths:
+            - public
+
 include:
     - template: 'Workflows/MergeRequest-Pipelines.gitlab-ci.yml'
