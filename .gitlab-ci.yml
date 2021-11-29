@@ -1,7 +1,4 @@
-image: opensuse/leap
-
-before_script:
-    - zypper install -y cmake gcc-c++ log4cplus-devel pkg-config libyaml-devel libdb-4_8-devel cyrus-sasl-devel libgnutls-devel
+image: registry.gitlab.com/etherlab.org/build-container-factory/leap-15.2
 
 build:
     stage: build
