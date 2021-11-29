@@ -1,7 +1,4 @@
-image: opensuse/leap
-
-before_script:
-    - zypper install -y cmake gcc-c++ log4cplus-devel pkg-config libyaml-devel libdb-4_8-devel cyrus-sasl-devel libgnutls-devel
+image: registry.gitlab.com/etherlab.org/build-container-factory/leap-15.2
 
 build:
     stage: build
@@ -23,6 +20,19 @@ test:
     script:
         - cd build
         - make test
+
+pages:
+    stage: deploy
+    rules:
+        - if: '$CI_COMMIT_BRANCH == "master"'
+    needs: [build]
+    script:
+        - pushd build; make doc; popd
+        - mkdir public
+        - mv doc/html public/v3
+    artifacts:
+        paths:
+            - public
 
 include:
     - template: 'Workflows/MergeRequest-Pipelines.gitlab-ci.yml'
