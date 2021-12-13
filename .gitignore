@@ -3,6 +3,8 @@
 *~
 bak/
 build*/
+doc/html/
+doc/latex/
 CMakeCache.txt
 CMakeFiles
 /config.h
