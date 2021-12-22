@@ -38,6 +38,8 @@
 template <typename Parent>
 ssize_t PdServ::TlsSession<Parent>::write(const void *buf, size_t len)
 {
+    if (!buf or !len)
+        return 0;
     ssize_t result = gnutls_record_send(session_.get(), buf, len);
     if (result < 0 and gnutls_error_is_fatal(static_cast<int>(result)))
         return 0;

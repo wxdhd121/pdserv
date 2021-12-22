@@ -96,8 +96,6 @@ Session::Session( Server *server, net::TCPServer* tcp):
     eventId = main->getCurrentEventId();
 
     xmlstream.imbue(std::locale::classic());
-
-    detach();
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -251,6 +249,7 @@ void Session::final()
 /////////////////////////////////////////////////////////////////////////////
 void Session::run()
 {
+    server->sessionReady(this);
     sendGreeting();
     XmlParser parser(getReceiveBufSize());
 

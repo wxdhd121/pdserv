@@ -355,7 +355,7 @@ void Server::final()
     while (true) {
         {
             std::unique_lock<std::mutex> lock(mutex);
-            if (sessions.empty())
+            if (sessions.empty() and pending_sessions.empty())
                 break;
         }
         Thread::sleep(100);
@@ -404,8 +404,8 @@ void Server::run()
 
             session->setSockOpt(SOL_SOCKET, SO_KEEPALIVE, 1);
             session->setSockOpt(SOL_TCP, TCP_KEEPIDLE, 300);
-
-            sessions.insert(session);
+            pending_sessions.insert(session);
+            session->detach();
         }
         catch (const std::string& s) {
             LOG4CPLUS_FATAL(log,
@@ -435,6 +435,15 @@ void Server::sessionClosed(Session *s)
 {
     std::unique_lock<std::mutex> lock(mutex);
     sessions.erase(s);
+    pending_sessions.erase(s);
+}
+
+/////////////////////////////////////////////////////////////////////////////
+void Server::sessionReady(Session *s)
+{
+    std::unique_lock<std::mutex> lock(mutex);
+    sessions.insert(s);
+    pending_sessions.erase(s);
 }
 
 /////////////////////////////////////////////////////////////////////////////

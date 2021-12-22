@@ -81,6 +81,7 @@ class Server: public pthread::Thread {
                 const char* data, const struct timespec* time);
 
         void sessionClosed(Session *s);
+        void sessionReady(Session *s);
 
         void getSessionStatistics(
                 std::list<PdServ::SessionStatistics>& stats) const;
@@ -106,7 +107,7 @@ class Server: public pthread::Thread {
             const T * find(const std::string& path) const;
 
     private:
-        std::set<Session*> sessions;
+        std::set<Session*> sessions, pending_sessions;
 
         std::string bindaddr;
 
