@@ -56,7 +56,7 @@ std::string toString(T val)
 Server::Server(const PdServ::Main *main, const PdServ::Config &config):
     main(main),
     log(log4cplus::Logger::getInstance(LOG4CPLUS_TEXT("msr"))),
-    active(&_active)
+    state_(Init)
 {
     server = 0;
     maxInputBufferSize = 0U;
@@ -103,7 +103,19 @@ Server::Server(const PdServ::Main *main, const PdServ::Config &config):
             << maxInputBufferSize
             << LOG4CPLUS_TEXT(" bytes"));
 
-    start();
+    // wait for background thread to boot
+    {
+        std::unique_lock<std::mutex> lck(mutex);
+        start();
+        startup_cv.wait(lck, [this]{ return state_ != Init; });
+    }
+    if (state_ != Running)
+    {
+        // dtor is not called, so cleanup.
+        terminate();
+        join();
+        throw std::runtime_error("starting pdserv failed");
+    }
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -222,8 +234,14 @@ size_t Server::getMaxInputBufferSize() const
 /////////////////////////////////////////////////////////////////////////////
 void Server::initial()
 {
+    std::unique_lock<std::mutex> lck(mutex);
+    struct NotifyAtLeave {
+        std::condition_variable& cv_;
+        NotifyAtLeave(std::condition_variable& cv) : cv_(cv) {}
+        ~NotifyAtLeave() { cv_.notify_all();}
+    } const wakeup_parent_thread(startup_cv);
+
     LOG4CPLUS_INFO_STR(log, LOG4CPLUS_TEXT("Initializing MSR server"));
-    _active = true;
 
     // Split bindaddr into interface and port
     std::string port, interface;
@@ -243,7 +261,10 @@ void Server::initial()
     if (port.empty()) {
         port = "2345";
     }
-    if (listenTo(interface, port) != 1) {
+    if (listenTo(interface, port) == 1) {
+        state_ = Running;
+    } else {
+        state_ = Stopped;
         LOG4CPLUS_ERROR(
                 log,
                 LOG4CPLUS_TEXT("Port in \"") << LOG4CPLUS_STRING_TO_TSTRING(
@@ -282,11 +303,11 @@ void Server::final()
 {
     delete server;
 
-    _active = false;
+    state_ = Stopped;
 
     while (true) {
         {
-            pthread::MutexLock lock(mutex);
+            std::unique_lock<std::mutex> lock(mutex);
             if (sessions.empty())
                 break;
         }
@@ -299,7 +320,7 @@ void Server::final()
 /////////////////////////////////////////////////////////////////////////////
 void Server::run()
 {
-    while (server->isPendingConnection()) {
+    while (active() and server->isPendingConnection()) {
 
         if (sessions.size() == maxConnections) {
             std::string name = server->reject();
@@ -312,7 +333,7 @@ void Server::run()
 
         Session* session = 0;
         try {
-            pthread::MutexLock lock(mutex);
+            std::unique_lock<std::mutex> lock(mutex);
 
             LOG4CPLUS_DEBUG_STR(log,
                     LOG4CPLUS_TEXT("New client connection"));
@@ -340,7 +361,7 @@ void Server::broadcast(Session *s, const struct timespec& ts,
     if (!m_broadcast)
         return;
 
-    pthread::MutexLock lock(mutex);
+    std::unique_lock<std::mutex> lock(mutex);
     for (std::set<Session*>::iterator it = sessions.begin();
             it != sessions.end(); ++it)
         (*it)->broadcast(s, ts, action, message);
@@ -349,7 +370,7 @@ void Server::broadcast(Session *s, const struct timespec& ts,
 /////////////////////////////////////////////////////////////////////////////
 void Server::sessionClosed(Session *s)
 {
-    pthread::MutexLock lock(mutex);
+    std::unique_lock<std::mutex> lock(mutex);
     sessions.erase(s);
 }
 
@@ -357,7 +378,7 @@ void Server::sessionClosed(Session *s)
 void Server::getSessionStatistics(
         std::list<PdServ::SessionStatistics>& stats) const
 {
-    pthread::MutexLock lock(mutex);
+    std::unique_lock<std::mutex> lock(mutex);
     for (std::set<Session*>::iterator it = sessions.begin();
             it != sessions.end(); ++it) {
         PdServ::SessionStatistics s;
@@ -369,7 +390,7 @@ void Server::getSessionStatistics(
 /////////////////////////////////////////////////////////////////////////////
 void Server::setAic(const Parameter *p)
 {
-    pthread::MutexLock lock(mutex);
+    std::unique_lock<std::mutex> lock(mutex);
     for (std::set<Session*>::iterator it = sessions.begin();
             it != sessions.end(); ++it)
         (*it)->setAIC(p);
@@ -382,7 +403,7 @@ void Server::parameterChanged(const PdServ::Parameter *mainParam,
 {
     const Parameter *p = find(mainParam);
 
-    pthread::MutexLock lock(mutex);
+    std::unique_lock<std::mutex> lock(mutex);
     for (std::set<Session*>::iterator it = sessions.begin();
             it != sessions.end(); ++it)
         p->inform(*it, offset, offset + count, data, time);

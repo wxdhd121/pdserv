@@ -34,6 +34,7 @@
 #include <signal.h>     // signal()
 #include <cerrno>       // EIO
 #include <sys/time.h>   // gettimeofday()
+#include <sys/wait.h>
 
 #include "pdserv.h"
 #include "Main.h"
@@ -77,11 +78,7 @@ Main::Main( const char *name, const char *version,
         int (*gettime)(struct timespec*)):
     PdServ::Main(name, version),
     rttime(gettime ? gettime : &PdServ::Main::localtime)
-{
-    shmem_len = 0;
-    shmem = 0;
-    writelock_cb = 0;
-}
+{}
 
 /////////////////////////////////////////////////////////////////////////////
 Main::~Main()
@@ -103,8 +100,16 @@ Main::~Main()
     ::close(terminatePipe);
     ::close(ipcTx);
     ::close(ipcRx);
+    ::close(nrtFeedbackPipe);
 
-    ::munmap(shmem, shmem_len);
+    if (pid > 0)
+    {
+        int stat = 0;
+        waitpid(pid, &stat, 0);
+    }
+
+    if (shmem)
+        ::munmap(shmem, shmem_len);
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -124,7 +129,7 @@ void Main::setParameterWriteLock(void (*fn)(int, void*), void* priv_data)
 int Main::setup()
 {
     int rv;
-    int ipc_pipe[3][2];
+    int ipc_pipe[4][2];
     time_t persistTimeout;
     fd_set fds;
     struct timeval timeout, now, delay;
@@ -140,7 +145,8 @@ int Main::setup()
 
     // Open a pipe between the two processes. This is used to inform the
     // child that the parent has died
-    if (::pipe(ipc_pipe[0]) or ::pipe(ipc_pipe[1]) or ::pipe(ipc_pipe[2])) {
+    if (::pipe(ipc_pipe[0]) or ::pipe(ipc_pipe[1]) or ::pipe(ipc_pipe[2])
+        or ::pipe(ipc_pipe[3])) {
         rv = errno;
         ::perror("pipe()");
         return rv;
@@ -170,9 +176,28 @@ int Main::setup()
         ::close(ipc_pipe[2][0]);
         terminatePipe = ipc_pipe[2][1];
 
+        nrtFeedbackPipe = ipc_pipe[3][0];
+        ::close(ipc_pipe[3][1]);
+
         // Send PID to the child, indicating that parent is running
-        if (::write(terminatePipe, &pid, sizeof(pid)) != sizeof(pid))
-            std::runtime_error("Main::setup(): pid ::write() failed");
+        if (::write(terminatePipe, &pid, sizeof(pid)) != sizeof(pid)) {
+            perror("Main::setup(): pid ::write() failed");
+            return errno;
+        }
+        // waiting for child to initialize
+        if (::read(nrtFeedbackPipe, &rv, sizeof(rv)) != sizeof(rv)) {
+            rv = errno;
+            perror("Main::setup(): nRT setup: read() failed");
+            ::close(nrtFeedbackPipe);
+            nrtFeedbackPipe = -1;
+            return rv;
+        }
+        if (rv != 0) {
+            // child init has failed, it will terminate itself
+            ::close(nrtFeedbackPipe);
+            nrtFeedbackPipe = -1;
+            return rv;
+        }
 
         return postfork_rt_setup();
     }
@@ -187,10 +212,16 @@ int Main::setup()
     terminatePipe = ipc_pipe[2][0];
     ::close(ipc_pipe[2][1]);
 
+    ::close(ipc_pipe[3][0]);
+    nrtFeedbackPipe = ipc_pipe[3][1];
+
+
     // Wait till main thread has been initialized
     if (::read(terminatePipe, &pid, sizeof(pid)) != sizeof(pid)
-            or pid != getpid())
-        std::runtime_error("Main::setup(): pid ::read() failed");
+        or pid != getpid()) {
+        perror("Main::setup(): pid ::read() failed");
+        std::quick_exit(errno);
+    }
 
     // Ignore common terminating signals
     ::signal(SIGINT, SIG_IGN);
@@ -198,7 +229,25 @@ int Main::setup()
 
     postfork_nrt_setup();
 
-    startServers();
+
+    rv = 0;
+    try {
+        startServers();
+    }
+    catch (std::runtime_error const &) {
+        rv = -EADDRINUSE;
+    }
+
+    if (::write(nrtFeedbackPipe, &rv, sizeof(rv)) != sizeof(rv)) {
+        perror("Main::setup(): nRT setup: write() failed");
+        close(nrtFeedbackPipe);
+        std::quick_exit(errno);
+    }
+    if (rv == -1)
+    {
+        close(nrtFeedbackPipe);
+        std::quick_exit(-1);
+    }
 
     ::gettimeofday(&timeout, 0);
     timeout.tv_sec += persistTimeout;
@@ -245,7 +294,8 @@ int Main::setup()
 
     stopServers();
 
-    ::exit(rv);
+    close(nrtFeedbackPipe);
+    std::quick_exit(rv);
 }
 
 /////////////////////////////////////////////////////////////////////////////
