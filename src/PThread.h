@@ -148,8 +148,8 @@ namespace pthread {
 
             int start();
             int detach();
-            void terminate();
-            void *join();
+            void terminate() noexcept;
+            void *join() noexcept;
 
             static void sleep(int msec);
 

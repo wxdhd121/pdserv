@@ -35,6 +35,7 @@
 #include <cerrno>       // EIO
 #include <sys/time.h>   // gettimeofday()
 #include <sys/wait.h>
+#include <pthread.h>
 
 #include "pdserv.h"
 #include "Main.h"
@@ -83,8 +84,12 @@ Main::Main( const char *name, const char *version,
 /////////////////////////////////////////////////////////////////////////////
 Main::~Main()
 {
+    int cancel_state;
+    pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &cancel_state);
+
     terminate();
     join();
+
 
     while (task.size()) {
         delete task.front();
@@ -110,6 +115,7 @@ Main::~Main()
 
     if (shmem)
         ::munmap(shmem, shmem_len);
+    pthread_setcancelstate(cancel_state, nullptr);
 }
 
 /////////////////////////////////////////////////////////////////////////////

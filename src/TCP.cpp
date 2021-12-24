@@ -38,6 +38,7 @@
 #include <sys/socket.h>
 #include <arpa/inet.h>
 #include <netdb.h>
+#include <pthread.h>
 
 using namespace net;
 
@@ -120,9 +121,12 @@ bool TCPSocket::listenTo(
 /////////////////////////////////////////////////////////////////////////////
 void TCPSocket::close()
 {
+    int cancel_state;
+    pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &cancel_state);
     if (fd >= 0)
         ::close(fd);
     fd = -1;
+    pthread_setcancelstate(cancel_state, nullptr);
 }
 
 /////////////////////////////////////////////////////////////////////////////
