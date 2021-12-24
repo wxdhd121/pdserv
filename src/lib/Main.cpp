@@ -49,6 +49,11 @@
 #include "../Config.h"
 #include "../Database.h"
 
+#ifdef _PDSERV_CUSTOM_GCOV_HOOK
+extern "C" void __gcov_dump(void);
+#endif  // _PDSERV_CUSTOM_GCOV_HOOK
+
+
 /////////////////////////////////////////////////////////////////////////////
 struct SDO {
     enum {ParamChange = 1, PollSignal} type;
@@ -252,6 +257,9 @@ int Main::setup()
     if (rv == -1)
     {
         close(nrtFeedbackPipe);
+#ifdef _PDSERV_CUSTOM_GCOV_HOOK
+        __gcov_dump();
+#endif
         std::quick_exit(-1);
     }
 
@@ -301,6 +309,9 @@ int Main::setup()
     stopServers();
 
     close(nrtFeedbackPipe);
+#ifdef _PDSERV_CUSTOM_GCOV_HOOK
+    __gcov_dump();
+#endif
     std::quick_exit(rv);
 }
 
