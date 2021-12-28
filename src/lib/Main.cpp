@@ -145,7 +145,9 @@ int Main::setup()
     fd_set fds;
     struct timeval timeout, now, delay;
 
-    readConfiguration();
+    rv = readConfiguration();
+    if (rv)
+        return rv;
     setupLogging(configFile);
     persistTimeout = setupPersistent();
 
@@ -366,6 +368,7 @@ int Main::readConfiguration()
 
     if (!m_config or err) {
         log_debug("No configuration loaded");
+        return -1;
     }
 
     return 0;
