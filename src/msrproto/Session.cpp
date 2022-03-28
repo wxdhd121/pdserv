@@ -254,7 +254,7 @@ void Session::run()
 {
     XmlParser parser(getReceiveBufSize());
 
-    while (*server->active) {
+    while (server->active()) {
         if (!xmlstream.good()) {
             LOG4CPLUS_FATAL_STR(server->log,
                     LOG4CPLUS_TEXT("Error occurred in output stream"));

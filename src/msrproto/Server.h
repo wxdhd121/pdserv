@@ -24,8 +24,11 @@
 #ifndef MSRSERVER_H
 #define MSRSERVER_H
 
+#include <atomic>
+#include <condition_variable>
 #include <set>
 #include <list>
+#include <mutex>
 #include <string>
 #include <log4cplus/logger.h>
 
@@ -55,6 +58,13 @@ class Channel;
 
 class Server: public pthread::Thread {
     public:
+        enum State
+        {
+            Init,
+            Running,
+            Stopped,
+        };
+
         Server(const PdServ::Main *main, const PdServ::Config &config);
         ~Server();
 
@@ -76,7 +86,7 @@ class Server: public pthread::Thread {
 
         const PdServ::Main * const main;
         log4cplus::Logger log;
-        const bool* const active;
+        bool active() const { return state_ == Running; }
 
         typedef std::vector<const Channel*> Channels;
         typedef std::vector<const Parameter*> Parameters;
@@ -100,7 +110,7 @@ class Server: public pthread::Thread {
         std::string bindaddr;
 
         bool itemize;   // Split multidimensional variables to scalars
-        bool _active;
+        std::atomic_int state_;
         bool m_broadcast;
 
         DirectoryNode variableDirectory;
@@ -116,7 +126,8 @@ class Server: public pthread::Thread {
             ParameterMap;
         ParameterMap parameterMap;
 
-        mutable pthread::Mutex mutex;
+        mutable std::mutex mutex;
+        std::condition_variable startup_cv;
 
         net::TCPServer *server;
 

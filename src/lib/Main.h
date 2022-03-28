@@ -74,24 +74,25 @@ class Main: public PdServ::Main, public pthread::Thread {
         typedef std::list<Task*> TaskList;
         TaskList task;
 
-        void (*writelock_cb)(int, void*);
-        void *writelock_data;
+        void (*writelock_cb)(int, void*) = nullptr;
+        void *writelock_data = nullptr;
 
         int setParameterValue(const Parameter* p,
                 size_t offset, size_t len, struct timespec* mtime) const;
 
         pthread::Mutex sdoMutex;
-        int ipcRx;
-        int ipcTx;
-        int terminatePipe;
+        int ipcRx = -1;
+        int ipcTx = -1;
+        int terminatePipe = -1;
+        int nrtFeedbackPipe = -1;
         bool ipc_error;
 
         int pid;
         std::string configFile;
         PdServ::Config m_config;
 
-        size_t shmem_len;
-        void *shmem;
+        size_t shmem_len = 0;
+        void *shmem = nullptr;
 
         char* signalData;
 

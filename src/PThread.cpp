@@ -95,18 +95,22 @@ int Thread::detach()
 }
 
 ////////////////////////////////////////////////////////////////////////////
-void Thread::terminate()
+void Thread::terminate() noexcept
 {
     if (was_started)
         pthread_cancel(id);
 }
 
 ////////////////////////////////////////////////////////////////////////////
-void *Thread::join()
+void *Thread::join() noexcept
 {
+    // join() may be called in a dtor, so make sure to not throw
+    int cancel_state;
+    pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &cancel_state);
     void *retval = nullptr;
     if (was_started)
         pthread_join(id, &retval);
+    pthread_setcancelstate(cancel_state, nullptr);
     return retval;
 }
 
@@ -122,6 +126,9 @@ void *Thread::start_routine(void *arg)
         ThreadFinalizer(Thread* thread) : thread_(thread) {}
         ~ThreadFinalizer()
         {
+            // disable cancelation, because terminate() will
+            // otherwise lead to std::terminate
+            pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, nullptr);
             thread_->final();
             int state;
             pthread_attr_getdetachstate(&thread_->attr, &state);
