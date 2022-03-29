@@ -49,8 +49,7 @@
 #
 ##############################################################################
 
-CMAKE_MINIMUM_REQUIRED (VERSION 2.6)
-# TODO: bump to 3.1(12.2014)  to be able to use generator expressions
+CMAKE_MINIMUM_REQUIRED (VERSION 3.2)
 
 PROJECT (pdserv C CXX)
 SET (CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS TRUE)
