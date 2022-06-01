@@ -1,4 +1,4 @@
-image: registry.gitlab.com/etherlab.org/build-container-factory/leap-15.2
+image: registry.gitlab.com/etherlab.org/build-container-factory/leap-15.3
 
 build:
     stage: build
@@ -21,18 +21,17 @@ test:
         - cd build
         - make test
 
-pages:
+doxygen:
     stage: deploy
     rules:
         - if: '$CI_COMMIT_BRANCH == "master"'
     needs: [build]
     script:
         - pushd build; make doc; popd
-        - mkdir public
-        - mv doc/html public/v3
+        - mv doc/html .
     artifacts:
         paths:
-            - public
+            - html
 
 include:
     - template: 'Workflows/MergeRequest-Pipelines.gitlab-ci.yml'
