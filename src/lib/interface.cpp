@@ -27,14 +27,14 @@
 #include "Event.h"
 #include "Parameter.h"
 #include "../DataType.h"
-#include "include/pdserv.h"
+#include <pdserv.h>
 
 typedef std::vector<PdServ::DataType*> CompoundVector;
 CompoundVector compoundType;
 
-const char* pdserv_version_str =  STR(PDSERV_VERSION_MAJOR)
-    "." STR(PDSERV_VERSION_MINOR)
-    "." STR(PDSERV_VERSION_PATCH);
+const char* pdserv_version_str =  QUOTE(PDSERV_VERSION_MAJOR)
+    "." QUOTE(PDSERV_VERSION_MINOR)
+    "." QUOTE(PDSERV_VERSION_PATCH);
 
 static const PdServ::DataType& getDataType(int dt);
 
