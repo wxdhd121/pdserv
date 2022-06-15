@@ -23,12 +23,15 @@ test:
 
 doxygen:
     stage: deploy
+    image: registry.gitlab.com/etherlab.org/build-container-factory/leap-15.3:texlive
     rules:
         - if: '$CI_COMMIT_BRANCH == "master"'
     needs: [build]
+    variables:
+        GIT_SUBMODULE_STRATEGY: recursive
     script:
-        - pushd build; make doc; popd
-        - mv doc/html .
+        - pushd build/doc; doxygen; popd
+        - mv build/doc/html .
     artifacts:
         paths:
             - html
