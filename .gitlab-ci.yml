@@ -26,6 +26,7 @@ doxygen:
     image: registry.gitlab.com/etherlab.org/build-container-factory/leap-15.3:texlive
     rules:
         - if: '$CI_COMMIT_BRANCH == "master"'
+        - if: $CI_COMMIT_TAG
     needs: [build]
     variables:
         GIT_SUBMODULE_STRATEGY: recursive
