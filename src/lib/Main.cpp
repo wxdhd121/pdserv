@@ -397,9 +397,9 @@ int Main::gettime(struct timespec* t) const
 Event* Main::addEvent (
         const char *path, size_t nelem, const char * const *messages)
 {
-    events.push_back(new Event(this, path, nelem, messages));
+    events.push_back(std::unique_ptr<Event>{new Event(this, path, nelem, messages)});
 
-    return events.back();
+    return events.back().get();
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -758,7 +758,10 @@ std::list<const PdServ::Parameter*> Main::getParameters() const
 /////////////////////////////////////////////////////////////////////////////
 std::list<const PdServ::Event*> Main::getEvents() const
 {
-    return std::list<const PdServ::Event*>(events.begin(), events.end());
+    std::list<const PdServ::Event*> ans;
+    for (const auto& e : events)
+        ans.push_back(e.get());
+    return ans;
 }
 
 /////////////////////////////////////////////////////////////////////////////
