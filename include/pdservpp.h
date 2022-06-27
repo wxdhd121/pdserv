@@ -23,6 +23,7 @@
 
 #include "pdserv.h"
 
+#include <array>
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
@@ -240,7 +241,7 @@ class ServBase
         if (!instance_)
             throw create_failed();
     }
-    ServBase(ServBase &&) = default;
+    ServBase(ServBase &&)            = default;
     ServBase &operator=(ServBase &&) = default;
 
     void set_config_file_path(const char *file)
@@ -403,7 +404,7 @@ class ServBase
 
 struct Server : public ServBase
 {
-   using ServBase::ServBase;
+    using ServBase::ServBase;
 };
 
 class Compound
@@ -425,6 +426,99 @@ class Compound
             const size_t *dim = nullptr)
     {
         pdserv_compound_add_field(id_, name, data_type, offset, ndims, dim);
+    }
+};
+
+namespace detail {
+template <size_t N>
+constexpr size_t numberOfCharP(const char *const (&)[N])
+{
+    return N;
+}
+template <size_t N>
+constexpr size_t numberOfCharP(std::array<const char *, N> const &)
+{
+    return N;
+}
+}  // namespace detail
+
+class Event
+{
+    const char *charp_[1];
+
+  public:
+    pdevent *event_;
+
+    Event(const ServBase &serv, const char *path, const char *text) :
+        charp_({text}), event_(pdserv_event(serv.instance_.get(), path, 1))
+    {
+        if (!event_)
+            throw std::runtime_error("could not create Event");
+	if (text)
+            pdserv_event_set_text(event_, charp_);
+    }
+
+    Event(Event &&o) noexcept : charp_({o.charp_[0]}), event_(o.event_)
+    {
+        // adjust char pointer
+        if (event_ && charp_[0])
+            pdserv_event_set_text(event_, charp_);
+    }
+
+    Event &operator=(Event &&other) noexcept
+    {
+        charp_[0] = other.charp_[0];
+        event_    = other.event_;
+        if (event_ && charp_[0])
+            pdserv_event_set_text(event_, charp_);
+        return *this;
+    }
+
+    void set(int priority, const timespec &ts)
+    {
+        pdserv_event_set(event_, 0, priority, &ts);
+    }
+
+    void reset(const timespec &ts) { pdserv_event_reset(event_, 0, &ts); }
+};
+
+template <class StringContainer>
+struct MultiDimensionEvent
+{
+    pdevent *event_;
+
+    static constexpr size_t numberOfElements =
+            detail::numberOfCharP(StringContainer::messages);
+
+    MultiDimensionEvent(const ServBase &serv, const char *path) :
+        event_(pdserv_event(serv.instance_.get(), path, numberOfElements))
+    {
+        if (!event_)
+            throw std::runtime_error("could not create Event");
+        pdserv_event_set_text(event_, &StringContainer::messages[0]);
+    }
+
+    void set(size_t element, int priority, const timespec &ts)
+    {
+        pdserv_event_set(event_, element, priority, &ts);
+    }
+
+    void reset(size_t element, const timespec &ts)
+    {
+        pdserv_event_reset(event_, element, &ts);
+    }
+
+    void
+    set_all(const unsigned int (&level)[numberOfElements], const timespec &ts)
+    {
+        pdserv_event_set_all(event_, &level, &ts);
+    }
+
+    void
+    set_all(const std::array<unsigned int, numberOfElements> &level,
+            const timespec &ts)
+    {
+        pdserv_event_set_all(event_, level.data(), &ts);
     }
 };
 }  // namespace PdServ
