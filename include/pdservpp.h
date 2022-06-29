@@ -100,6 +100,10 @@ struct DatatypeTraits<char>
     static constexpr int identifier = pd_char_T;
 };
 
+template<typename T>
+constexpr bool int_or_float() {
+    return std::is_integral<T>::value || std::is_floating_point<T>::value;
+}
 }  // namespace details
 
 struct Variable
@@ -324,7 +328,7 @@ class ServBase
                     size_t,
                     ::timespec *),
             typename T>
-    typename std::enable_if<std::is_integral<T>::value, Variable>::type
+    typename std::enable_if<details::int_or_float<T>(), Variable>::type
     parameter(C *c, const char *path, unsigned int mode, T &val)
     {
         constexpr auto dtype  = details::DatatypeTraits<T>::identifier;
@@ -348,7 +352,7 @@ class ServBase
                     size_t,
                     ::timespec *),
             typename T>
-    typename std::enable_if<!std::is_integral<T>::value, Variable>::type
+    typename std::enable_if<!details::int_or_float<T>(), Variable>::type
     parameter(C *c, const char *path, unsigned int mode, T &val)
     {
         constexpr auto dtype =
@@ -379,7 +383,7 @@ class ServBase
                 nullptr)};
     }
     template <typename T>
-    typename std::enable_if<std::is_integral<T>::value, Variable>::type
+    typename std::enable_if<details::int_or_float<T>(), Variable>::type
     parameter(const char *path, unsigned int mode, T &val)
     {
         constexpr auto dtype = details::DatatypeTraits<T>::identifier;
@@ -388,7 +392,7 @@ class ServBase
                 nullptr)};
     }
     template <typename T>
-    typename std::enable_if<!std::is_integral<T>::value, Variable>::type
+    typename std::enable_if<!details::int_or_float<T>(), Variable>::type
     parameter(const char *path, unsigned int mode, T &val)
     {
         constexpr auto dtype =
