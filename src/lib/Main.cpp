@@ -366,8 +366,11 @@ int Main::readConfiguration()
         }
     }
 
-    if (!m_config or err) {
+    if (!m_config) {
         log_debug("No configuration loaded");
+    }
+
+    if (err) {
         return -1;
     }
 
