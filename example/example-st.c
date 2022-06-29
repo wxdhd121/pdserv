@@ -310,7 +310,11 @@ int main(int argc, char **argv)
      * interface (network sockets), support threads, restore persistent
      * parameters, etc
      */
-    pdserv_prepare(pdserv);
+    int ret = pdserv_prepare(pdserv);
+    if (ret) {
+        err = "Failed to prepare pdserv.";
+        goto out;
+    }
 
     ///////////////////// setup real time task /////////////////////////
 
