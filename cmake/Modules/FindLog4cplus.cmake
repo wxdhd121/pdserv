@@ -22,7 +22,7 @@ FIND_LIBRARY(LOG4CPLUS_LIBRARY NAMES log4cplus liblog4cplus)
 # handle the QUIETLY and REQUIRED arguments and set LOG4CPLUS_FOUND to TRUE if 
 # all listed variables are TRUE
 INCLUDE(FindPackageHandleStandardArgs)
-FIND_PACKAGE_HANDLE_STANDARD_ARGS(LOG4CPLUS DEFAULT_MSG
+FIND_PACKAGE_HANDLE_STANDARD_ARGS(Log4cplus DEFAULT_MSG
     LOG4CPLUS_LIBRARY LOG4CPLUS_INCLUDE_DIR)
 
 # Copy the results to the output variables.
