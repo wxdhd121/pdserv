@@ -265,6 +265,8 @@ int Main::setup()
         std::quick_exit(-1);
     }
 
+    postfork_nrt_subscribe_persistent_signals();
+
     ::gettimeofday(&timeout, 0);
     timeout.tv_sec += persistTimeout;
 
@@ -749,6 +751,14 @@ int Main::postfork_nrt_setup()
             it != task.end(); ++it)
         static_cast<Task*>(*it)->nrt_init();
     return 0;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+
+void Main::postfork_nrt_subscribe_persistent_signals()
+{
+    for (auto i : task)
+        i->nrt_init_persistent();
 }
 
 /////////////////////////////////////////////////////////////////////////////

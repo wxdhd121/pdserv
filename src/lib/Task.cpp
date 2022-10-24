@@ -195,7 +195,12 @@ void Task::nrt_init()
         signalCopyList[i+1] = signalCopyList[i] + signalTypeCount[i];
 
     std::fill_n(signalTypeCount, 4, 0);
+}
 
+/////////////////////////////////////////////////////////////////////////////
+
+void Task::nrt_init_persistent()
+{
     if (!persistentSet.empty()) {
         persist = new Persistent(this);
 
