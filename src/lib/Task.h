@@ -64,6 +64,7 @@ class Task: public PdServ::Task {
         void prepare(void *start, void *end);
         void rt_init();
         void nrt_init();
+        void nrt_init_persistent();
         void updateStatistics(
                 double exec_time, double cycle_time, unsigned int overrun);
         void rt_update(const struct timespec *);
