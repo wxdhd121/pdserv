@@ -289,7 +289,7 @@ int main(int argc, char **argv)
     pdserv_signal(pdtask, 10, "/SawTooth",
             pd_uint8_T, &counter, 1, 0);
 
-    /* Register an event with 2 elements */
+    /* Register a vector event */
     event = pdserv_event(pdserv, "/Limit", 5);
     {
         static const char *text[] = {
