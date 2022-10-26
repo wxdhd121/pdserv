@@ -43,14 +43,17 @@ struct Pdo;
 
 class SessionTaskData {
     public:
+        // can throw RtProcessExited
         SessionTaskData(PdServ::SessionTask *session,
                 const std::vector<Signal*>* signals,
                 struct Pdo *txMemBegin, const void *txMemEnd);
         ~SessionTaskData();
 
+        // can throw RtProcessExited
         void subscribe(const Signal*);
         void unsubscribe(const Signal*);
 
+        // can throw RtProcessExited
         bool rxPdo(const struct timespec **time,
                 const PdServ::TaskStatistics **stat);
         const char *getValue(const PdServ::Signal *) const;
@@ -80,6 +83,7 @@ class SessionTaskData {
 
         struct Pdo * pdo;
 
+        // can throw RtProcessExited
         void init();
         void loadSignalList(const Signal * const* sp, size_t n,
                 unsigned int signalListId);

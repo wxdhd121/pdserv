@@ -144,6 +144,7 @@ int Main::setup()
     time_t persistTimeout;
     fd_set fds;
     struct timeval timeout, now, delay;
+    struct EventData* eventData = nullptr;
 
     rv = readConfiguration();
     if (rv)
@@ -265,7 +266,11 @@ int Main::setup()
         std::quick_exit(-1);
     }
 
-    postfork_nrt_subscribe_persistent_signals();
+    try {
+        postfork_nrt_subscribe_persistent_signals();
+    } catch (PdServ::Main::RtProcessExited&) {
+        goto exit;
+    }
 
     ::gettimeofday(&timeout, 0);
     timeout.tv_sec += persistTimeout;
@@ -274,12 +279,17 @@ int Main::setup()
 
     // Stay in this loop until real-time thread exits, in which case
     // ipc_pipe[0] becomes readable
-    struct EventData* eventData = eventDataStart;
+    eventData = eventDataStart;
     ipc_error = false;
     do {
+        try {
         for (TaskList::iterator it = task.begin();
                 it != task.end(); ++it)
             static_cast<Task*>(*it)->nrt_update();
+        } catch (RtProcessExited&) {
+            rv = 0;
+            break;
+        }
 
         if (persistTimeout) {
             if (::gettimeofday(&now, 0)) {
@@ -306,6 +316,7 @@ int Main::setup()
         rv = ::select(terminatePipe + 1, &fds, 0, 0, &delay);
     } while (!(rv or ipc_error));
 
+exit:
     // Ignore rv if ipc_pipe[0] is readable
     if (rv == 1)
         rv = 0;

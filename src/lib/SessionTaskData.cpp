@@ -24,6 +24,7 @@
 
 #include "../Debug.h"
 #include "../SessionTask.h"
+#include "Main.h"
 #include "SessionTaskData.h"
 #include "ShmemDataStructures.h"
 #include "Signal.h"
@@ -100,7 +101,7 @@ void SessionTaskData::init()
 
         // Sleep for half task sample time in the hope that next time round
         // there is a valid pdo
-        pthread::Thread::sleep(
+        task->main->sleep(
                 std::max(50U, static_cast<unsigned>(500*task->sampleTime)));
     }
 }
