@@ -320,6 +320,25 @@ int Main::setup()
 }
 
 /////////////////////////////////////////////////////////////////////////////
+
+void Main::sleep(int msecs) const
+{
+    fd_set fds;
+    FD_ZERO(&fds);
+    FD_SET(terminatePipe, &fds);
+
+    struct timeval delay;
+
+    delay.tv_sec = msecs / 1000;
+    delay.tv_usec = (msecs - delay.tv_sec * 1000) * 1000;
+
+    const int rv = ::select(terminatePipe + 1, &fds, 0, 0, &delay);
+    if (rv == 1 or (rv == -1 && errno != EINTR)) {
+        throw PdServ::Main::RtProcessExited{};
+    }
+}
+
+/////////////////////////////////////////////////////////////////////////////
 int Main::readConfiguration()
 {
     const char *env;

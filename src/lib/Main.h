@@ -70,6 +70,10 @@ class Main: public PdServ::Main, public pthread::Thread {
 
         static const double bufferTime;
 
+
+        // Throws RtProcessExited if pdserv_exit() has been called
+        void sleep(int msecs) const;
+
     private:
         typedef std::list<Task*> TaskList;
         TaskList task;
