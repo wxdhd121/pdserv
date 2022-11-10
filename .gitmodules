@@ -1,0 +1,3 @@
+[submodule "doc/styles"]
+	path = doc/styles
+	url = https://gitlab.com/etherlab.org/doxygen-layout.git

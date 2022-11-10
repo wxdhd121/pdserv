@@ -36,8 +36,8 @@ Example of setting a parameter value:
     <write_parameter index="55" value="123457"/>
 
 \note The command parser is very relaxed (attributes can have single ('),
-double (") or even no quotes  if the value does not contain spaces, the
-closing can be '>' or '/>', boolean attributes can use the attribute name
+double (\") or even no quotes  if the value does not contain spaces, the
+closing can be '\>' or '/\>', boolean attributes can use the attribute name
 stand alone without '="1"'), but do not rely on this feature! This is only
 useful when a human interacts on the network socket directly. Programs must
 always use the strict definition as shown above.
@@ -70,7 +70,7 @@ For example, here are two commands sent in one line:
 <ack id="rk3"/>
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The first line contains two [`<rk>`](#rk) (query a signal) commands with
+The first line contains two [\<rk\>](#rk) (query a signal) commands with
 an **id** attribute. The first is unsuccessful and produces no reply, however
 the `<ack id="rk99"/>` is replied before successfully processing the second
 query. Note the **id** attribute in `<channel>`.
@@ -86,7 +86,7 @@ parser like SAX or expat. A message is a single XML element that may contain
 child elements.
 
 \note Although the server sends a greeting in the form of a
-[`<connected>`](#connected) element, it is a complete element with a closing
+[\<connected\>](#connected) element, it is a complete element with a closing
 and is thus a finished document! Normal parsers will stop there and need to be
 reset for parsing to continue. Thus parsers must first be primed with any well
 formed opening element (like `<msr>`) which is never closed. Content generated
@@ -117,7 +117,7 @@ continuously or run the risk of its input stream overflowing and thus being
 cut off by the server. For most clients (GUI's, etc) this is no problem, but
 for clients that want to excercise synchronous single threaded communication
 could choke. To alleviate this problem, unsolicited messages can be disabled
-using the [`<remote_host/>`](#remote_host) command.
+using the [\<remote_host/\>](#remote_host) command.
 
 Data types {#data-types}
 ----------
