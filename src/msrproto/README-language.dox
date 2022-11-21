@@ -595,7 +595,7 @@ Example:
 
 starttls {#starttls}
 --------
-Version: since v3.0
+Version: since v3.0, removed in v3.3
 
 Feature test: tls
 
@@ -612,6 +612,9 @@ received, including `\r\n`!
 The client may switch its command channel to TLS after sending this command,
 but reception must continue in unencrypted until the reply (including `\r\n`!)
 is received before switching reception to TLS as well.
+
+starttls is removed in favor of a separate tls-enabled port, which is 4523
+per default.
 
 Example:
 
