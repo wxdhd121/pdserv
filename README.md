@@ -135,6 +135,14 @@ its specification file using its default values. To help it, call:
 
 before calling pkg-config.
 
+Alternatively, you can import pdserv in your CMake project using
+
+```cmake
+find_package(pdserv)
+target_link_libraries(myapp PUBLIC EtherLab::pdserv)
+```
+You may need to adapt `CMAKE_PREFIX_PATH` for CMake to find pdserv.
+
 License
 -------
 
@@ -156,4 +164,3 @@ You should have received a copy of the GNU Lesser General Public License along
 with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
 
 vim: spelllang=en spell tw=78
-

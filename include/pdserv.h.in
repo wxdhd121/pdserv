@@ -53,10 +53,10 @@
 #define PDSERV_VERSION(major,minor,patchlevel) \
     (((major) << 16) + ((minor) << 8) + (patchlevel))
 #define PDSERV_VERSION_CODE \
-    PDSERV_VERSION(@MAJOR_VERSION@,@MINOR_VERSION@,@PATCH_LEVEL@)
-#define PDSERV_VERSION_MAJOR @MAJOR_VERSION@
-#define PDSERV_VERSION_MINOR @MINOR_VERSION@
-#define PDSERV_VERSION_PATCH @PATCH_LEVEL@
+    PDSERV_VERSION(@PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@)
+#define PDSERV_VERSION_MAJOR @PROJECT_VERSION_MAJOR@
+#define PDSERV_VERSION_MINOR @PROJECT_VERSION_MINOR@
+#define PDSERV_VERSION_PATCH @PROJECT_VERSION_PATCH@
 
 #ifdef __cplusplus
 extern "C" {
@@ -146,7 +146,7 @@ extern const char* pdserv_version_str;
  * \brief size_t data type
  *
  */
-/* Let the enumeration start at 1 so that an unset data type could be 
+/* Let the enumeration start at 1 so that an unset data type could be
  * detected.*/
 #define pd_double_T      1
 #define pd_single_T      2
@@ -341,7 +341,7 @@ struct pdvariable *pdserv_signal(
         const size_t *dim       /**< Dimensions. If NULL, consider the
                                  * parameter to be a vector of length \p n */
         );
-            
+
 /** \cond
  * These functions are not required any more. They were used to perform
  * locking, but that is achieved using pdserv_set_signal_readlock_cb() */

@@ -51,13 +51,8 @@
 
 CMAKE_MINIMUM_REQUIRED (VERSION 3.2)
 
-PROJECT (pdserv C CXX)
+PROJECT (pdserv VERSION 3.2.3 LANGUAGES C CXX)
 SET (CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS TRUE)
-
-IF (POLICY CMP0054)
-    # Remove if cmake version >= 3.1
-    CMAKE_POLICY (SET CMP0054 NEW)  # Required by FindPkgConfig
-ENDIF ()
 
 #
 # Release Instructions
@@ -69,22 +64,13 @@ ENDIF ()
 # - make dist
 # - add tag release-x.x.x
 #
-SET (MAJOR_VERSION 3)
-SET (MINOR_VERSION 2)
-SET (PATCH_LEVEL 3)
-SET (VERSION "${MAJOR_VERSION}.${MINOR_VERSION}.${PATCH_LEVEL}")
 
 LIST (APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake/Modules/")
-
-# GNU Paths:
-#       CMAKE_INSTALL_*
-IF (${CMAKE_VERSION} VERSION_LESS "2.8.5")
-    LIST (APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake/compat/")
-ENDIF ()
 
 INCLUDE (GNUInstallDirs)
 INCLUDE (CMakeDependentOption)
 INCLUDE (InstallRequiredSystemLibraries)
+INCLUDE (CMakePackageConfigHelpers)
 
 SET (ENABLE_BUDDY "${ENABLE_BUDDY}" CACHE BOOL
     "Build etherlab_buddy" FORCE)
