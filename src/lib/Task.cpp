@@ -29,6 +29,7 @@
 #include "ShmemDataStructures.h"
 #include "SessionTaskData.h"
 #include "../SessionTask.h"
+#include "Main.h"
 #include "Task.h"
 #include "Signal.h"
 #include "Pointer.h"
@@ -270,7 +271,7 @@ bool Task::subscribe(const Signal* cs, SessionTaskData* st, bool insert)
         wp = signalList;
 
     while (wp == *signalListRp)
-        pthread::Thread::sleep(
+        main->sleep(
                 static_cast<unsigned>(sampleTime * 1000 / 2 + 1));
 
     size_t w = cs->dataTypeIndex[cs->dtype.align()];

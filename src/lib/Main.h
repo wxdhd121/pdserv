@@ -70,6 +70,10 @@ class Main: public PdServ::Main, public pthread::Thread {
 
         static const double bufferTime;
 
+
+        // Throws RtProcessExited if pdserv_exit() has been called
+        void sleep(int msecs) const;
+
     private:
         typedef std::list<Task*> TaskList;
         TaskList task;
@@ -119,6 +123,7 @@ class Main: public PdServ::Main, public pthread::Thread {
         int prefork_init();
         int postfork_rt_setup();
         int postfork_nrt_setup();
+        // can throw RtProcessExited
         void postfork_nrt_subscribe_persistent_signals();
         int gettime(struct timespec *) const;
         std::list<const PdServ::Task*> getTasks() const;

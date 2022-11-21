@@ -64,6 +64,7 @@ class Task: public PdServ::Task {
         void prepare(void *start, void *end);
         void rt_init();
         void nrt_init();
+        // can throw RtProcessExited
         void nrt_init_persistent();
         void updateStatistics(
                 double exec_time, double cycle_time, unsigned int overrun);
@@ -72,6 +73,7 @@ class Task: public PdServ::Task {
         void pollSignalValue(
                 const Signal* signal, void* dst, struct timespec* time) const;
 
+        // can throw RtProcessExited
         bool subscribe(const Signal* s, SessionTaskData*, bool insert);
         void getSignalList(const Signal ** s, size_t *n,
                 unsigned int *signalListId);
@@ -119,6 +121,7 @@ class Task: public PdServ::Task {
         std::list<const PdServ::Signal*> getSignals() const;
         void prepare(PdServ::SessionTask *) const;
         void cleanup(const PdServ::SessionTask *) const;
+        // can throw RtProcessExited
         bool rxPdo(PdServ::SessionTask *, const struct timespec **tasktime,
                 const PdServ::TaskStatistics **taskStatistics) const;
 

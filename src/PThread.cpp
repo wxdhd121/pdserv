@@ -23,6 +23,8 @@
 
 #include "PThread.h"
 
+#include "Main.h"
+
 #include <time.h>
 #include <errno.h>
 
@@ -137,8 +139,13 @@ void *Thread::start_routine(void *arg)
         }
     } finalizer(self);
 
-    self->initial();
-    self->run();
+    try {
+        self->initial();
+        self->run();
+    // don't terminate in case this exception has not been caught
+    } catch (PdServ::Main::RtProcessExited&)
+    {
+    }
 
     return 0;
 }

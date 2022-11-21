@@ -64,6 +64,8 @@ struct SessionStatistics;
 
 class Main {
     public:
+        struct RtProcessExited {};
+
         Main(const std::string& name, const std::string& version);
         virtual ~Main();
 
