@@ -61,7 +61,6 @@
 #include "Config.h"
 #include "Event.h"
 #include "Session.h"
-//#include "etlproto/Server.h"
 #include "msrproto/Server.h"
 
 #ifndef _GNU_SOURCE
@@ -279,8 +278,6 @@ void Main::startServers()
             LOG4CPLUS_TEXT("Starting servers"));
 
     msrproto   = new   MsrProto::Server(this, config("msr"));
-
-//    EtlProto::Server etlproto(this);
 }
 
 /////////////////////////////////////////////////////////////////////////////
