@@ -3,10 +3,13 @@ image: registry.gitlab.com/etherlab.org/build-container-factory/leap-15.3
 build:
     stage: build
 
+    variables:
+        GIT_SUBMODULE_STRATEGY: recursive
+
     script:
         - mkdir build
         - cd build
-        - cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_TEST=1 -DCMAKE_DISABLE_FIND_PACKAGE_Doxygen=1 ..
+        - cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_TEST=1 ..
         - make
 
     artifacts:
