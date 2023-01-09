@@ -1,5 +1,11 @@
 image: registry.gitlab.com/etherlab.org/build-container-factory/leap-15.3
 
+stages:
+    - build
+    - test
+    - docs
+    - deploy
+
 build:
     stage: build
 
@@ -25,7 +31,7 @@ test:
         - make test
 
 doxygen:
-    stage: deploy
+    stage: docs
     image: registry.gitlab.com/etherlab.org/build-container-factory/leap-15.3:texlive
     rules:
         - if: '$CI_COMMIT_BRANCH == "master"'
@@ -39,6 +45,13 @@ doxygen:
     artifacts:
         paths:
             - html
+
+    
+update docs server:
+    stage: deploy
+    rules:
+        - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PROJECT_NAMESPACE == "etherlab.org"
+    trigger: etherlab.org/docs
 
 include:
     - template: 'Workflows/MergeRequest-Pipelines.gitlab-ci.yml'
