@@ -137,7 +137,7 @@ void Main::setParameterWriteLock(void (*fn)(int, void*), void* priv_data)
 }
 
 /////////////////////////////////////////////////////////////////////////////
-int Main::setup()
+int Main::setup(int prio)
 {
     int rv;
     int ipc_pipe[4][2];
@@ -213,7 +213,7 @@ int Main::setup()
             return rv;
         }
 
-        return postfork_rt_setup();
+        return postfork_rt_setup(prio);
     }
 
     // Only child runs after this point
@@ -760,8 +760,10 @@ int Main::prefork_init()
 }
 
 /////////////////////////////////////////////////////////////////////////////
-int Main::postfork_rt_setup()
+int Main::postfork_rt_setup(int prio)
 {
+    set_priority(prio);
+
     // Parent here; go back to the caller
     for (TaskList::iterator it = task.begin();
             it != task.end(); ++it)

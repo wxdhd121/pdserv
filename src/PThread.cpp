@@ -78,6 +78,20 @@ Thread::~Thread()
 }
 
 ////////////////////////////////////////////////////////////////////////////
+void Thread::set_priority(int prio)
+{
+    if (prio > 0) {
+        struct sched_param param = {
+            .sched_priority = prio,
+        };
+
+        pthread_attr_setinheritsched(&attr, PTHREAD_EXPLICIT_SCHED);
+        pthread_attr_setschedpolicy(&attr, SCHED_FIFO);
+        pthread_attr_setschedparam(&attr, &param);
+    }
+}
+
+////////////////////////////////////////////////////////////////////////////
 int Thread::start()
 {
     if (was_started)

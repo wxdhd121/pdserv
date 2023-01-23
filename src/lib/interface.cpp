@@ -329,5 +329,11 @@ void pdserv_set_comment(struct pdvariable *var, const char *comment)
 /////////////////////////////////////////////////////////////////////////////
 int pdserv_prepare(struct pdserv* pdserv)
 {
-    return reinterpret_cast<Main*>(pdserv)->setup();
+    return reinterpret_cast<Main*>(pdserv)->setup(0);
+}
+
+/////////////////////////////////////////////////////////////////////////////
+int pdserv_prepare2(struct pdserv* pdserv, int prio)
+{
+    return reinterpret_cast<Main*>(pdserv)->setup(prio);
 }

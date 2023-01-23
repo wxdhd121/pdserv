@@ -50,7 +50,7 @@ class Main: public PdServ::Main, public pthread::Thread {
         ~Main();
 
         void setConfigFile(const char *file);
-        int setup();
+        int setup(int prio);
 
         Task* addTask(double sampleTime, const char *name);
 
@@ -121,7 +121,7 @@ class Main: public PdServ::Main, public pthread::Thread {
 
         // Reimplemented from PdServ::Main
         int prefork_init();
-        int postfork_rt_setup();
+        int postfork_rt_setup(int);
         int postfork_nrt_setup();
         // can throw RtProcessExited
         void postfork_nrt_subscribe_persistent_signals();

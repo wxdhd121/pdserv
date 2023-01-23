@@ -587,6 +587,19 @@ void pdserv_set_comment(
  * have been initialised beforehand. After calling pdserv_prepare(), parameters
  * should not be changed any more. They can only be updated though a call by
  * the library.
+ *
+ * \p prio sets the priority of the real time helper thread. This priority
+ * should be the set to the highest real time priority.
+ */
+int pdserv_prepare2(
+        struct pdserv* pdserv,    /**< Handle to pdserv */
+        int prio                  /**< Helper task priority */
+        );
+
+/** Finish initialisation
+ *
+ * same as `pdserv_prepare2(pdserv, 0)`
+ * \sa pdserv_prepare2()
  */
 int pdserv_prepare(
         struct pdserv* pdserv     /**< Handle to pdserv */

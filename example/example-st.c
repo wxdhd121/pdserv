@@ -302,6 +302,11 @@ int main(int argc, char **argv)
         pdserv_event_set_text(event, text);
     }
 
+    /* Choose real time priority.
+     */
+    if (priority < 0)
+        priority = sched_get_priority_max(SCHED_FIFO);
+
     /* At this time, the setup for pdserv is finished. Up to now
      *  - pdserv instance and pdserv tasks were created
      *  - signals, parameters and events were registered.
@@ -310,7 +315,7 @@ int main(int argc, char **argv)
      * interface (network sockets), support threads, restore persistent
      * parameters, etc
      */
-    int ret = pdserv_prepare(pdserv);
+    int ret = pdserv_prepare2(pdserv, priority);
     if (ret) {
         err = "Failed to prepare pdserv.";
         goto out;
@@ -333,9 +338,7 @@ int main(int argc, char **argv)
     /* Set task priority and scheduler. */
     {
         struct sched_param param = {
-            .sched_priority = (priority == -1
-                    ? sched_get_priority_max(SCHED_FIFO)
-                    : priority),
+            .sched_priority = priority,
         };
 
         if (sched_setscheduler(0, SCHED_FIFO, &param) == -1) {
