@@ -34,6 +34,7 @@
 #       -DCMAKE_INSTALL_LIBDIR=<${CMAKE_INSTALL_PREFIX}/lib>
 #
 #       -DENABLE_EXAMPLE=<0>      # Compile examples
+#       -DENABLE_DOC=<1>          # Enable documentattion if Doxygen is found
 #
 #  When a mercurial directory is detected, the library name will be set
 #  to the repository ID. This prevents incompatabilites during development
@@ -106,7 +107,9 @@ ENDIF ()
     
 ADD_SUBDIRECTORY (src)
 FIND_PACKAGE (Doxygen)
-IF (DOXYGEN_FOUND)
+
+OPTION (ENABLE_DOC "Generate documentation" ON)
+IF (DOXYGEN_FOUND AND ENABLE_DOC)
     ADD_SUBDIRECTORY (doc)
 ENDIF()
 
