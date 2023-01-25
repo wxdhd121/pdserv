@@ -1,4 +1,3 @@
-
 /*****************************************************************************
  *
  *  $Id$
@@ -829,7 +828,7 @@ void Main::run()
 
     while (true) {
         if (::read(ipcRx, &sdo, sizeof(sdo)) != sizeof(sdo))
-            std::runtime_error("Main::run(): SDO ::read() failed");
+            throw std::runtime_error("Main::run(): SDO ::read() failed");
 
         switch (sdo.type) {
             case SDO::ParamChange:
@@ -850,7 +849,7 @@ void Main::run()
         };
 
         if (::write(ipcTx, &sdo, sizeof(sdo)) != sizeof(sdo))
-            std::runtime_error("Main::run(): SDO ::write() failed");
+            throw std::runtime_error("Main::run(): SDO ::write() failed");
     }
 }
 
