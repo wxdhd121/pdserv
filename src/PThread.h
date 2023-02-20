@@ -146,6 +146,7 @@ namespace pthread {
             Thread();
             virtual ~Thread();
 
+            void set_priority(int);
             int start();
             int detach();
             void terminate() noexcept;
