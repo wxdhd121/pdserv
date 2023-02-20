@@ -761,11 +761,10 @@ int Main::prefork_init()
 /////////////////////////////////////////////////////////////////////////////
 int Main::postfork_rt_setup()
 {
-    //set the priority of the real time helper thread. This priority
-    // should be the set to the highest real time priority.
-    
+    // Set the priority of the real time helper thread. This priority
+    // should be set to the highest real time priority.
     set_priority(sched_get_priority_max(SCHED_FIFO));
-	
+
     // Parent here; go back to the caller
     for (TaskList::iterator it = task.begin();
             it != task.end(); ++it)
