@@ -34,16 +34,20 @@
 #include "../SessionTask.h"
 
 namespace PdServ {
+namespace impl {
     class SessionTask;
     class DataType;
-}
+
+namespace lib {
 
 class Main;
 class Signal;
 class Parameter;
 class SessionTaskData;
 
-class Task: public PdServ::Task {
+class Task: public PdServ::impl::Task {
+        class CopyList;
+        class SignalList;
     public:
         Task(Main *main, size_t index, double sampleTime, const char *name);
         virtual ~Task();
@@ -51,12 +55,12 @@ class Task: public PdServ::Task {
         Main * const main;
 
         Signal* addSignal( unsigned int decimation,
-                const char *path, const PdServ::DataType& datatype,
+                const char *path, const PdServ::impl::DataType& datatype,
                 const void *addr, size_t n, const size_t *dim);
         void setSignalReadLock(
                 void (*fn)(int state, void* priv_data), void *priv_data);
         void makePersistent(const Signal* s);
-        bool getPersistentValue(const PdServ::Signal* s,
+        bool getPersistentValue(const PdServ::impl::Signal* s,
                 char* buf, const struct timespec** t) const;
 
         size_t getShmemSpace(double t) const;
@@ -91,7 +95,7 @@ class Task: public PdServ::Task {
         size_t signalTypeCount[4];
         size_t signalMemSize;
 
-        PdServ::TaskStatistics taskStatistics;
+        PdServ::impl::TaskStatistics taskStatistics;
 
         // Cache of the currently transferred signals
         const Signal **signalCopyList[4];
@@ -118,31 +122,35 @@ class Task: public PdServ::Task {
         const void *txMemEnd;
 
         // Reimplemented from PdServ::Task
-        std::list<const PdServ::Signal*> getSignals() const;
-        void prepare(PdServ::SessionTask *) const;
-        void cleanup(const PdServ::SessionTask *) const;
+        std::list<const PdServ::impl::Signal*> getSignals() const;
+        void prepare(PdServ::impl::SessionTask *) const;
+        void cleanup(const PdServ::impl::SessionTask *) const;
         // can throw RtProcessExited
-        bool rxPdo(PdServ::SessionTask *, const struct timespec **tasktime,
-                const PdServ::TaskStatistics **taskStatistics) const;
+        bool rxPdo(PdServ::impl::SessionTask *, const struct timespec **tasktime,
+                const PdServ::impl::TaskStatistics **taskStatistics) const;
 
         // These methods are used in real time context
         void processSignalList();
         void calculateCopyList();
         void copyData(const struct timespec* t);
 
-        typedef std::set<const PdServ::Signal*> PersistentSet;
+        typedef std::set<const PdServ::impl::Signal*> PersistentSet;
         PersistentSet persistentSet;
 
-        struct Persistent: PdServ::SessionTask {
+        struct Persistent: PdServ::impl::SessionTask {
             Persistent(Task* t);
 
-            // Reimplemented from PdServ::SessionTask
-            void newSignal( const PdServ::Signal *);
+            // Reimplemented from PdServ::impl::SessionTask
+            void newSignal( const PdServ::impl::Signal *);
 
             PersistentSet active;
         };
 
         Persistent *persist;
 };
+}  // namespace lib
+}  // namespace impl
+}  // namespace PdServ
+
 
 #endif // LIB_TASK_H

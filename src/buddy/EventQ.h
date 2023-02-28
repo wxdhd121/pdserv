@@ -42,7 +42,7 @@ class EventQ {
         void test(const Event*, size_t photoIdx);
 
         void initialize(size_t& readPointer) const;
-        const PdServ::Event* getNextEvent (size_t& readPointer,
+        const PdServ::impl::Event* getNextEvent (size_t& readPointer,
                 size_t *index, bool *state, struct timespec *t) const;
 
     private:
@@ -53,7 +53,7 @@ class EventQ {
         size_t writePointer;
 
         struct EventData {
-            const PdServ::Event* event;
+            const PdServ::impl::Event* event;
             size_t index;
             bool state;
             struct timespec time;

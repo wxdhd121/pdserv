@@ -69,7 +69,7 @@ void EventQ::test(const Event* event, size_t photoIdx)
 }
 
 /////////////////////////////////////////////////////////////////////////////
-const PdServ::Event* EventQ::getNextEvent (size_t& readPointer,
+const PdServ::impl::Event* EventQ::getNextEvent (size_t& readPointer,
                 size_t *index, bool *state, struct timespec *t) const
 {
     if (readPointer == writePointer)

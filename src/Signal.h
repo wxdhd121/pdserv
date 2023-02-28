@@ -27,6 +27,7 @@
 #include "Variable.h"
 
 namespace PdServ {
+namespace impl {
 
 class Task;
 class Session;
@@ -54,6 +55,7 @@ class Signal: public Variable {
         virtual const char *getValue(const SessionTask*) const = 0;
 };
 
-}
+}  // namespace impl
+}  // namespace PdServ
 
 #endif //SIGNAL_H

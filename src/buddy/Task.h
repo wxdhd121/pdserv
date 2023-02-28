@@ -30,7 +30,7 @@ class Main;
 class Signal;
 class SignalInfo;
 
-class Task: public PdServ::Task {
+class Task: public PdServ::impl::Task {
     public:
         Task(Main *main, double sampleTime,
                 const unsigned int* photoReady, const char *album,
@@ -48,12 +48,12 @@ class Task: public PdServ::Task {
         const char * const album;
         const struct app_properties* const app_properties;
 
-        // Reimplemented from PdServ::Task
-        std::list<const PdServ::Signal*> getSignals() const;
-        void prepare(PdServ::SessionTask *) const;
-        void cleanup(const PdServ::SessionTask *) const;
-        bool rxPdo(PdServ::SessionTask *, const struct timespec **tasktime,
-                const PdServ::TaskStatistics **taskStatistics) const;
+        // Reimplemented from PdServ::impl::Task
+        std::list<const PdServ::impl::Signal*> getSignals() const;
+        void prepare(PdServ::impl::SessionTask *) const;
+        void cleanup(const PdServ::impl::SessionTask *) const;
+        bool rxPdo(PdServ::impl::SessionTask *, const struct timespec **tasktime,
+                const PdServ::impl::TaskStatistics **taskStatistics) const;
 };
 
 #endif // BUDDY_TASK_H

@@ -30,6 +30,9 @@
 #include "../TaskStatistics.h"
 #include "../Event.h"
 
+namespace PdServ {
+namespace impl {
+namespace lib {
 /////////////////////////////////////////////////////////////////////////////
 // Data structures used in Task
 /////////////////////////////////////////////////////////////////////////////
@@ -41,7 +44,7 @@ struct Pdo {
     size_t count;
     unsigned int seqNo;
     struct timespec time;
-    struct PdServ::TaskStatistics taskStatistics;
+    struct PdServ::impl::TaskStatistics taskStatistics;
     struct Pdo * volatile next;
     union {
         char data;
@@ -51,10 +54,13 @@ struct Pdo {
 
 /////////////////////////////////////////////////////////////////////////////
 struct EventData {
-    const PdServ::Event *event;
+    const PdServ::impl::Event *event;
     size_t index;
     int state;  // -1: reset; >=0 Event::Priority
     timespec time;
 };
 
+}  // namespace lib
+}  // namespace impl
+}  // namespace PdServ
 #endif

@@ -26,6 +26,8 @@
 
 #include <ios>
 
+namespace PdServ {
+namespace impl {
 namespace MsrProto {
 
 class Subscription {
@@ -62,5 +64,8 @@ class Subscription {
         const char *data_eptr;
 };
 
-}
+
+}  // namespace MsrProto
+}  // namespace impl
+}  // namespace PdServ
 #endif //SUBSCRIPTION_H

@@ -24,10 +24,13 @@
 #ifndef SESSIONTASK_H
 #define SESSIONTASK_H
 
-class SessionTaskData;
 
 namespace PdServ {
+namespace impl {
 
+namespace lib {
+class SessionTaskData;
+}
 class Task;
 class Signal;
 
@@ -46,10 +49,11 @@ class SessionTask {
 
         // Pointer where a session can store private management variables
         // needed to process pdo's
-        SessionTaskData *sessionTaskData;
+        lib::SessionTaskData *sessionTaskData;
 
     private:
 };
 
+}
 }
 #endif //SESSIONTASK_H

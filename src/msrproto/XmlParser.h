@@ -30,6 +30,8 @@
 #include <string>
 #include <unistd.h>
 
+namespace PdServ {
+namespace impl {
 namespace MsrProto {
 
 class XmlParser {
@@ -82,5 +84,7 @@ class XmlParser {
         void moveData(char* dst);
 };
 
-}
+}  // namespace MsrProto
+}  // namespace impl
+}  // namespace PdServ
 #endif //MSRINBUF_H

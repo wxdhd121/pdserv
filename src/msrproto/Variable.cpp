@@ -24,11 +24,11 @@
 #include "Variable.h"
 #include "XmlElement.h"
 
-using namespace MsrProto;
+using namespace PdServ::impl::MsrProto;
 
 /////////////////////////////////////////////////////////////////////////////
-Variable::Variable (const PdServ::Variable* v, size_t index,
-        const PdServ::DataType& dtype, const PdServ::DataType::DimType& dim,
+Variable::Variable (const PdServ::impl::Variable* v, size_t index,
+        const PdServ::impl::DataType& dtype, const PdServ::impl::DataType::DimType& dim,
         size_t offset):
     variable(v), index(index),
     dtype(dtype), dim(dim), offset(offset),
@@ -38,8 +38,8 @@ Variable::Variable (const PdServ::Variable* v, size_t index,
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Variable::setDataType(XmlElement &element, const PdServ::DataType& dtype,
-        const PdServ::DataType::DimType& dim) const
+void Variable::setDataType(XmlElement &element, const PdServ::impl::DataType& dtype,
+        const PdServ::impl::DataType::DimType& dim) const
 {
     // datasize=
     XmlElement::Attribute(element, "datasize") << dtype.size;
@@ -47,17 +47,17 @@ void Variable::setDataType(XmlElement &element, const PdServ::DataType& dtype,
     // typ=
     const char *dtstr;
     switch (dtype.primary()) {
-        case PdServ::DataType::boolean_T : dtstr = "TCHAR";     break;
-        case PdServ::DataType::  uint8_T : dtstr = "TUCHAR";    break;
-        case PdServ::DataType::   int8_T : dtstr = "TCHAR";     break;
-        case PdServ::DataType:: uint16_T : dtstr = "TUSHORT";   break;
-        case PdServ::DataType::  int16_T : dtstr = "TSHORT";    break;
-        case PdServ::DataType:: uint32_T : dtstr = "TUINT";     break;
-        case PdServ::DataType::  int32_T : dtstr = "TINT";      break;
-        case PdServ::DataType:: uint64_T : dtstr = "TULINT";    break;
-        case PdServ::DataType::  int64_T : dtstr = "TLINT";     break;
-        case PdServ::DataType:: double_T : dtstr = "TDBL";      break;
-        case PdServ::DataType:: single_T : dtstr = "TFLT";      break;
+        case PdServ::impl::DataType::boolean_T : dtstr = "TCHAR";     break;
+        case PdServ::impl::DataType::  uint8_T : dtstr = "TUCHAR";    break;
+        case PdServ::impl::DataType::   int8_T : dtstr = "TCHAR";     break;
+        case PdServ::impl::DataType:: uint16_T : dtstr = "TUSHORT";   break;
+        case PdServ::impl::DataType::  int16_T : dtstr = "TSHORT";    break;
+        case PdServ::impl::DataType:: uint32_T : dtstr = "TUINT";     break;
+        case PdServ::impl::DataType::  int32_T : dtstr = "TINT";      break;
+        case PdServ::impl::DataType:: uint64_T : dtstr = "TULINT";    break;
+        case PdServ::impl::DataType::  int64_T : dtstr = "TLINT";     break;
+        case PdServ::impl::DataType:: double_T : dtstr = "TDBL";      break;
+        case PdServ::impl::DataType:: single_T : dtstr = "TFLT";      break;
         default                          : dtstr = "COMPOUND";  break;
     }
     if (!dim.isScalar())
@@ -97,11 +97,11 @@ void Variable::setDataType(XmlElement &element, const PdServ::DataType& dtype,
 
 /////////////////////////////////////////////////////////////////////////////
 void Variable::addCompoundFields(XmlElement &element,
-        const PdServ::DataType& dtype) const
+        const PdServ::impl::DataType& dtype) const
 {
-    const PdServ::DataType::FieldList& fieldList = dtype.getFieldList();
+    const PdServ::impl::DataType::FieldList& fieldList = dtype.getFieldList();
 
-    for (PdServ::DataType::FieldList::const_iterator it = fieldList.begin();
+    for (PdServ::impl::DataType::FieldList::const_iterator it = fieldList.begin();
             it != fieldList.end(); ++it) {
         XmlElement field(element.createChild("field"));
         XmlElement::Attribute(field, "name").setEscaped((*it)->name);

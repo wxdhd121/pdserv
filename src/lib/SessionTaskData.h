@@ -32,10 +32,12 @@
 #include "Task.h"
 
 namespace PdServ {
+namespace impl {
     class SessionTask;
     class Signal;
     struct TaskStatistics;
-}
+
+namespace lib {
 
 class Task;
 class Signal;
@@ -44,7 +46,7 @@ struct Pdo;
 class SessionTaskData {
     public:
         // can throw RtProcessExited
-        SessionTaskData(PdServ::SessionTask *session,
+        SessionTaskData(PdServ::impl::SessionTask *session,
                 const std::vector<Signal*>* signals,
                 struct Pdo *txMemBegin, const void *txMemEnd);
         ~SessionTaskData();
@@ -55,13 +57,13 @@ class SessionTaskData {
 
         // can throw RtProcessExited
         bool rxPdo(const struct timespec **time,
-                const PdServ::TaskStatistics **stat);
-        const char *getValue(const PdServ::Signal *) const;
-        const PdServ::TaskStatistics* getTaskStatistics() const;
+                const PdServ::impl::TaskStatistics **stat);
+        const char *getValue(const PdServ::impl::Signal *) const;
+        const PdServ::impl::TaskStatistics* getTaskStatistics() const;
         const struct timespec *getTaskTime() const;
 
     private:
-        PdServ::SessionTask * const sessionTask;
+        PdServ::impl::SessionTask * const sessionTask;
         Task* const task;
 
         const std::vector<Signal*>* const signals;
@@ -89,4 +91,7 @@ class SessionTaskData {
                 unsigned int signalListId);
 };
 
+}  // namespace lib
+}  // namespace impl
+}  // namespace PdServ
 #endif //LIBSESSIONTASKDATA_H

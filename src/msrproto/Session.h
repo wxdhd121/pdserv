@@ -61,14 +61,14 @@
 #include <cstdio>
 
 namespace PdServ {
+namespace impl {
     class Task;
     class Parameter;
     class Variable;
     struct TaskStatistics;
     struct SessionStatistics;
-}
 
-class ParameterData;
+
 
 namespace MsrProto {
 
@@ -78,7 +78,9 @@ class Parameter;
 
 class Session:
     public net::TCPSession,
-    public PdServ::Session {
+    public PdServ::impl::Session {
+
+    class ParameterData;
     public:
         Session( Server *s, net::TCPServer* tcp);
 
@@ -89,12 +91,12 @@ class Session:
         void parameterChanged(const Parameter*,
                 const char* data, const struct timespec*);
         void setAIC(const Parameter* p);
-        void getSessionStatistics(PdServ::SessionStatistics &stats) const;
+        void getSessionStatistics(PdServ::impl::SessionStatistics &stats) const;
         XmlElement createElement(const char *name);
 
-        const struct timespec *getTaskTime(const PdServ::Task* task) const;
-        const PdServ::TaskStatistics *getTaskStatistics(
-                const PdServ::Task* task) const;
+        const struct timespec *getTaskTime(const PdServ::impl::Task* task) const;
+        const PdServ::impl::TaskStatistics *getTaskStatistics(
+                const PdServ::impl::Task* task) const;
 
         double *getDouble() const {
             return &tmp.dbl;
@@ -118,7 +120,7 @@ class Session:
         // Protection for inter-session communication
         pthread::Mutex mutex;
 
-        typedef std::set<const PdServ::Variable*> PdServVariableSet;
+        typedef std::set<const PdServ::impl::Variable*> PdServVariableSet;
         PdServVariableSet knownVariables;
 
         // List of parameters that have changed
@@ -133,7 +135,7 @@ class Session:
         // These are actually parameters that are misused as input streams.
         // Parameters in this set are not announced as changed as often as
         // real parameters are.
-        typedef std::set<const PdServ::Parameter*> MainParameterSet;
+        typedef std::set<const PdServ::impl::Parameter*> MainParameterSet;
         MainParameterSet aic;
         size_t aicDelay;        // When 0, notify that aic's have changed
 
@@ -161,7 +163,7 @@ class Session:
         void run();
         void final();
 
-        // Reimplemented from PdServ::Session
+        // Reimplemented from PdServ::impl::Session
         ssize_t write(const void* buf, size_t len);
         ssize_t read(       void* buf, size_t len);
         std::string peerAddr(char sep) const;
@@ -196,5 +198,8 @@ class Session:
         void authenticate(const XmlParser*);
 };
 
-}
+
+}  // namespace MsrProto
+}  // namespace impl
+}  // namespace PdServ
 #endif //MSRSESSION_H

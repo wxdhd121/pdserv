@@ -28,8 +28,9 @@
 #include "DirectoryNode.h"
 
 namespace PdServ {
-    class Variable;
-}
+namespace impl {
+class Variable;
+
 
 namespace MsrProto {
 
@@ -37,15 +38,15 @@ class XmlElement;
 
 class Variable: public DirectoryNode {
     public:
-        Variable(const PdServ::Variable *v, size_t index,
-                const PdServ::DataType& dtype,
-                const PdServ::DataType::DimType& dim, size_t offset);
+        Variable(const PdServ::impl::Variable *v, size_t index,
+                const PdServ::impl::DataType& dtype,
+                const PdServ::impl::DataType::DimType& dim, size_t offset);
 
-        const PdServ::Variable * const variable;
+        const PdServ::impl::Variable * const variable;
 
         const size_t index;
-        const PdServ::DataType& dtype;
-        const PdServ::DataType::DimType dim;
+        const PdServ::impl::DataType& dtype;
+        const PdServ::impl::DataType::DimType dim;
         const size_t offset;
         const size_t memSize;
         bool hidden;
@@ -53,15 +54,17 @@ class Variable: public DirectoryNode {
         void setAttributes(XmlElement &element,
                 bool shortReply, bool derived) const;
         void addCompoundFields(XmlElement &element,
-                const PdServ::DataType& ) const;
+                const PdServ::impl::DataType& ) const;
 
         bool hasChildren(const Variable*) const;
 
     private:
-        void setDataType(XmlElement &element, const PdServ::DataType& dtype,
-                const PdServ::DataType::DimType& dim) const;
+        void setDataType(XmlElement &element, const PdServ::impl::DataType& dtype,
+                const PdServ::impl::DataType::DimType& dim) const;
 };
 
-}
+}  // namespace MsrProto
+}  // namespace impl
+}  // namespace PdServ
 
 #endif //MSRVARIABLE_H

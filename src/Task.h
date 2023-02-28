@@ -30,6 +30,7 @@
 struct timespec;
 
 namespace PdServ {
+namespace impl {
 
 class Signal;
 class SessionTask;
@@ -48,8 +49,9 @@ class Task {
         virtual void prepare(SessionTask *) const = 0;
         virtual void cleanup(const SessionTask *) const = 0;
         virtual bool rxPdo(SessionTask *, const struct timespec **tasktime,
-                const PdServ::TaskStatistics **taskStatistics) const = 0;
+                const TaskStatistics **taskStatistics) const = 0;
 };
 
-}
+}  // namespace impl
+}  // namespace PdServ
 #endif // TASK_H

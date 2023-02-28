@@ -33,6 +33,9 @@
 
 #include "PThread.h"
 
+namespace PdServ {
+namespace impl {
+
 namespace net {
 
     // Open a server socket.
@@ -121,5 +124,7 @@ namespace net {
             std::string peerName;
     };
 }
+}  // namespace impl
+}  // namespace PdServ
 
 #endif // TCP_H

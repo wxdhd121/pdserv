@@ -26,10 +26,15 @@
 
 #include "../Event.h"
 
-class Main;
 struct timespec;
 
-class Event: public PdServ::Event {
+namespace PdServ {
+namespace impl {
+namespace lib {
+
+class Main;
+
+class Event: public PdServ::impl::Event {
     public:
         Event( Main *main, const char* path,
                 size_t nelem, const char * const *messages);
@@ -45,4 +50,7 @@ class Event: public PdServ::Event {
         Priority* const m_state;
 };
 
+}  // namespace lib
+}  // namespace impl
+}  // namespace PdServ
 #endif //LIB_EVENT

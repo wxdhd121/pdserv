@@ -89,18 +89,18 @@ size_t SignalInfo::ndim() const
 }
 
 //////////////////////////////////////////////////////////////////////
-const PdServ::DataType& SignalInfo::dataType() const
+const PdServ::impl::DataType& SignalInfo::dataType() const
 {
     switch (si->data_type) {
-        case si_boolean_T: return PdServ::DataType::boolean;
-        case si_uint8_T:   return PdServ::DataType::uint8;
-        case si_sint8_T:   return PdServ::DataType::int8;
-        case si_uint16_T:  return PdServ::DataType::uint16;
-        case si_sint16_T:  return PdServ::DataType::int16;
-        case si_uint32_T:  return PdServ::DataType::uint32;
-        case si_sint32_T:  return PdServ::DataType::int32;
-        case si_double_T:  return PdServ::DataType::float64;
-        case si_single_T:  return PdServ::DataType::float32;
-        default:           return PdServ::DataType::float64;
+        case si_boolean_T: return PdServ::impl::DataType::boolean;
+        case si_uint8_T:   return PdServ::impl::DataType::uint8;
+        case si_sint8_T:   return PdServ::impl::DataType::int8;
+        case si_uint16_T:  return PdServ::impl::DataType::uint16;
+        case si_sint16_T:  return PdServ::impl::DataType::int16;
+        case si_uint32_T:  return PdServ::impl::DataType::uint32;
+        case si_sint32_T:  return PdServ::impl::DataType::int32;
+        case si_double_T:  return PdServ::impl::DataType::float64;
+        case si_single_T:  return PdServ::impl::DataType::float32;
+        default:           return PdServ::impl::DataType::float64;
     }
 }

@@ -27,16 +27,18 @@
 #include "Parameter.h"
 #include "Main.h"
 
+using namespace PdServ::impl::lib;
+
 //////////////////////////////////////////////////////////////////////
 Parameter::Parameter(
         Main* main,
         void *addr,
         const char *path,
         unsigned int mode,
-        const PdServ::DataType& dtype,
+        const PdServ::impl::DataType& dtype,
         size_t ndims,
         const size_t *dim):
-    PdServ::ProcessParameter(main,
+    PdServ::impl::ProcessParameter(main,
             &shmAddr, &mtime, path, mode, dtype, ndims, dim),
     addr(reinterpret_cast<char*>(addr)),
     main(main)
@@ -51,7 +53,7 @@ Parameter::Parameter(
 int Parameter::setValue(
         size_t offset, size_t count, struct timespec* mtime) const
 {
-    static_cast<const PdServ::Main*>(main)->gettime(mtime);
+    static_cast<const PdServ::impl::Main*>(main)->gettime(mtime);
 
     int rv = write_cb(
             reinterpret_cast<const struct pdvariable*>(

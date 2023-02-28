@@ -26,10 +26,12 @@
 #include "Event.h"
 #include "Main.h"
 
+using namespace PdServ::impl::lib;
+
 //////////////////////////////////////////////////////////////////////
 Event::Event( Main *main, const char* path,
         size_t nelem, const char * const *messages):
-    PdServ::Event(path, nelem, messages),
+    PdServ::impl::Event(path, nelem, messages),
     main(main),
     m_state(new Priority[nelem])
 {

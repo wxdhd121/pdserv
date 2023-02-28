@@ -32,25 +32,25 @@
 
 //////////////////////////////////////////////////////////////////////
 Signal::Signal( const Task *task, const SignalInfo& si):
-    PdServ::Signal(si.path(), task, 1U,
+    PdServ::impl::Signal(si.path(), task, 1U,
             si.dataType(), si.ndim(), si.getDim()),
     main(task->main), offset(si.si->offset), info(si)
 {
 }
 
 //////////////////////////////////////////////////////////////////////
-void Signal::subscribe(PdServ::SessionTask *session) const
+void Signal::subscribe(PdServ::impl::SessionTask *session) const
 {
     session->newSignal(this);
 }
 
 //////////////////////////////////////////////////////////////////////
-void Signal::unsubscribe(PdServ::SessionTask *) const
+void Signal::unsubscribe(PdServ::impl::SessionTask *) const
 {
 }
 
 //////////////////////////////////////////////////////////////////////
-int Signal::getValue(const PdServ::Session* /*session*/,
+int Signal::getValue(const PdServ::impl::Session* /*session*/,
         void *dest, struct timespec *t) const
 {
     main->getValue(this, dest, t);
@@ -58,7 +58,7 @@ int Signal::getValue(const PdServ::Session* /*session*/,
 }
 
 //////////////////////////////////////////////////////////////////////
-const char *Signal::getValue(const PdServ::SessionTask* st) const
+const char *Signal::getValue(const PdServ::impl::SessionTask* st) const
 {
     return st->sessionTaskData->getValue(this);
 }

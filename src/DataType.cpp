@@ -28,7 +28,7 @@
 #include <numeric>      // std::accumulate
 
 
-using namespace PdServ;
+using namespace PdServ::impl;
 
 template <class T>
     struct TypeNum {};

@@ -31,20 +31,22 @@
 #include "pdserv.h"
 
 namespace PdServ {
+namespace impl {
     class Session;
     class SessionTask;
-}
 
+
+namespace lib {
 class Task;
 class SessionTaskData;
 
-class Signal: public PdServ::Signal {
+class Signal: public PdServ::impl::Signal {
     public:
         Signal( Task *task,
                 size_t index,
                 unsigned int decimation,
                 const char *path,
-                const PdServ::DataType& dtype,
+                const PdServ::impl::DataType& dtype,
                 const void *addr,
                 size_t ndims = 1,
                 const size_t *dim = 0);
@@ -53,7 +55,7 @@ class Signal: public PdServ::Signal {
 
         const char * const addr;
 
-        static const size_t dataTypeIndex[PdServ::DataType::maxWidth+1];
+        static const size_t dataTypeIndex[PdServ::impl::DataType::maxWidth+1];
         const size_t index;
 
         read_signal_t read_cb;
@@ -68,14 +70,14 @@ class Signal: public PdServ::Signal {
         size_t copyListPos;
 
     private:
-        // Reimplemented from PdServ::Signal
-        void subscribe(PdServ::SessionTask *) const;
-        void unsubscribe(PdServ::SessionTask *) const;
+        // Reimplemented from PdServ::impl::Signal
+        void subscribe(PdServ::impl::SessionTask *) const;
+        void unsubscribe(PdServ::impl::SessionTask *) const;
         double sampleTime() const;
-        const char *getValue(const PdServ::SessionTask*) const;
+        const char *getValue(const PdServ::impl::SessionTask*) const;
 
-        // Reimplemented from PdServ::Variable
-        int getValue(const PdServ::Session*,
+        // Reimplemented from PdServ::impl::Variable
+        int getValue(const PdServ::impl::Session*,
                 void *, struct timespec * = 0) const;
 
         // A default function used when read_cb is not specified by the user
@@ -84,4 +86,7 @@ class Signal: public PdServ::Signal {
                 struct timespec* time, void *priv_data);
 };
 
+}  // namespace lib
+}  // namespace impl
+}  // namespace PdServ
 #endif //LIB_SIGNAL

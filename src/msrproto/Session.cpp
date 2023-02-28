@@ -49,9 +49,9 @@
 #include "XmlParser.h"
 #include "SubscriptionManager.h"
 
-using namespace MsrProto;
+using namespace PdServ::impl::MsrProto;
 
-struct ParameterData {
+struct PdServ::impl::MsrProto::Session::ParameterData {
     ParameterData(const Parameter* p,
             const char* buf, const struct timespec* t)
         : parameter(p), data(new char[p->memSize]), time(*t) {
@@ -67,18 +67,18 @@ struct ParameterData {
 /////////////////////////////////////////////////////////////////////////////
 Session::Session( Server *server, net::TCPServer* tcp):
     TCPSession(tcp),
-    PdServ::Session(server->main, server->log), server(server),
-    xmlstream(static_cast<PdServ::Session*>(this))
+    PdServ::impl::Session(server->main, server->log), server(server),
+    xmlstream(static_cast<PdServ::impl::Session*>(this))
 {
     inBytes = 0;
     outBytes = 0;
 
     timeTask = 0;
 
-    std::list<const PdServ::Task*> taskList(main->getTasks());
+    std::list<const PdServ::impl::Task*> taskList(main->getTasks());
     subscriptionManager.reserve(taskList.size());
     for (; taskList.size(); taskList.pop_front()) {
-        const PdServ::Task *task = taskList.front();
+        const PdServ::impl::Task *task = taskList.front();
 
         subscriptionManager.push_back(new SubscriptionManager(this, task));
 
@@ -123,7 +123,7 @@ size_t Session::getReceiveBufSize() const
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Session::getSessionStatistics(PdServ::SessionStatistics &stats) const
+void Session::getSessionStatistics(PdServ::impl::SessionStatistics &stats) const
 {
     std::ostringstream os;
     if (remoteHostName.empty())
@@ -137,14 +137,14 @@ void Session::getSessionStatistics(PdServ::SessionStatistics &stats) const
 }
 
 /////////////////////////////////////////////////////////////////////////////
-const struct timespec *Session::getTaskTime (const PdServ::Task* task) const
+const struct timespec *Session::getTaskTime (const PdServ::impl::Task* task) const
 {
     return subscriptionManager[task->index]->taskTime;
 }
 
 /////////////////////////////////////////////////////////////////////////////
-const PdServ::TaskStatistics *Session::getTaskStatistics (
-        const PdServ::Task* task) const
+const PdServ::impl::TaskStatistics *Session::getTaskStatistics (
+        const PdServ::impl::Task* task) const
 {
     return subscriptionManager[task->index]->taskStatistics;
 }
@@ -264,8 +264,8 @@ void Session::run()
         xmlstream.flush();
 
         if (isPendingRead(40)) {
-            if (!parser.read(static_cast<PdServ::Session*>(this))) {
-                if (PdServ::Session::eof())
+            if (!parser.read(static_cast<PdServ::impl::Session*>(this))) {
+                if (PdServ::impl::Session::eof())
                     return;
 
                 if (parser.invalid()) {
@@ -523,7 +523,7 @@ void Session::readChannel(const XmlParser* parser)
     if (c) {
         char buf[c->signal->memSize];
         struct timespec time;
-        int rv = static_cast<const PdServ::Variable*>(c->signal)
+        int rv = static_cast<const PdServ::impl::Variable*>(c->signal)
             ->getValue(this, buf, &time);
 
         XmlElement channel(createElement("channel"));
@@ -612,7 +612,7 @@ void Session::readParameter(const XmlParser* parser)
     const Server::Parameters& parameters = server->getParameters();
     Server::Parameters::const_iterator it = parameters.begin();
     while ( it != parameters.end()) {
-        const PdServ::Parameter* mainParam = (*it)->mainParam;
+        const PdServ::impl::Parameter* mainParam = (*it)->mainParam;
         char buf[mainParam->memSize];
         struct timespec ts;
 
@@ -643,7 +643,7 @@ void Session::readParamValues(const XmlParser* /*parser*/)
     const Server::Parameters& parameters = server->getParameters();
     Server::Parameters::const_iterator it = parameters.begin();
     while ( it != parameters.end()) {
-        const PdServ::Parameter* mainParam = (*it)->mainParam;
+        const PdServ::impl::Parameter* mainParam = (*it)->mainParam;
         char buf[mainParam->memSize];
         struct timespec ts;
 
@@ -669,7 +669,7 @@ void Session::messageHistory(const XmlParser* parser)
         // <message_history>
         //   ... list of all active messages
         // </message_history>
-        typedef std::list<PdServ::EventData> EventList;
+        typedef std::list<PdServ::impl::EventData> EventList;
         EventList list;
 
         main->getActiveEvents(&list);
@@ -691,7 +691,7 @@ void Session::readStatistics(const XmlParser* /*parser*/)
     //           connectedtime="1282151176.659208"/>
     //   <client index="1" .../>
     // </clients>
-    typedef std::list<PdServ::SessionStatistics> StatList;
+    typedef std::list<PdServ::impl::SessionStatistics> StatList;
     StatList stats;
     server->getSessionStatistics(stats);
 
@@ -715,7 +715,7 @@ void Session::startTLS(const XmlParser* /*parser*/)
     createElement("tls");
     xmlstream.flush();
 
-    PdServ::Session::startTLS();
+    PdServ::impl::Session::startTLS();
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -866,7 +866,7 @@ void Session::xsad(const XmlParser* parser)
             continue;
 
         const Channel *c = channel[*it];
-        const PdServ::Signal *mainSignal = c->signal;
+        const PdServ::impl::Signal *mainSignal = c->signal;
 
         if (event) {
             if (!foundReduction)

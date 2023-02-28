@@ -31,6 +31,7 @@
 #include "Variable.h"
 
 namespace PdServ {
+namespace impl {
 
 class Session;
 
@@ -51,6 +52,7 @@ class Parameter: public Variable {
                 const char *buf, size_t offset, size_t count) const = 0;
 };
 
-}
+}  // namespace impl
+}  // namespace PdServ
 
 #endif //PARAMETER_H

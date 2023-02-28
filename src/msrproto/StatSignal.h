@@ -29,33 +29,36 @@
 #include <stdint.h>
 
 namespace PdServ {
+namespace impl {
     class Session;
     class Task;
-}
+
 
 namespace MsrProto {
 
-class StatSignal: public PdServ::Signal, public Channel {
+class StatSignal: public Signal, public Channel {
     public:
         enum Type {ExecTime, Period, Overrun};
 
-        StatSignal(const PdServ::Task *task, Type type, size_t index);
+        StatSignal(const PdServ::impl::Task *task, Type type, size_t index);
 
     private:
         const Type type;
 
-        double getValue( const PdServ::Session *session,
+        double getValue(const PdServ::impl::Session *session,
                 struct timespec *t) const;
 
-        // Reimplemented from PdServ::Signal
-        void subscribe(PdServ::SessionTask *) const;
-        void unsubscribe(PdServ::SessionTask *) const;
-        double poll(const PdServ::Session *s,
+        // Reimplemented from PdServ::impl::Signal
+        void subscribe(PdServ::impl::SessionTask *) const;
+        void unsubscribe(PdServ::impl::SessionTask *) const;
+        double poll(const PdServ::impl::Session *s,
                 void *buf, struct timespec *t) const;
-        const char *getValue(const PdServ::SessionTask*) const;
-        int getValue(const PdServ::Session*, void*, struct timespec*) const;
+        const char *getValue(const PdServ::impl::SessionTask*) const;
+        int getValue(const PdServ::impl::Session*, void*, struct timespec*) const;
 };
 
-}
+}  // namespace MsrProto
+}  // namespace impl
+}  // namespace PdServ
 
 #endif //MSRSTATSIGNAL_H

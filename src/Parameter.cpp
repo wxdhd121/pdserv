@@ -25,7 +25,7 @@
 
 #include "Parameter.h"
 
-using namespace PdServ;
+using namespace PdServ::impl;
 
 //////////////////////////////////////////////////////////////////////
 Parameter::Parameter(

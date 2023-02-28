@@ -26,6 +26,8 @@
 
 #include "DirectoryNode.h"
 
+namespace PdServ {
+namespace impl {
 namespace MsrProto {
 
 class HyperDirNode: public DirectoryNode {
@@ -34,6 +36,9 @@ class HyperDirNode: public DirectoryNode {
         void insertLeaf(DirectoryNode* child);
 };
 
-}
+
+}  // namespace MsrProto
+}  // namespace impl
+}  // namespace PdServ
 
 #endif  // HYPERDIRNODE_H

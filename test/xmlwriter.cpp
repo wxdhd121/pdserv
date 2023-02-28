@@ -29,7 +29,7 @@ using std::cout;
 using std::cerr;
 using std::endl;
 
-using namespace MsrProto;
+using namespace PdServ::impl::MsrProto;
 
 int main(int /*argc*/, const char * /*argv*/[])
 {

@@ -37,20 +37,21 @@
 #include <gnutls/gnutls.h>
 #endif
 
-struct Blacklist;
 
 namespace log4cplus {
     class Logger;
 }
 
 namespace PdServ {
+namespace impl {
 
+struct Blacklist;
 class Main;
 class SASLServer;
 
 class Session: public std::streambuf {
     public:
-        Session(const Main *main, 
+        Session(const Main *main,
                 log4cplus::Logger& log,
                 size_t bufsize = 4096);
         virtual ~Session();
@@ -127,5 +128,6 @@ class Session: public std::streambuf {
 #endif
 };
 
-}
+}  // namespace impl
+}  // namespace PdServ
 #endif //SESSION_H

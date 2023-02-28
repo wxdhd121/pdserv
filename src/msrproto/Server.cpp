@@ -40,7 +40,7 @@
 #include <algorithm>
 #include <log4cplus/loggingmacros.h>
 
-using namespace MsrProto;
+using namespace PdServ::impl::MsrProto;
 
 template <class T>
 std::string toString(T val)
@@ -53,7 +53,7 @@ std::string toString(T val)
 }
 
 /////////////////////////////////////////////////////////////////////////////
-Server::Server(const PdServ::Main *main, const PdServ::Config &config):
+Server::Server(const PdServ::impl::Main *main, const PdServ::impl::Config &config):
     main(main),
     log(log4cplus::Logger::getInstance(LOG4CPLUS_TEXT("msr"))),
     state_(Init)
@@ -89,7 +89,7 @@ Server::Server(const PdServ::Main *main, const PdServ::Config &config):
 
     maxConnections = config["maxconnections"].toUInt(~0U);
 
-    for (std::list<const PdServ::Task*> taskList(main->getTasks());
+    for (std::list<const PdServ::impl::Task*> taskList(main->getTasks());
             taskList.size(); taskList.pop_front())
         createChannels(insertRoot, taskList.front());
 
@@ -135,7 +135,7 @@ std::string Server::getAddr(char sep) const
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Server::createChannels(DirectoryNode* baseDir, const PdServ::Task* task)
+void Server::createChannels(DirectoryNode* baseDir, const PdServ::impl::Task* task)
 {
     Channel* c;
 
@@ -143,17 +143,17 @@ void Server::createChannels(DirectoryNode* baseDir, const PdServ::Task* task)
             LOG4CPLUS_TEXT("Create channels for task ") << task->index
             << LOG4CPLUS_TEXT(", Ts=") << task->sampleTime);
 
-    std::list<const PdServ::Signal*> signals(task->getSignals());
+    std::list<const PdServ::impl::Signal*> signals(task->getSignals());
 
     // Reserve at least signal count and additionally 4 Taskinfo signals
     channels.reserve(channels.size() + signals.size() + 4);
 
     for (; signals.size(); signals.pop_front()) {
-        const PdServ::Signal *signal = signals.front();
+        const PdServ::impl::Signal *signal = signals.front();
 
 //        LOG4CPLUS_TRACE(log, LOG4CPLUS_TEXT(signal->path)
 //                << signal->dtype.name);
-        PdServ::DataType::Iterator<CreateChannel>(
+        PdServ::impl::DataType::Iterator<CreateChannel>(
                 signal->dtype, signal->dim,
                 CreateChannel(this, baseDir, signal));
     }
@@ -187,12 +187,12 @@ void Server::createParameters(DirectoryNode* baseDir)
     LOG4CPLUS_TRACE_STR(log,
             LOG4CPLUS_TEXT("Create parameters"));
 
-    std::list<const PdServ::Parameter*> mainParam(main->getParameters());
+    std::list<const PdServ::impl::Parameter*> mainParam(main->getParameters());
 
     parameters.reserve(parameters.size() + mainParam.size());
 
     for (; mainParam.size(); mainParam.pop_front()) {
-        const PdServ::Parameter *param = mainParam.front();
+        const PdServ::impl::Parameter *param = mainParam.front();
 
         // Calculate maximum dataspace requirement to change a parameter
         // in bytes.
@@ -219,7 +219,7 @@ void Server::createParameters(DirectoryNode* baseDir)
             std::max(maxInputBufferSize,
                     param->memSize * 4U + param->path.size() + 512);
 
-        PdServ::DataType::Iterator<CreateParameter>(
+        PdServ::impl::DataType::Iterator<CreateParameter>(
                 param->dtype, param->dim,
                 CreateParameter(this, baseDir, param));
     }
@@ -376,12 +376,12 @@ void Server::sessionClosed(Session *s)
 
 /////////////////////////////////////////////////////////////////////////////
 void Server::getSessionStatistics(
-        std::list<PdServ::SessionStatistics>& stats) const
+        std::list<PdServ::impl::SessionStatistics>& stats) const
 {
     std::unique_lock<std::mutex> lock(mutex);
     for (std::set<Session*>::iterator it = sessions.begin();
             it != sessions.end(); ++it) {
-        PdServ::SessionStatistics s;
+        PdServ::impl::SessionStatistics s;
         (*it)->getSessionStatistics(s);
         stats.push_back(s);
     }
@@ -397,7 +397,7 @@ void Server::setAic(const Parameter *p)
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Server::parameterChanged(const PdServ::Parameter *mainParam,
+void Server::parameterChanged(const PdServ::impl::Parameter *mainParam,
         size_t offset, size_t count,
         const char* data, const struct timespec* time)
 {
@@ -422,7 +422,7 @@ const Server::Channels& Server::getChannels() const
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Server::listDir(PdServ::Session *session,
+void Server::listDir(PdServ::impl::Session *session,
         XmlElement& xml, const std::string& path, bool hex, bool derived) const
 {
     variableDirectory.list(session, xml, path, 0, hex, derived);
@@ -441,7 +441,7 @@ const Server::Parameters& Server::getParameters() const
 }
 
 /////////////////////////////////////////////////////////////////////////////
-const Parameter *Server::find( const PdServ::Parameter *p) const
+const Parameter *Server::find( const PdServ::impl::Parameter *p) const
 {
     return parameterMap.find(p)->second;
 }
@@ -449,7 +449,7 @@ const Parameter *Server::find( const PdServ::Parameter *p) const
 /////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////
 Server::CreateVariable::CreateVariable(
-        Server* server, DirectoryNode* baseDir, const PdServ::Variable* var):
+        Server* server, DirectoryNode* baseDir, const PdServ::impl::Variable* var):
     parent(0), server(server), baseDir(baseDir), var(var)
 {
 }
@@ -470,8 +470,8 @@ std::string Server::CreateVariable::path() const
 
 /////////////////////////////////////////////////////////////////////////////
 void Server::CreateVariable::newDimension(
-        const PdServ::DataType& /*dtype*/,
-        const PdServ::DataType::DimType& /*dim*/,
+        const PdServ::impl::DataType& /*dtype*/,
+        const PdServ::impl::DataType::DimType& /*dim*/,
         size_t /*dimIdx*/, size_t elemIdx,
         CreateVariable& /*c*/, size_t /*offset*/)
 {
@@ -481,7 +481,7 @@ void Server::CreateVariable::newDimension(
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Server::CreateVariable::newField(const PdServ::DataType::Field* field,
+void Server::CreateVariable::newField(const PdServ::impl::DataType::Field* field,
         CreateVariable& /*c*/, size_t /*offset*/)
 {
     name = field->name;
@@ -489,8 +489,8 @@ void Server::CreateVariable::newField(const PdServ::DataType::Field* field,
 
 /////////////////////////////////////////////////////////////////////////////
 bool Server::CreateVariable::newVariable(
-        const PdServ::DataType& dtype,
-        const PdServ::DataType::DimType& dim,
+        const PdServ::impl::DataType& dtype,
+        const PdServ::impl::DataType::DimType& dim,
         size_t dimIdx, size_t elemIdx, size_t offset) const
 {
     bool rv = false;
@@ -504,7 +504,7 @@ bool Server::CreateVariable::newVariable(
             // Leaf node with only one element
             static const size_t d = 1;
             rv = createVariable(dtype,
-                    PdServ::DataType::DimType(1, &d), offset);
+                    PdServ::impl::DataType::DimType(1, &d), offset);
         }
     }
 
@@ -514,16 +514,16 @@ bool Server::CreateVariable::newVariable(
 /////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////
 Server::CreateChannel::CreateChannel(
-        Server* server, DirectoryNode* baseDir, const PdServ::Signal* s):
+        Server* server, DirectoryNode* baseDir, const PdServ::impl::Signal* s):
     CreateVariable(server, baseDir, s)
 {
 }
 
 /////////////////////////////////////////////////////////////////////////////
-bool Server::CreateChannel::createVariable(const PdServ::DataType& dtype,
-        const PdServ::DataType::DimType& dim, size_t offset) const
+bool Server::CreateChannel::createVariable(const PdServ::impl::DataType& dtype,
+        const PdServ::impl::DataType::DimType& dim, size_t offset) const
 {
-    Channel *c = new Channel(static_cast<const PdServ::Signal*>(var),
+    Channel *c = new Channel(static_cast<const PdServ::impl::Signal*>(var),
             server->channels.size(), dtype, dim, offset);
     bool rv;
 
@@ -547,16 +547,16 @@ bool Server::CreateChannel::createVariable(const PdServ::DataType& dtype,
 /////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////
 Server::CreateParameter::CreateParameter(
-        Server* server, DirectoryNode* baseDir, const PdServ::Parameter* p):
+        Server* server, DirectoryNode* baseDir, const PdServ::impl::Parameter* p):
     CreateVariable(server, baseDir, p), parentParameter(0)
 {
 }
 
 /////////////////////////////////////////////////////////////////////////////
-bool Server::CreateParameter::createVariable(const PdServ::DataType& dtype,
-        const PdServ::DataType::DimType& dim, size_t offset) const
+bool Server::CreateParameter::createVariable(const PdServ::impl::DataType& dtype,
+        const PdServ::impl::DataType::DimType& dim, size_t offset) const
 {
-    Parameter *p = new Parameter(static_cast<const PdServ::Parameter*>(var),
+    Parameter *p = new Parameter(static_cast<const PdServ::impl::Parameter*>(var),
             server->parameters.size(), dtype, dim, offset, parentParameter);
     bool rv;
 
@@ -577,7 +577,7 @@ bool Server::CreateParameter::createVariable(const PdServ::DataType& dtype,
     }
 
     if (!parentParameter)
-        server->parameterMap[static_cast<const PdServ::Parameter*>(var)] = p;
+        server->parameterMap[static_cast<const PdServ::impl::Parameter*>(var)] = p;
     parentParameter = p;
 
     return rv;

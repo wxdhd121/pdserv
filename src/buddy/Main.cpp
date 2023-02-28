@@ -54,8 +54,8 @@ struct SessionData {
 /////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////
 Main::Main(const struct app_properties& p,
-        const PdServ::Config& config, int fd):
-    PdServ::Main(p.name, p.version),
+        const PdServ::impl::Config& config, int fd):
+    PdServ::impl::Main(p.name, p.version),
     app_properties(p), log(log4cplus::Logger::getRoot()),
     m_config(config), pid(::getpid()), fd(fd),
     parameterBuf(0)
@@ -158,7 +158,7 @@ int Main::serve()
                     LOG4CPLUS_INFO(log,
                             LOG4CPLUS_TEXT("Terminating on ")
                             << LOG4CPLUS_C_STR_TO_TSTRING(
-                                strsignal(signo))); 
+                                strsignal(signo)));
                     stopServers();
                     daemon_signal_done();
                     return 0;
@@ -221,10 +221,10 @@ int Main::postfork_nrt_setup()
 
     // Go through the list of events and set up a map path->id
     // of paths and their corresponding id's to watch
-    const PdServ::Config eventList = m_config["events"];
-    typedef std::map<std::string, PdServ::Config> EventMap;
+    const PdServ::impl::Config eventList = m_config["events"];
+    typedef std::map<std::string, PdServ::impl::Config> EventMap;
     EventMap eventMap;
-    PdServ::Config eventConf;
+    PdServ::impl::Config eventConf;
     size_t i;
     for (i = 0, eventConf = eventList[i];
             eventConf; eventConf = eventList[++i]) {
@@ -311,7 +311,7 @@ int Main::postfork_nrt_setup()
                     << LOG4CPLUS_STRING_TO_TSTRING(s->path.c_str()));
 
             // Reset config to indicate that the path was found
-            it->second = PdServ::Config();
+            it->second = PdServ::impl::Config();
         }
 
         LOG4CPLUS_TRACE_STR(log, LOG4CPLUS_STRING_TO_TSTRING(s->path));
@@ -365,7 +365,7 @@ void Main::getValue(
 }
 
 /////////////////////////////////////////////////////////////////////////////
-int Main::setValue(const PdServ::ProcessParameter* p,
+int Main::setValue(const PdServ::impl::ProcessParameter* p,
         const char* buf, size_t offset, size_t count)
 {
     const Parameter* parameter = static_cast<const Parameter*>(p);
@@ -396,9 +396,9 @@ int Main::setValue(const PdServ::ProcessParameter* p,
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Main::initializeParameter(PdServ::Parameter* p,
+void Main::initializeParameter(PdServ::impl::Parameter* p,
         const char* data, const struct timespec* mtime,
-        const PdServ::Signal* signal)
+        const PdServ::impl::Signal* signal)
 {
     if (!data)
         return;
@@ -417,12 +417,12 @@ void Main::initializeParameter(PdServ::Parameter* p,
     }
 
     std::copy(data, data + parameter->memSize, parameter->valueBuf);
-    setValue(static_cast<PdServ::ProcessParameter*>(parameter),
+    setValue(static_cast<PdServ::impl::ProcessParameter*>(parameter),
             parameter->valueBuf, 0, parameter->memSize);
 }
 
 /////////////////////////////////////////////////////////////////////////////
-bool Main::getPersistentSignalValue(const PdServ::Signal *s,
+bool Main::getPersistentSignalValue(const PdServ::impl::Signal *s,
         char* buf, struct timespec* time)
 {
     getValue(static_cast<const Signal*>(s), buf, time);
@@ -430,7 +430,7 @@ bool Main::getPersistentSignalValue(const PdServ::Signal *s,
 }
 
 /////////////////////////////////////////////////////////////////////////////
-PdServ::Parameter* Main::findParameter(const std::string& path) const
+PdServ::impl::Parameter* Main::findParameter(const std::string& path) const
 {
     for (ParameterList::const_iterator it = parameters.begin();
             it != parameters.end(); ++it)
@@ -440,40 +440,40 @@ PdServ::Parameter* Main::findParameter(const std::string& path) const
 }
 
 /////////////////////////////////////////////////////////////////////////////
-PdServ::Config Main::config(const char* key) const
+PdServ::impl::Config Main::config(const char* key) const
 {
     return m_config[key];
 }
 
 /////////////////////////////////////////////////////////////////////////////
-std::list<const PdServ::Task*> Main::getTasks() const
+std::list<const PdServ::impl::Task*> Main::getTasks() const
 {
-    std::list<const PdServ::Task*> taskList;
+    std::list<const PdServ::impl::Task*> taskList;
     taskList.push_back(mainTask);
     return taskList;
 }
 
 /////////////////////////////////////////////////////////////////////////////
-std::list<const PdServ::Event*> Main::getEvents() const
+std::list<const PdServ::impl::Event*> Main::getEvents() const
 {
-    return std::list<const PdServ::Event*>(events.begin(), events.end());
+    return std::list<const PdServ::impl::Event*>(events.begin(), events.end());
 }
 
 /////////////////////////////////////////////////////////////////////////////
-std::list<const PdServ::Parameter*> Main::getParameters() const
+std::list<const PdServ::impl::Parameter*> Main::getParameters() const
 {
-    return std::list<const PdServ::Parameter*>(
+    return std::list<const PdServ::impl::Parameter*>(
             parameters.begin(), parameters.end());
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Main::prepare(PdServ::Session* session) const
+void Main::prepare(PdServ::impl::Session* session) const
 {
-    PdServ::Main::prepare(session);
+    PdServ::impl::Main::prepare(session);
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Main::cleanup(const PdServ::Session* session) const
+void Main::cleanup(const PdServ::impl::Session* session) const
 {
-    PdServ::Main::cleaup(session);
+    PdServ::impl::Main::cleaup(session);
 }

@@ -26,12 +26,12 @@
 #include "../Signal.h"
 #include "../Task.h"
 
-using namespace MsrProto;
+using namespace PdServ::impl::MsrProto;
 
 /////////////////////////////////////////////////////////////////////////////
-Channel::Channel(const PdServ::Signal *s, size_t index,
-                const PdServ::DataType& dtype,
-                const PdServ::DataType::DimType& dim,
+Channel::Channel(const PdServ::impl::Signal *s, size_t index,
+                const PdServ::impl::DataType& dtype,
+                const PdServ::impl::DataType::DimType& dim,
                 size_t offset):
     Variable(s, index, dtype, dim, offset),
     signal(s)

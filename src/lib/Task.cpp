@@ -34,16 +34,18 @@
 #include "Signal.h"
 #include "Pointer.h"
 
+using namespace PdServ::impl::lib;
+
 /////////////////////////////////////////////////////////////////////////////
 // Data structures used in Task
 /////////////////////////////////////////////////////////////////////////////
-struct CopyList {
+struct PdServ::impl::lib::Task::CopyList {
     const Signal *signal;
     const char *src;
     size_t len;
 };
 
-struct SignalList {
+struct PdServ::impl::lib::Task::SignalList {
     enum {Insert = 1, Remove} action;
     unsigned int signalListId;
     unsigned int signalPosition;
@@ -53,7 +55,7 @@ struct SignalList {
 /////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////
 Task::Task(Main *main, size_t index, double ts, const char * /*name*/):
-    PdServ::Task(index, ts), main(main)
+    PdServ::impl::Task(index, ts), main(main)
 {
     seqNo = 0;
     signalMemSize = 0;
@@ -108,7 +110,7 @@ void Task::pollSignalValue(
 
 /////////////////////////////////////////////////////////////////////////////
 Signal* Task::addSignal( unsigned int decimation,
-        const char *path, const PdServ::DataType& datatype,
+        const char *path, const PdServ::impl::DataType& datatype,
         const void *addr, size_t n, const size_t *dim)
 {
     Signal *s = new Signal(this, signals.size(),
@@ -122,9 +124,9 @@ Signal* Task::addSignal( unsigned int decimation,
 }
 
 /////////////////////////////////////////////////////////////////////////////
-std::list<const PdServ::Signal*> Task::getSignals() const
+std::list<const PdServ::impl::Signal*> Task::getSignals() const
 {
-    return std::list<const PdServ::Signal*>(signals.begin(), signals.end());
+    return std::list<const PdServ::impl::Signal*>(signals.begin(), signals.end());
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -207,7 +209,7 @@ void Task::nrt_init_persistent()
 
         for (PersistentSet::iterator it = persistentSet.begin();
                 it != persistentSet.end(); ++it)
-            static_cast<const PdServ::Signal*>(*it)->subscribe(persist);
+            static_cast<const PdServ::impl::Signal*>(*it)->subscribe(persist);
     }
 }
 
@@ -218,7 +220,7 @@ void Task::makePersistent(const Signal* s)
 }
 
 /////////////////////////////////////////////////////////////////////////////
-bool Task::getPersistentValue(const PdServ::Signal* s,
+bool Task::getPersistentValue(const PdServ::impl::Signal* s,
         char* buf, const struct timespec** t) const
 {
     if (persist->active.find(s) != persist->active.end()) {
@@ -234,14 +236,14 @@ bool Task::getPersistentValue(const PdServ::Signal* s,
 /////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////
 Task::Persistent::Persistent(Task* task):
-    PdServ::SessionTask(task)
+    PdServ::impl::SessionTask(task)
 {
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Task::Persistent::newSignal(const PdServ::Signal *signal)
+void Task::Persistent::newSignal(const PdServ::impl::Signal *signal)
 {
-    active.insert(static_cast<const PdServ::Signal*>(signal));
+    active.insert(static_cast<const PdServ::impl::Signal*>(signal));
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -333,21 +335,21 @@ void Task::updateStatistics(
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Task::prepare (PdServ::SessionTask *s) const
+void Task::prepare (PdServ::impl::SessionTask *s) const
 {
     s->sessionTaskData =
         new SessionTaskData(s, &signals, txMemBegin, txMemEnd);
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Task::cleanup (const PdServ::SessionTask *s) const
+void Task::cleanup (const PdServ::impl::SessionTask *s) const
 {
     delete s->sessionTaskData;
 }
 
 /////////////////////////////////////////////////////////////////////////////
-bool Task::rxPdo (PdServ::SessionTask *s, const struct timespec **time,
-        const PdServ::TaskStatistics **stat) const
+bool Task::rxPdo (PdServ::impl::SessionTask *s, const struct timespec **time,
+        const PdServ::impl::TaskStatistics **stat) const
 {
     return s->sessionTaskData->rxPdo(time, stat);
 }
@@ -358,7 +360,7 @@ void Task::nrt_update()
     if (!persist)
         return;
 
-    const PdServ::TaskStatistics *stat;
+    const PdServ::impl::TaskStatistics *stat;
     const struct timespec *dummy_time;
     while (rxPdo(persist, &dummy_time, &stat)) {
         // Required for persistent signal->parameter pair

@@ -30,7 +30,7 @@
 Task::Task( Main *main, double sampleTime,
         const unsigned int* photoReady, const char *album,
         const struct app_properties *app_properties):
-    PdServ::Task(0U, sampleTime), main(main),
+    PdServ::impl::Task(0U, sampleTime), main(main),
     photoReady(photoReady), album(album), app_properties(app_properties)
 {
 }
@@ -53,27 +53,27 @@ const Signal *Task::addSignal(const SignalInfo& si)
 }
 
 //////////////////////////////////////////////////////////////////////
-std::list<const PdServ::Signal*> Task::getSignals() const
+std::list<const PdServ::impl::Signal*> Task::getSignals() const
 {
-    return std::list<const PdServ::Signal*>(signals.begin(), signals.end());
+    return std::list<const PdServ::impl::Signal*>(signals.begin(), signals.end());
 }
 
 //////////////////////////////////////////////////////////////////////
-void Task::prepare (PdServ::SessionTask *st) const
+void Task::prepare (PdServ::impl::SessionTask *st) const
 {
     st->sessionTaskData =
         new SessionTaskData(album, photoReady, app_properties);
 }
 
 //////////////////////////////////////////////////////////////////////
-void Task::cleanup (const PdServ::SessionTask *st) const
+void Task::cleanup (const PdServ::impl::SessionTask *st) const
 {
     delete st->sessionTaskData;
 }
 
 //////////////////////////////////////////////////////////////////////
-bool Task::rxPdo (PdServ::SessionTask *st, const struct timespec **time,
-        const PdServ::TaskStatistics **stat) const
+bool Task::rxPdo (PdServ::impl::SessionTask *st, const struct timespec **time,
+        const PdServ::impl::TaskStatistics **stat) const
 {
     return st->sessionTaskData->rxPdo(time, stat);
 }

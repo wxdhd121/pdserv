@@ -29,29 +29,29 @@
 #include "../Task.h"
 #include "../DataType.h"
 
-using namespace MsrProto;
+using namespace PdServ::impl::MsrProto;
 
 /////////////////////////////////////////////////////////////////////////////
-TimeSignal::TimeSignal(const PdServ::Task *task, size_t index):
-    PdServ::Signal("Time", task, 1U, PdServ::DataType::float64),
+TimeSignal::TimeSignal(const PdServ::impl::Task *task, size_t index):
+    PdServ::impl::Signal("Time", task, 1U, PdServ::impl::DataType::float64),
     Channel(this, index,
-            this->PdServ::Signal::dtype, this->PdServ::Signal::dim, 0)
+            this->PdServ::impl::Signal::dtype, this->PdServ::impl::Signal::dim, 0)
 {
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void TimeSignal::subscribe(PdServ::SessionTask *session) const
+void TimeSignal::subscribe(PdServ::impl::SessionTask *session) const
 {
     session->newSignal(this);
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void TimeSignal::unsubscribe(PdServ::SessionTask *) const
+void TimeSignal::unsubscribe(PdServ::impl::SessionTask *) const
 {
 }
 
 /////////////////////////////////////////////////////////////////////////////
-double TimeSignal::poll(const PdServ::Session *s,
+double TimeSignal::poll(const PdServ::impl::Session *s,
         void *buf, struct timespec *t) const
 {
     const Session *session = static_cast<const Session*>(s);
@@ -68,7 +68,7 @@ double TimeSignal::poll(const PdServ::Session *s,
 }
 
 /////////////////////////////////////////////////////////////////////////////
-const char *TimeSignal::getValue(const PdServ::SessionTask* std) const
+const char *TimeSignal::getValue(const PdServ::impl::SessionTask* std) const
 {
     const SubscriptionManager* sm =
         static_cast<const SubscriptionManager*>(std);
@@ -80,7 +80,7 @@ const char *TimeSignal::getValue(const PdServ::SessionTask* std) const
 }
 
 /////////////////////////////////////////////////////////////////////////////
-int TimeSignal::getValue(const PdServ::Session* session,
+int TimeSignal::getValue(const PdServ::impl::Session* session,
         void *buf, struct timespec* t) const
 {
     poll(session, buf, t);

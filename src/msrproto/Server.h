@@ -39,12 +39,13 @@
 #include "DirectoryNode.h"
 
 namespace PdServ {
+namespace impl {
     class Main;
     class Task;
     class Parameter;
     class Signal;
     class Variable;
-}
+
 
 namespace net {
     class TCPServer;
@@ -65,7 +66,7 @@ class Server: public pthread::Thread {
             Stopped,
         };
 
-        Server(const PdServ::Main *main, const PdServ::Config &config);
+        Server(const PdServ::impl::Main *main, const PdServ::impl::Config &config);
         ~Server();
 
         // return: string <IP><sep><port> of connection
@@ -75,16 +76,16 @@ class Server: public pthread::Thread {
                 const std::string& action, const std::string& text);
 
         void setAic(const Parameter*);
-        void parameterChanged(const PdServ::Parameter*,
+        void parameterChanged(const PdServ::impl::Parameter*,
                 size_t startIndex, size_t n,
                 const char* data, const struct timespec* time);
 
         void sessionClosed(Session *s);
 
         void getSessionStatistics(
-                std::list<PdServ::SessionStatistics>& stats) const;
+                std::list<PdServ::impl::SessionStatistics>& stats) const;
 
-        const PdServ::Main * const main;
+        const PdServ::impl::Main * const main;
         log4cplus::Logger log;
         bool active() const { return state_ == Running; }
 
@@ -93,12 +94,12 @@ class Server: public pthread::Thread {
 
         const Channels& getChannels() const;
         const Channel * getChannel(size_t) const;
-        void listDir(PdServ::Session *, XmlElement& xml,
+        void listDir(PdServ::impl::Session *, XmlElement& xml,
                 const std::string& path, bool hex, bool noderived) const;
 
         const Parameters& getParameters() const;
         const Parameter * getParameter(size_t) const;
-        const Parameter * find(const PdServ::Parameter *p) const;
+        const Parameter * find(const PdServ::impl::Parameter *p) const;
         size_t getMaxInputBufferSize() const;
 
         template <typename T>
@@ -122,7 +123,7 @@ class Server: public pthread::Thread {
         Channels channels;
         Parameters parameters;
 
-        typedef std::map<const PdServ::Parameter *, const Parameter*>
+        typedef std::map<const PdServ::impl::Parameter *, const Parameter*>
             ParameterMap;
         ParameterMap parameterMap;
 
@@ -139,29 +140,29 @@ class Server: public pthread::Thread {
         int listenTo(const std::string& interface, const std::string& port);
 
         void createChannels(DirectoryNode* baseDir,
-                const PdServ::Task* task);
+                const PdServ::impl::Task* task);
         void createParameters(DirectoryNode* baseDir);
 
         struct CreateVariable {
             CreateVariable(Server* server, DirectoryNode* baseDir,
-                    const PdServ::Variable* var);
+                    const PdServ::impl::Variable* var);
             CreateVariable(const CreateVariable& other);
             virtual ~CreateVariable() {}
 
             void newDimension(
-                    const PdServ::DataType& dtype,
-                    const PdServ::DataType::DimType& dim,
+                    const PdServ::impl::DataType& dtype,
+                    const PdServ::impl::DataType::DimType& dim,
                     size_t dimIdx, size_t elemIdx,
                     CreateVariable& c, size_t offset);
-            void newField(const PdServ::DataType::Field *field,
+            void newField(const PdServ::impl::DataType::Field *field,
                     CreateVariable& c, size_t offset);
             bool newVariable(
-                    const PdServ::DataType& dtype,
-                    const PdServ::DataType::DimType& dim,
+                    const PdServ::impl::DataType& dtype,
+                    const PdServ::impl::DataType::DimType& dim,
                     size_t dimIdx, size_t elemIdx, size_t offset) const;
             virtual bool createVariable(
-                    const PdServ::DataType& dtype,
-                    const PdServ::DataType::DimType& dim,
+                    const PdServ::impl::DataType& dtype,
+                    const PdServ::impl::DataType::DimType& dim,
                     size_t offset) const = 0;
 
             std::string path() const;
@@ -171,26 +172,26 @@ class Server: public pthread::Thread {
             const CreateVariable* const parent;
             Server* const server;
             DirectoryNode* const baseDir;
-            const PdServ::Variable* const var;
+            const PdServ::impl::Variable* const var;
         };
 
         struct CreateChannel: CreateVariable {
             CreateChannel(Server* server, DirectoryNode* baseDir,
-                    const PdServ::Signal* s);
+                    const PdServ::impl::Signal* s);
 
             bool createVariable(
-                    const PdServ::DataType& dtype,
-                    const PdServ::DataType::DimType& dim,
+                    const PdServ::impl::DataType& dtype,
+                    const PdServ::impl::DataType::DimType& dim,
                     size_t offset) const;
         };
 
         struct CreateParameter: CreateVariable {
             CreateParameter(Server* server, DirectoryNode* baseDir,
-                    const PdServ::Parameter* p);
+                    const PdServ::impl::Parameter* p);
 
             bool createVariable(
-                    const PdServ::DataType& dtype,
-                    const PdServ::DataType::DimType& dim,
+                    const PdServ::impl::DataType& dtype,
+                    const PdServ::impl::DataType::DimType& dim,
                     size_t offset) const;
 
             mutable Parameter* parentParameter;
@@ -208,5 +209,7 @@ const T *Server::find(const std::string &p) const
     return node ? dynamic_cast<const T*>(node) : 0;
 }
 
-}
+}  // namespace MsrProto
+}  // namespace impl
+}  // namespace PdServ
 #endif //MSRSERVER_H

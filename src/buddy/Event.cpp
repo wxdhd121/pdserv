@@ -27,7 +27,7 @@
 //////////////////////////////////////////////////////////////////////
 Event::Event( const Signal *s,
         size_t /*index*/, int /*id*/, const std::string& prio):
-    PdServ::Event(s->path.c_str(), getPriority(prio), s->dim.nelem),
+    PdServ::impl::Event(s->path.c_str(), getPriority(prio), s->dim.nelem),
     signal(s),
     value(new double[nelem])
 {
@@ -56,28 +56,28 @@ bool Event::test(const char *photo, int *triggered, double *time) const
 }
 
 //////////////////////////////////////////////////////////////////////
-PdServ::Event::Priority Event::getPriority(const std::string& prio)
+PdServ::impl::Event::Priority Event::getPriority(const std::string& prio)
 {
     if (prio == "emergency")
-        return PdServ::Event::Emergency;
+        return PdServ::impl::Event::Emergency;
 
     if (prio == "alert")
-        return PdServ::Event::Alert;
+        return PdServ::impl::Event::Alert;
 
     if (prio == "critical")
-        return PdServ::Event::Critical;
+        return PdServ::impl::Event::Critical;
 
     if (prio == "error")
-        return PdServ::Event::Error;
+        return PdServ::impl::Event::Error;
 
     if (prio == "warning")
-        return PdServ::Event::Warning;
+        return PdServ::impl::Event::Warning;
 
     if (prio == "notice")
-        return PdServ::Event::Notice;
+        return PdServ::impl::Event::Notice;
 
     if (prio == "info")
-        return PdServ::Event::Info;
+        return PdServ::impl::Event::Info;
 
-    return PdServ::Event::Debug;
+    return PdServ::impl::Event::Debug;
 }

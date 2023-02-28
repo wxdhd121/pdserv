@@ -32,13 +32,13 @@ LINK_DIRECTORIES(${pdserv_BINARY_DIR}/src)
 ADD_EXECUTABLE(xmlwriter xmlwriter.cpp)
 TARGET_LINK_LIBRARIES(xmlwriter ${PROJECT_NAME})
 
-ADD_EXECUTABLE(config config.cpp)
-TARGET_LINK_LIBRARIES(config ${PROJECT_NAME})
+ADD_EXECUTABLE(config config.cpp ../src/Config.cpp)
+TARGET_LINK_LIBRARIES(config ${PROJECT_NAME} ${YAML_LIBRARIES})
 
 ADD_EXECUTABLE(test1 test1.cpp)
 TARGET_LINK_LIBRARIES(test1 ${PROJECT_NAME} -lrt)
 
-ADD_EXECUTABLE(datatype datatype.cpp)
+ADD_EXECUTABLE(datatype datatype.cpp ../src/DataType.cpp)
 TARGET_LINK_LIBRARIES(datatype ${PROJECT_NAME})
 
 FIND_PACKAGE (Threads)

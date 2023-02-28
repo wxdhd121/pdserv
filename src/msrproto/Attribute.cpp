@@ -28,7 +28,7 @@
 #include <sstream>
 #include <locale>
 
-using namespace MsrProto;
+using namespace PdServ::impl::MsrProto;
 
 /////////////////////////////////////////////////////////////////////////////
 void Attr::clear()

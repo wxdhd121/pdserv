@@ -29,6 +29,7 @@
 #include "Parameter.h"
 
 namespace PdServ {
+namespace impl {
 
 class Main;
 
@@ -40,7 +41,7 @@ class ProcessParameter: public Parameter {
                 const struct timespec* mtime,
                 const std::string& path,
                 unsigned int mode,
-                const PdServ::DataType& dtype,
+                const PdServ::impl::DataType& dtype,
                 size_t ndims = 1,
                 const size_t *dim = 0);
 
@@ -55,13 +56,14 @@ class ProcessParameter: public Parameter {
         mutable pthread::RWLock mutex;
 
         // Reimplemented from PdServ::Parameter
-        int setValue(const PdServ::Session* session,
+        int setValue(const Session* session,
                 const char *buf, size_t offset, size_t count) const;
 
         // Reimplemented from PdServ::Variable
-        int getValue(const PdServ::Session* session,
+        int getValue(const Session* session,
                 void *buf, struct timespec* t = 0) const;
 };
 
-}
+}  // namespace impl
+}  // namespace PdServ
 #endif //PROCESSPARAMETER_H

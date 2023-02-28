@@ -31,6 +31,7 @@
 struct timespec;
 
 namespace PdServ {
+namespace impl {
 
 class Session;
 
@@ -65,5 +66,6 @@ class Variable {
     private:
 };
 
-}
+}  // namespace impl
+}  // namespace PdServ
 #endif //VARIABLE

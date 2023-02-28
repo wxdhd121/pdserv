@@ -27,9 +27,9 @@
 #include "Variable.h"
 
 namespace PdServ {
+namespace impl {
     class Parameter;
     class DataType;
-}
 
 namespace MsrProto {
 
@@ -38,9 +38,9 @@ class XmlElement;
 
 class Parameter: public Variable {
     public:
-        Parameter(const PdServ::Parameter *p, size_t index,
-                const PdServ::DataType& dtype,
-                const PdServ::DataType::DimType& dim,
+        Parameter(const PdServ::impl::Parameter *p, size_t index,
+                const PdServ::impl::DataType& dtype,
+                const PdServ::impl::DataType::DimType& dim,
                 size_t offset, Parameter* parent);
 
         void setXmlAttributes(XmlElement&, const char *buf,
@@ -57,21 +57,24 @@ class Parameter: public Variable {
         int setDoubleValue(const Session *,
                 const char *, size_t startindex) const;
 
-        const PdServ::Parameter * const mainParam;
+        const PdServ::impl::Parameter * const mainParam;
         bool persistent;
 
     private:
         const bool dependent;
 
         int setElements(std::istream& is,
-                const PdServ::DataType& dtype,
-                const PdServ::DataType::DimType& dim,
+                const PdServ::impl::DataType& dtype,
+                const PdServ::impl::DataType::DimType& dim,
                 char *&buf, size_t& count) const;
 
         typedef std::list<const Parameter*> List;
         List children;
 };
 
-}
+
+}  // namespace MsrProto
+}  // namespace impl
+}  // namespace PdServ
 
 #endif //MSRPARAMETER_H

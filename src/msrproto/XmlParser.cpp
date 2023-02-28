@@ -32,7 +32,7 @@
 #undef log_debug
 #define log_debug(...)
 
-using namespace MsrProto;
+using namespace PdServ::impl::MsrProto;
 
 /////////////////////////////////////////////////////////////////////////////
 XmlParser::XmlParser(size_t bufMax): bufLenMax(bufMax)

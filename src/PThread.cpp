@@ -28,7 +28,7 @@
 #include <time.h>
 #include <errno.h>
 
-using namespace pthread;
+using namespace PdServ::impl::pthread;
 
 ////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////
@@ -157,8 +157,7 @@ void *Thread::start_routine(void *arg)
         self->initial();
         self->run();
     // don't terminate in case this exception has not been caught
-    } catch (PdServ::Main::RtProcessExited&)
-    {
+    } catch (PdServ::impl::Main::RtProcessExited&) {
     }
 
     return 0;

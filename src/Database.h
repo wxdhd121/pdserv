@@ -30,6 +30,7 @@
 #include <log4cplus/logger.h>
 
 namespace PdServ {
+namespace impl {
 
 class Parameter;
 
@@ -54,6 +55,7 @@ class Database {
         void close();
 };
 
-}
+}  // namespace impl
+}  // namespace PdServ
 
 #endif //PERSISTENT_DATABASE_H

@@ -30,7 +30,7 @@ using std::cout;
 using std::cerr;
 using std::endl;
 
-using namespace PdServ;
+using namespace PdServ::impl;
 
 struct _s2 {
     uint32_t f1;

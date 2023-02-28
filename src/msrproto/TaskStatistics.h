@@ -25,8 +25,9 @@
 #define MSRTASKSTATISTICS_H
 
 namespace PdServ {
+namespace impl {
     struct TaskStatistics;
-}
+
 
 namespace MsrProto {
 
@@ -34,9 +35,12 @@ struct TaskStatistics {
     double doubleTime;
     unsigned int execTime;
     unsigned int cycleTime;
-    const PdServ::TaskStatistics *taskStatistics;
+    const PdServ::impl::TaskStatistics *taskStatistics;
 };
 
-}
+
+}  // namespace MsrProto
+}  // namespace impl
+}  // namespace PdServ
 
 #endif // MSRTASKSTATISTICS_H

@@ -29,7 +29,7 @@
 
 class Main;
 
-class Parameter: public PdServ::ProcessParameter {
+class Parameter: public PdServ::impl::ProcessParameter {
     public:
         Parameter (Main *main, char *parameterData,
                 const SignalInfo& si);

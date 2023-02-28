@@ -36,7 +36,7 @@
 #    include "TLS.h"
 #endif
 
-using namespace PdServ;
+using namespace PdServ::impl;
 
 // Initialize SASL server. There are no callbacks, as well as an
 // empty name so that no default configuration file is searched for
@@ -511,7 +511,7 @@ int Session::flush(bool partial)
 
     } while (count and !partial);
 
-    // Copy remaining data to buffer start and 
+    // Copy remaining data to buffer start and
     // update std::streambuf's current put pointer pptr()
     std::copy(buf, const_cast<const char*>(pptr()), pbase());
     pbump(pbase() - buf);

@@ -29,12 +29,12 @@
 
 #include "PThread.h"
 
-pthread::Mutex mutex;
+static PdServ::impl::pthread::Mutex mutex;
 
-void Debug::Debug(const char *file, const char *func,
+void PdServ::impl::Debug::Debug(const char *file, const char *func,
         int line, const char *fmt, ...)
 {
-    pthread::MutexLock l(mutex);
+    PdServ::impl::pthread::MutexLock l(mutex);
 
     va_list ap;
     va_start(ap, fmt);

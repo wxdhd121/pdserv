@@ -26,6 +26,8 @@
 
 #include "../Event.h"
 
+namespace PdServ {
+namespace impl {
 namespace MsrProto {
 
 class Session;
@@ -34,15 +36,18 @@ class XmlElement;
 class Event {
     public:
         static bool toXml(Session* session,
-                const PdServ::EventData& eventData,
+                const PdServ::impl::EventData& eventData,
                 XmlElement* parent = 0);
 
     private:
-        static const char* getTagName(PdServ::Event::Priority p);
-        static const char* getPrioStr(PdServ::Event::Priority p);
-        static int         getPrioInt(PdServ::Event::Priority p);
+        static const char* getTagName(PdServ::impl::Event::Priority p);
+        static const char* getPrioStr(PdServ::impl::Event::Priority p);
+        static int         getPrioInt(PdServ::impl::Event::Priority p);
 };
 
-}
+
+}  // namespace MsrProto
+}  // namespace impl
+}  // namespace PdServ
 
 #endif //MSREVENT_H

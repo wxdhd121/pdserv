@@ -35,7 +35,7 @@ namespace PdServ {
 class Task;
 class Main;
 
-class Signal: public PdServ::Signal {
+class Signal: public PdServ::impl::Signal {
     public:
         Signal(const Task*, const SignalInfo& si);
 
@@ -44,14 +44,14 @@ class Signal: public PdServ::Signal {
         const SignalInfo info;
 
     private:
-        // Reimplemented from PdServ::Signal
-        void subscribe(PdServ::SessionTask *) const;
-        void unsubscribe(PdServ::SessionTask *) const;
+        // Reimplemented from PdServ::impl::Signal
+        void subscribe(PdServ::impl::SessionTask *) const;
+        void unsubscribe(PdServ::impl::SessionTask *) const;
         double sampleTime() const;
-        const char *getValue(const PdServ::SessionTask*) const;
+        const char *getValue(const PdServ::impl::SessionTask*) const;
 
-        // Reimplemented from PdServ::Variable
-        int getValue(const PdServ::Session*, void *buf,
+        // Reimplemented from PdServ::impl::Variable
+        int getValue(const PdServ::impl::Session*, void *buf,
                 struct ::timespec * = 0) const;
 };
 

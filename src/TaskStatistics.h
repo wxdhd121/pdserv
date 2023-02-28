@@ -25,6 +25,7 @@
 #define TASKSTATISTICS_H
 
 namespace PdServ {
+namespace impl {
 
 struct TaskStatistics {
     double exec_time;
@@ -32,6 +33,7 @@ struct TaskStatistics {
     unsigned int overrun;
 };
 
-}
+}  // namespace impl
+}  // namespace PdServ
 
 #endif // TASKSTATISTICS_H

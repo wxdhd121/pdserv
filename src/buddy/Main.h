@@ -42,10 +42,10 @@ class Task;
 class Event;
 class EventQ;
 
-class Main: public PdServ::Main {
+class Main: public PdServ::impl::Main {
     public:
         Main(const struct app_properties& p,
-                const PdServ::Config& config, int fd);
+                const PdServ::impl::Config& config, int fd);
         ~Main();
 
         int serve();
@@ -59,7 +59,7 @@ class Main: public PdServ::Main {
     private:
         const struct app_properties &app_properties;
         log4cplus::Logger log;
-        PdServ::Config m_config;
+        PdServ::impl::Config m_config;
         const int pid;
         const int fd;
 
@@ -89,22 +89,22 @@ class Main: public PdServ::Main {
 
         int postfork_nrt_setup();
 
-        // Reimplemented from PdServ::Main
-        std::list<const PdServ::Task*> getTasks() const;
-        std::list<const PdServ::Event*> getEvents() const;
-        std::list<const PdServ::Parameter*> getParameters() const;
-        void prepare(PdServ::Session *session) const;
-        void cleanup(const PdServ::Session *session) const;
-        const PdServ::Event *getNextEvent(const PdServ::Session* session,
+        // Reimplemented from PdServ::impl::Main
+        std::list<const PdServ::impl::Task*> getTasks() const;
+        std::list<const PdServ::impl::Event*> getEvents() const;
+        std::list<const PdServ::impl::Parameter*> getParameters() const;
+        void prepare(PdServ::impl::Session *session) const;
+        void cleanup(const PdServ::impl::Session *session) const;
+        const PdServ::impl::Event *getNextEvent(const PdServ::impl::Session* session,
                 size_t *index, bool *state, struct timespec *t) const;
-        void initializeParameter(PdServ::Parameter* p,
+        void initializeParameter(PdServ::impl::Parameter* p,
                 const char* data, const struct timespec* mtime,
-                const PdServ::Signal* s);
-        bool getPersistentSignalValue(const PdServ::Signal *s,
+                const PdServ::impl::Signal* s);
+        bool getPersistentSignalValue(const PdServ::impl::Signal *s,
                 char* buf, struct timespec* time);
-        PdServ::Parameter* findParameter(const std::string& path) const;
-        PdServ::Config config(const char*) const;
-        int setValue(const PdServ::ProcessParameter* p,
+        PdServ::impl::Parameter* findParameter(const std::string& path) const;
+        PdServ::impl::Config config(const char*) const;
+        int setValue(const PdServ::impl::ProcessParameter* p,
                 const char* buf, size_t offset, size_t count);
 };
 

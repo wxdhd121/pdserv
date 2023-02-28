@@ -52,6 +52,7 @@
 extern "C" void __gcov_dump(void);
 #endif  // _PDSERV_CUSTOM_GCOV_HOOK
 
+using namespace PdServ::impl::lib;
 
 /////////////////////////////////////////////////////////////////////////////
 struct SDO {
@@ -81,8 +82,8 @@ const double Main::bufferTime = 2.0;
 /////////////////////////////////////////////////////////////////////////////
 Main::Main( const char *name, const char *version,
         int (*gettime)(struct timespec*)):
-    PdServ::Main(name, version),
-    rttime(gettime ? gettime : &PdServ::Main::localtime)
+    PdServ::impl::Main(name, version),
+    rttime(gettime ? gettime : &PdServ::impl::Main::localtime)
 {}
 
 /////////////////////////////////////////////////////////////////////////////
@@ -267,7 +268,7 @@ int Main::setup()
 
     try {
         postfork_nrt_subscribe_persistent_signals();
-    } catch (PdServ::Main::RtProcessExited&) {
+    } catch (PdServ::impl::Main::RtProcessExited&) {
         goto exit;
     }
 
@@ -344,7 +345,7 @@ void Main::sleep(int msecs) const
 
     const int rv = ::select(terminatePipe + 1, &fds, 0, 0, &delay);
     if (rv == 1 or (rv == -1 && errno != EINTR)) {
-        throw PdServ::Main::RtProcessExited{};
+        throw PdServ::impl::Main::RtProcessExited{};
     }
 }
 
@@ -409,7 +410,7 @@ int Main::readConfiguration()
 }
 
 /////////////////////////////////////////////////////////////////////////////
-PdServ::Config Main::config(const char* key) const
+PdServ::impl::Config Main::config(const char* key) const
 {
     return m_config[key];
 }
@@ -438,7 +439,7 @@ Event* Main::addEvent (
 
 /////////////////////////////////////////////////////////////////////////////
 Parameter* Main::addParameter( const char *path,
-        unsigned int mode, const PdServ::DataType& datatype,
+        unsigned int mode, const PdServ::impl::DataType& datatype,
         void *addr, size_t n, const size_t *dim)
 {
     parameters.push_back(
@@ -449,7 +450,7 @@ Parameter* Main::addParameter( const char *path,
 
 /////////////////////////////////////////////////////////////////////////////
 void Main::setEvent(const Event* event,
-        size_t element, PdServ::Event::Priority prio, const timespec *time)
+        size_t element, PdServ::impl::Event::Priority prio, const timespec *time)
 {
     pthread::MutexLock lock(eventMutex);
 
@@ -482,7 +483,7 @@ void Main::resetEvent(const Event* event,
 }
 
 /////////////////////////////////////////////////////////////////////////////
-int Main::setValue(const PdServ::ProcessParameter* p,
+int Main::setValue(const PdServ::impl::ProcessParameter* p,
         const char* buf, size_t offset, size_t count,
         const char** value, const struct timespec** time)
 {
@@ -529,9 +530,9 @@ int Main::setValue(const PdServ::ProcessParameter* p,
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Main::initializeParameter(PdServ::Parameter* p,
+void Main::initializeParameter(PdServ::impl::Parameter* p,
         const char* data, const struct timespec* mtime,
-        const PdServ::Signal* s)
+        const PdServ::impl::Signal* s)
 {
     if (data) {
         log_debug("Restoring %s", p->path.c_str());
@@ -547,7 +548,7 @@ void Main::initializeParameter(PdServ::Parameter* p,
 }
 
 /////////////////////////////////////////////////////////////////////////////
-bool Main::getPersistentSignalValue(const PdServ::Signal *s,
+bool Main::getPersistentSignalValue(const PdServ::impl::Signal *s,
         char* buf, struct timespec* time)
 {
     const struct timespec* t;
@@ -591,7 +592,7 @@ int Main::getValue(const Signal *signal, void* dest, struct timespec* time)
 }
 
 /////////////////////////////////////////////////////////////////////////////
-PdServ::Parameter* Main::findParameter(const std::string& path) const
+PdServ::impl::Parameter* Main::findParameter(const std::string& path) const
 {
     for (ParameterList::const_iterator it = parameters.begin();
             it != parameters.end(); ++it)
@@ -618,11 +619,11 @@ int Main::prefork_init()
     // shared memory for polling
     for (TaskList::const_iterator it = task.begin();
             it != task.end(); ++it) {
-        std::list<const PdServ::Signal*> signals =
-            static_cast<PdServ::Task*>(*it)->getSignals();
+        std::list<const PdServ::impl::Signal*> signals =
+            static_cast<PdServ::impl::Task*>(*it)->getSignals();
 
         while (!signals.empty()) {
-            const PdServ::Signal* s = signals.front();
+            const PdServ::impl::Signal* s = signals.front();
 
             if (s->memSize > maxSignalSize)
                 maxSignalSize = s->memSize;
@@ -643,7 +644,7 @@ int Main::prefork_init()
     //
     // parameterDataOffset[] holds the start index of a data types with
     // 8, 4, 2 and 1 bytes alignment
-    const size_t dataTypeIndex[PdServ::DataType::maxWidth+1] = {
+    const size_t dataTypeIndex[PdServ::impl::DataType::maxWidth+1] = {
         3 /*0*/, 3 /*1*/, 2 /*2*/, 3 /*3*/,
         1 /*4*/, 3 /*5*/, 3 /*6*/, 3 /*7*/, 0 /*8*/
     };
@@ -795,34 +796,34 @@ void Main::postfork_nrt_subscribe_persistent_signals()
 }
 
 /////////////////////////////////////////////////////////////////////////////
-std::list<const PdServ::Parameter*> Main::getParameters() const
+std::list<const PdServ::impl::Parameter*> Main::getParameters() const
 {
-    return std::list<const PdServ::Parameter*>(
+    return std::list<const PdServ::impl::Parameter*>(
             parameters.begin(), parameters.end());
 }
 
 /////////////////////////////////////////////////////////////////////////////
-std::list<const PdServ::Event*> Main::getEvents() const
+std::list<const PdServ::impl::Event*> Main::getEvents() const
 {
-    return std::list<const PdServ::Event*>(events.begin(), events.end());
+    return std::list<const PdServ::impl::Event*>(events.begin(), events.end());
 }
 
 /////////////////////////////////////////////////////////////////////////////
-std::list<const PdServ::Task*> Main::getTasks() const
+std::list<const PdServ::impl::Task*> Main::getTasks() const
 {
-    return std::list<const PdServ::Task*>(task.begin(), task.end());
+    return std::list<const PdServ::impl::Task*>(task.begin(), task.end());
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Main::prepare(PdServ::Session* session) const
+void Main::prepare(PdServ::impl::Session* session) const
 {
-    PdServ::Main::prepare(session);
+    PdServ::impl::Main::prepare(session);
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Main::cleanup(const PdServ::Session* session) const
+void Main::cleanup(const PdServ::impl::Session* session) const
 {
-    PdServ::Main::cleanup(session);
+    PdServ::impl::Main::cleanup(session);
 }
 
 /////////////////////////////////////////////////////////////////////////////

@@ -30,7 +30,7 @@
 #include <algorithm>
 #include <cstring>      // strpbrk()
 
-using namespace MsrProto;
+using namespace PdServ::impl::MsrProto;
 
 /////////////////////////////////////////////////////////////////////////////
 // XmlElement
