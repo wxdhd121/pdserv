@@ -15,12 +15,21 @@ build:
     script:
         - mkdir build
         - cd build
-        - cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_TEST=1 ..
-        - make
+        - cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_TEST=1 -DCMAKE_DISABLE_FIND_PACKAGE_Doxygen=1 ..
+        - make -j4
 
     artifacts:
         paths:
             - build
+
+build-notls:
+    stage: build
+
+    script:
+        - mkdir build
+        - cd build
+        - cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_DISABLE_FIND_PACKAGE_GnuTLS=ON -DCMAKE_DISABLE_FIND_PACKAGE_Doxygen=1  ..
+        - make -j4
 
 test:
     stage: test
@@ -46,7 +55,7 @@ doxygen:
         paths:
             - html
 
-    
+
 update docs server:
     stage: deploy
     rules:

@@ -184,33 +184,6 @@ int main(int , const char *[])
     assert(inbuf.isEqual("argument", "va\"lu>e with space"));
     assert(!inbuf);
 
-    buffer << "<starttls invalidtls><notls>";
-    do {
-        assert(!inbuf);
-        inbuf.read(buffer.rdbuf());
-    } while (buffer.rdbuf()->in_avail());
-    assert(inbuf);
-    assert(!strcmp(inbuf.tag(), "notls"));
-    assert(!inbuf);
-
-    buffer << "<starttls validargument>\n";
-    do {
-        assert(!inbuf);
-        inbuf.read(buffer.rdbuf());
-    } while (buffer.rdbuf()->in_avail());
-    assert(inbuf);
-    assert(!strcmp(inbuf.tag(), "starttls"));
-    assert(inbuf.isTrue("validargument"));
-    assert(!inbuf);
-
-    buffer << "<starttls>\r\n";
-    do {
-        assert(!inbuf);
-        inbuf.read(buffer.rdbuf());
-    } while (buffer.rdbuf()->in_avail());
-    assert(inbuf);
-    assert(!strcmp(inbuf.tag(), "starttls"));
-    assert(!inbuf);
 
     buffer << " lkj <wrong/ >\n<correct /> <right> lkjs dfkl";
     do { 

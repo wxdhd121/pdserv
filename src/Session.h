@@ -37,8 +37,6 @@
 #include <gnutls/gnutls.h>
 #endif
 
-struct Blacklist;
-
 namespace log4cplus {
     class Logger;
 }
@@ -50,7 +48,7 @@ class SASLServer;
 
 class Session: public std::streambuf {
     public:
-        Session(const Main *main, 
+        Session(const Main *main,
                 log4cplus::Logger& log,
                 size_t bufsize = 4096);
         virtual ~Session();
@@ -65,8 +63,8 @@ class Session: public std::streambuf {
 
     protected:
         struct timespec connectedTime;
+        log4cplus::Logger& log;
 
-        int startTLS();
         const char* saslMechanisms();
         bool saslProcess(const char* mech,
                 const char* clientout, const std::string** serverout);
@@ -80,9 +78,6 @@ class Session: public std::streambuf {
 
     private:
         bool p_eof;
-        enum {NoTLS, InitTLS, RunTLS} state;
-
-        log4cplus::Logger& log;
 
         int flush(bool partial);
 
@@ -115,16 +110,6 @@ class Session: public std::streambuf {
                 const char *plugin_name,
                 const char *option,
                 const char **result, unsigned *len);
-
-#ifdef GNUTLS_FOUND
-        gnutls_session_t tls_session;
-        const Blacklist* blacklist;
-
-        static ssize_t gnutls_pull_func(
-                gnutls_transport_ptr_t, void*, size_t);
-        static ssize_t gnutls_push_func(
-                gnutls_transport_ptr_t, const void*, size_t);
-#endif
 };
 
 }

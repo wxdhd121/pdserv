@@ -25,6 +25,7 @@
 #define PTHREAD_H
 
 #include <pthread.h>
+#include <stdexcept>
 
 namespace pthread {
 
@@ -143,6 +144,10 @@ namespace pthread {
     //////////////////////////////////////////////////////////////////////
     class Thread {
         public:
+            // throw this to cancel a Thread from within
+            struct CancelThread : std::exception
+            {};
+
             Thread();
             virtual ~Thread();
 

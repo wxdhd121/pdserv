@@ -144,6 +144,29 @@ bool TCPSocket::readable(struct timeval *timeout) const
     return ::select(fd + 1, &readfds, 0, 0, timeout) > 0;
 }
 
+TCPSocket* TCPSocket::select(std::vector<TCPSocket*> const& sockets, int msec)
+{
+    struct timeval timeout;
+    timeout.tv_sec = msec / 1000;
+    timeout.tv_usec = 1000*(msec - 1000*timeout.tv_sec);
+
+    fd_set fds;
+    FD_ZERO(&fds);
+    int max_fd = -1;
+    for (TCPSocket *s : sockets)
+    {
+        FD_SET(s->fd, &fds);
+        max_fd = std::max(max_fd, s->fd);
+    }
+    ::select(max_fd + 1, &fds, nullptr, nullptr, msec > -1 ? &timeout : nullptr);
+    for (TCPSocket *s : sockets)
+    {
+        if (FD_ISSET(s->fd, &fds))
+            return s;
+    }
+    return nullptr;
+}
+
 /////////////////////////////////////////////////////////////////////////////
 std::string TCPSocket::accept(TCPSocket* server)
 {

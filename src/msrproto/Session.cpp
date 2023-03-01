@@ -96,8 +96,6 @@ Session::Session( Server *server, net::TCPServer* tcp):
     eventId = main->getCurrentEventId();
 
     xmlstream.imbue(std::locale::classic());
-
-    detach();
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -196,7 +194,10 @@ void Session::initial()
     LOG4CPLUS_INFO(server->log,
             LOG4CPLUS_TEXT("New session from ")
             << LOG4CPLUS_STRING_TO_TSTRING(getPeerName()));
+}
 
+void Session::sendGreeting()
+{
     // Get the hostname
     char hostname[HOST_NAME_MAX+1];
     if (gethostname(hostname, HOST_NAME_MAX)) {
@@ -216,11 +217,7 @@ void Session::initial()
         XmlElement::Attribute(greeting, "appversion") << main->version;
         XmlElement::Attribute(greeting, "version") << MSR_VERSION;
         XmlElement::Attribute(greeting, "features") << MSR_FEATURES
-            << ",login,history,xsap"
-#ifdef GNUTLS_FOUND
-            << (main->tlsReady() ? ",tls" : "")
-#endif
-            ;
+            << ",login,history,xsap";
 
         XmlElement::Attribute(greeting, "endian")
 #if __BYTE_ORDER == __BIG_ENDIAN
@@ -252,6 +249,8 @@ void Session::final()
 /////////////////////////////////////////////////////////////////////////////
 void Session::run()
 {
+    server->sessionReady(this);
+    sendGreeting();
     XmlParser parser(getReceiveBufSize());
 
     while (server->active()) {
@@ -424,9 +423,6 @@ void Session::processCommand(const XmlParser* parser)
         { 3, "rpv",                     &Session::readParamValues       },
         { 4, "list",                    &Session::listDirectory         },
         { 4, "auth",                    &Session::authenticate          },
-#ifdef GNUTLS_FOUND
-        { 8, "starttls",                &Session::startTLS              },
-#endif
         { 9, "broadcast",               &Session::broadcast             },
         {11, "remote_host",             &Session::remoteHost            },
         {12, "read_kanaele",            &Session::readChannel           },
@@ -707,15 +703,6 @@ void Session::readStatistics(const XmlParser* /*parser*/)
         XmlElement::Attribute(client,"countout") << (*it).countOut;
         XmlElement::Attribute(client,"connectedtime") << (*it).connectedTime;
     }
-}
-
-/////////////////////////////////////////////////////////////////////////////
-void Session::startTLS(const XmlParser* /*parser*/)
-{
-    createElement("tls");
-    xmlstream.flush();
-
-    PdServ::Session::startTLS();
 }
 
 /////////////////////////////////////////////////////////////////////////////

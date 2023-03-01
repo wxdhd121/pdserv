@@ -100,8 +100,9 @@ class Session:
             return &tmp.dbl;
         }
 
-    private:
+    protected:
         ~Session();
+    private:
 
         Server * const server;
 
@@ -156,16 +157,20 @@ class Session:
             double dbl;
         } mutable tmp;
 
+        void sendGreeting();
         // Reimplemented from pthread::Thread
-        void initial();
-        void run();
-        void final();
+        void run() override;
+
+    protected:
+        void initial() override;
+        void final() override;
 
         // Reimplemented from PdServ::Session
-        ssize_t write(const void* buf, size_t len);
-        ssize_t read(       void* buf, size_t len);
-        std::string peerAddr(char sep) const;
-        std::string localAddr(char sep) const;
+        ssize_t write(const void* buf, size_t len) override;
+        ssize_t read(       void* buf, size_t len) override;
+    private:
+        std::string peerAddr(char sep) const override;
+        std::string localAddr(char sep) const override;
 
         void processCommand(const XmlParser*);
         // Management variables
@@ -187,7 +192,6 @@ class Session:
         void readStatistics(const XmlParser*);
         void messageHistory(const XmlParser*);
         void remoteHost(const XmlParser*);
-        void startTLS(const XmlParser*);
         void writeParameter(const XmlParser*);
         void xsad(const XmlParser*);
         void xsod(const XmlParser*);

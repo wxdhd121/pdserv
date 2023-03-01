@@ -27,6 +27,7 @@
 #include <map>
 #include <set>
 #include <list>
+#include <memory>
 #include <string>
 #include <vector>
 #include <stdint.h>
@@ -39,6 +40,7 @@
 
 #ifdef GNUTLS_FOUND
 #include <gnutls/gnutls.h>
+#include "TLS.h"
 #endif
 
 struct timespec;
@@ -79,8 +81,8 @@ class Main {
 
 #ifdef GNUTLS_FOUND
         bool tlsReady() const;
-        void initTlsSessionData(gnutls_session_t,
-                const Blacklist** blacklist) const;
+        void initTlsSessionData(gnutls_session_t) const;
+        const Blacklist& getBlacklist() const { return blacklist; }
 #endif
 
         // Get the current system time.
@@ -171,12 +173,12 @@ class Main {
 #ifdef GNUTLS_FOUND
         pthread::Mutex tls_mutex;
         bool verifyClient;
-        gnutls_certificate_credentials_t tls;
-        gnutls_priority_t priority_cache;
-        gnutls_dh_params_t dh_params;
+        std::unique_ptr<gnutls_certificate_credentials_st, TlsDeleter> tls;
+        std::unique_ptr<gnutls_priority_st, TlsDeleter> priority_cache;
+        std::unique_ptr<gnutls_dh_params_int, TlsDeleter> dh_params;
 
-        TlsSessionDB *tlsSessionDB;
-        Blacklist* blacklist;
+        mutable TlsSessionDB tlsSessionDB;
+        Blacklist blacklist;
 
         int setupTLS(Config, log4cplus::Logger&);
         void destroyTLS();
@@ -186,12 +188,6 @@ class Main {
                 void (Main::*func)(log4cplus::Logger&, const char*));
         void parseCertConfigItem(log4cplus::Logger&, Config config,
                 void (Main::*func)(log4cplus::Logger&, const char*));
-
-        static int gnutls_db_store_func(
-                void *, gnutls_datum_t key, gnutls_datum_t data);
-        static int gnutls_db_remove_func(void *, gnutls_datum_t key);
-        static gnutls_datum_t gnutls_db_retr_func(void *, gnutls_datum_t key);
-        static void gnutls_log_func(int, const char*);
 #endif
 };
 

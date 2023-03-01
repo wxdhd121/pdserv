@@ -154,3 +154,29 @@ gnutls_datum_t TlsSessionDB::retrieve(const gnutls_datum_t& key)
         ? res
         : static_cast<gnutls_datum_t>(it->second);
 }
+
+void TlsDeleter::operator()(gnutls_session_t s)
+{
+    if (s)
+        gnutls_deinit(s);
+}
+void TlsDeleter::operator()(gnutls_dh_params_t d)
+{
+    if (d)
+        gnutls_dh_params_deinit(d);
+}
+void TlsDeleter::operator()(gnutls_priority_t p)
+{
+    if (p)
+        gnutls_priority_deinit(p);
+}
+void TlsDeleter::operator()(gnutls_x509_crt_t c)
+{
+    if (c)
+        gnutls_x509_crt_deinit(c);
+}
+void TlsDeleter::operator()(gnutls_certificate_credentials_t cc)
+{
+    if (cc)
+        gnutls_certificate_free_credentials(cc);
+}
