@@ -771,9 +771,7 @@ int Main::postfork_rt_setup()
         static_cast<Task*>(*it)->rt_init();
 
     // Start supervisor thread
-    start();
-
-    return 0;
+    return start();
 }
 
 /////////////////////////////////////////////////////////////////////////////
