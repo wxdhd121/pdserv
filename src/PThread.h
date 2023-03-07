@@ -159,6 +159,8 @@ namespace pthread {
 
             static void sleep(int msec);
 
+            static constexpr int priority_unset_value = -1;
+
         protected:
             virtual void initial() {};
             virtual void run() = 0;
@@ -169,6 +171,7 @@ namespace pthread {
 
             pthread_attr_t attr;
             pthread_t id;
+            int rt_priority = priority_unset_value;
             bool was_started = false;
     };
 }
