@@ -98,11 +98,14 @@ bool Session::saslInit()
         sasl_callbacks[i].context = this;
     }
     sasl_callbacks[0].context = const_cast<log4cplus::Logger*>(&log);
+    const std::string default_realm =
+        main->config("access")["sasl"]["default_realm"].toString();
 
     // Create a new login session
     int result = sasl_server_new("pdcom",
                 NULL,       /* serverFQDN; null = use gethostname() */
-                NULL,       /* user realm, null = use gethostname() */
+                /* user realm, null = use gethostname() */
+                default_realm.empty() ? nullptr : default_realm.c_str(),
                 localip.c_str(),   /* Local IP */
                 remoteip.c_str(),  /* Remote IP */
                 sasl_callbacks,
