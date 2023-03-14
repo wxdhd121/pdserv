@@ -53,6 +53,7 @@
 #include <log4cplus/configurator.h>
 #include <log4cplus/loggingmacros.h>
 
+#include "Exceptions.h"
 #include "Main.h"
 #include "Task.h"
 #include "Signal.h"
@@ -266,10 +267,10 @@ void Main::startServers()
     log4cplus::Logger logger = log4cplus::Logger::getRoot();
 
 #ifdef GNUTLS_FOUND
-    if (setupTLS(config("tls"), logger)) {
+    if (const int ret = setupTLS(config("tls"), logger)) {
         LOG4CPLUS_FATAL_STR(logger,
                 LOG4CPLUS_TEXT("Fatal TLS error."));
-        return;
+        throw PdServ::Errno(ret);
     }
 #endif
 
@@ -981,6 +982,7 @@ void Main::loadTrustFile(log4cplus::Logger& logger, const char* cafile)
                 LOG4CPLUS_TEXT("gnutls_certificate_set_x509_trust_file(): ")
                 << LOG4CPLUS_STRING_TO_TSTRING(cafile)
                 << LOG4CPLUS_TEXT(" contains no certificate authorities."));
+        throw PdServ::Errno(EINVAL);
     }
     else {
         LOG4CPLUS_WARN(logger,
@@ -992,6 +994,7 @@ void Main::loadTrustFile(log4cplus::Logger& logger, const char* cafile)
                 << LOG4CPLUS_C_STR_TO_TSTRING(
                     gnutls_strerror_name(result))
                 << LOG4CPLUS_TEXT(")"));
+        throw PdServ::Errno(result);
     }
 }
 
@@ -1032,6 +1035,7 @@ void Main::loadCrlFile(log4cplus::Logger& logger, const char* crlfile)
                     LOG4CPLUS_TEXT("gnutls_certificate_set_x509_crl_file(): ")
                     << LOG4CPLUS_STRING_TO_TSTRING(crlfile)
                     << LOG4CPLUS_TEXT(" contains no CRL."));
+            throw PdServ::Errno(EINVAL);
         }
         else {
             LOG4CPLUS_WARN(logger,
@@ -1043,6 +1047,7 @@ void Main::loadCrlFile(log4cplus::Logger& logger, const char* crlfile)
                     << LOG4CPLUS_C_STR_TO_TSTRING(
                         gnutls_strerror_name(result))
                     << LOG4CPLUS_TEXT(")"));
+            throw PdServ::Errno(result);
         }
     }
 }
