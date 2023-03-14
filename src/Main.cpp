@@ -969,12 +969,18 @@ void Main::loadTrustFile(log4cplus::Logger& logger, const char* cafile)
 {
     int result = gnutls_certificate_set_x509_trust_file(
             tls.get(), cafile, GNUTLS_X509_FMT_PEM);
-    if (result >= 0) {
+    if (result > 0) {
         LOG4CPLUS_INFO(logger,
                 LOG4CPLUS_TEXT("Successfully loaded ")
                 << result
                 << LOG4CPLUS_TEXT(" certificates from ")
                 << LOG4CPLUS_C_STR_TO_TSTRING(cafile));
+    }
+    else if (result == 0) {
+        LOG4CPLUS_WARN(logger,
+                LOG4CPLUS_TEXT("gnutls_certificate_set_x509_trust_file(): ")
+                << LOG4CPLUS_STRING_TO_TSTRING(cafile)
+                << LOG4CPLUS_TEXT(" contains no certificate authorities."));
     }
     else {
         LOG4CPLUS_WARN(logger,
@@ -1014,12 +1020,18 @@ void Main::loadCrlFile(log4cplus::Logger& logger, const char* crlfile)
     else {
         int result = gnutls_certificate_set_x509_crl_file(
                 tls.get(), crlfile, GNUTLS_X509_FMT_PEM);
-        if (result >= 0) {
+        if (result > 0) {
             LOG4CPLUS_INFO(logger,
                     LOG4CPLUS_TEXT("Successfully loaded ")
                     << result
                     << LOG4CPLUS_TEXT(" revoked certificates from ")
                     << LOG4CPLUS_C_STR_TO_TSTRING(crlfile));
+        }
+        else if (result == 0) {
+            LOG4CPLUS_WARN(logger,
+                    LOG4CPLUS_TEXT("gnutls_certificate_set_x509_crl_file(): ")
+                    << LOG4CPLUS_STRING_TO_TSTRING(crlfile)
+                    << LOG4CPLUS_TEXT(" contains no CRL."));
         }
         else {
             LOG4CPLUS_WARN(logger,
