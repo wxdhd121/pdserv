@@ -44,6 +44,7 @@
 #include "Event.h"
 #include "Pointer.h"
 #include "ShmemDataStructures.h"
+#include "../Exceptions.h"
 #include "../Session.h"
 #include "../Config.h"
 #include "../Database.h"
@@ -247,8 +248,8 @@ int Main::setup()
     try {
         startServers();
     }
-    catch (std::runtime_error const &) {
-        rv = -EADDRINUSE;
+    catch (PdServ::Errno const & err) {
+        rv = -err.getErrno();
     }
 
     if (::write(nrtFeedbackPipe, &rv, sizeof(rv)) != sizeof(rv)) {
