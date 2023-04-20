@@ -67,7 +67,7 @@ Server::Server(const PdServ::Main *main, const PdServ::Config &config):
     maxInputBufferSize = 0U;
 
     bindaddr = config["bindaddr"].toString();
-    m_broadcast = config["broadcast"].toUInt();
+    m_broadcast = config["broadcast"].toUInt(1);
 
     if (bindaddr.empty()) {
         // It is difficult to multi-host in future using separate host and
