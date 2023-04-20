@@ -29,6 +29,7 @@
 #include "StatSignal.h"
 #include "Parameter.h"
 #include "Session.h"
+#include "../Exceptions.h"
 #include "../Main.h"
 #include "../Task.h"
 #include "../Signal.h"
@@ -123,7 +124,7 @@ Server::Server(const PdServ::Main *main, const PdServ::Config &config):
         // dtor is not called, so cleanup.
         terminate();
         join();
-        throw std::runtime_error("starting pdserv failed");
+        throw PdServ::Errno(EADDRINUSE);
     }
 }
 

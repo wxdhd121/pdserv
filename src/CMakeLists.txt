@@ -50,6 +50,7 @@ SET (main_src
     TCP.cpp             TCP.h
     PThread.cpp         PThread.h
     Config.cpp          Config.h
+    Exceptions.h
     Session.cpp         Session.h
     SessionTask.cpp     SessionTask.h
     Task.cpp            Task.h
