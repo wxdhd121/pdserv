@@ -26,6 +26,7 @@
 
 #include <set>
 #include <list>
+#include <memory>
 
 #include "../Main.h"
 #include "../Event.h"
@@ -111,7 +112,7 @@ class Main: public PdServ::Main, public pthread::Thread {
 
         int (* const rttime)(struct timespec*);
 
-        typedef std::list<Event*> EventList;
+        typedef std::list<std::unique_ptr<Event>> EventList;
         EventList events;
 
         typedef std::list<Parameter*> ParameterList;
