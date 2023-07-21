@@ -36,11 +36,6 @@
 #       -DENABLE_EXAMPLE=<0>      # Compile examples
 #       -DENABLE_DOC=<1>          # Enable documentattion if Doxygen is found
 #
-#  When a mercurial directory is detected, the library name will be set
-#  to the repository ID. This prevents incompatabilites during development
-#  and/or intermediate versions. To disable this, set
-#       -DUSESOVERSION=1
-#  
 #  For debugging, use
 #
 #       -DCMAKE_BUILD_TYPE=Debug|Release|RelWithDebInfo|MinSizeRel
@@ -59,7 +54,7 @@ SET (CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS TRUE)
 # Release Instructions
 #
 # - Update version numbers below
-# - Update ChangeLog (hg log --branch <branch> --style=changelog > ChangeLog)
+# - Update ChangeLog
 # - Update NEWS file
 # - commit
 # - make dist
@@ -81,12 +76,6 @@ ENABLE_TESTING()
 # Set up pthreads
 SET (CMAKE_THREAD_PREFER_PTHREAD TRUE)
 FIND_PACKAGE (Threads REQUIRED)
-
-# Search for mercurial, used to add ID information to the library
-FIND_PACKAGE (Mercurial)
-IF (MERCURIAL_FOUND AND EXISTS "${CMAKE_SOURCE_DIR}/.hg")
-    MERCURIAL_HG_INFO (${PROJECT_SOURCE_DIR} Package)
-ENDIF ()
 
 # Require CommonC++
 FIND_PACKAGE (Log4cplus REQUIRED)
@@ -131,8 +120,6 @@ SET  (PDS_DEBUG ${DEBUG})
 if (DEBUG)
     string(LENGTH "${PROJECT_SOURCE_DIR}/src/" SRC_PATH_LENGTH)
 endif (DEBUG)
-
-OPTION ( USESOVERSION "Set soversion to MAJOR.MINOR" OFF )
 
 CONFIGURE_FILE (
     "${PROJECT_SOURCE_DIR}/config.h.in"
