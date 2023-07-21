@@ -170,19 +170,31 @@ ENDIF ()
 # Library target properties
 SET_TARGET_PROPERTIES ( ${PROJECT_NAME} PROPERTIES
     CLEAN_DIRECT_OUTPUT 1)
-IF (DEFINED Package_HG_ID AND NOT USESOVERSION)
-    # When installing from hg repository, use the repository id as version
-    # information. This makes tracking easier
-    MESSAGE("Setting library version to ${Package_HG_ID}")
-    SET_TARGET_PROPERTIES ( ${PROJECT_NAME} PROPERTIES
-        VERSION ${Package_HG_ID})
-ELSE()
-    SET_TARGET_PROPERTIES ( ${PROJECT_NAME} PROPERTIES
-        SOVERSION "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}"
-        VERSION "${PROJECT_VERSION}")
-ENDIF()
+SET_TARGET_PROPERTIES ( ${PROJECT_NAME} PROPERTIES
+    SOVERSION "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}"
+    VERSION "${PROJECT_VERSION}")
 SET_PROPERTY(TARGET ${PROJECT_NAME} PROPERTY CXX_STANDARD 11)
 SET_PROPERTY(TARGET ${PROJECT_NAME} PROPERTY CXX_STANDARD_REQUIRED TRUE)
+
+IF(VERSION_HASH)
+    # Hash was given as option, so write it directly
+    # useful for OBS packaging
+    FILE(WRITE "${CMAKE_CURRENT_BINARY_DIR}/git_revision_hash.h"
+        "#define GIT_REV \"${VERSION_HASH}\"
+")
+ELSE()
+    # recompute hash on every `make` invocation
+    # Note: CMake variable definitions (-D) must be before the -P option!
+    ADD_CUSTOM_TARGET(GitRevision
+        BYPRODUCTS "${CMAKE_CURRENT_BINARY_DIR}/git_revision_hash.h"
+        COMMAND ${CMAKE_COMMAND}
+            -DSOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/.."
+            -DHASH_MACRO_NAME="GIT_REV"
+            -DTARGET_FILE="${CMAKE_CURRENT_BINARY_DIR}/git_revision_hash.h"
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/git_revision.cmake
+    )
+    ADD_DEPENDENCIES(${PROJECT_NAME} GitRevision)
+ENDIF()
 
 
 TARGET_INCLUDE_DIRECTORIES (${PROJECT_NAME} PUBLIC
@@ -191,6 +203,7 @@ TARGET_INCLUDE_DIRECTORIES (${PROJECT_NAME} PUBLIC
         "$<INSTALL_INTERFACE:include>"
 )
 TARGET_INCLUDE_DIRECTORIES (${PROJECT_NAME} PRIVATE
+        "$<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>"              # for git_revision_hash.h"
         ${CYRUS_SASL_INCLUDE_DIR}
         ${GNUTLS_INCLUDE_DIR}
 )

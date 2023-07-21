@@ -28,13 +28,15 @@
 #include "Parameter.h"
 #include "../DataType.h"
 #include <pdserv.h>
+#include <git_revision_hash.h>
 
 typedef std::vector<PdServ::DataType*> CompoundVector;
 CompoundVector compoundType;
 
-const char* pdserv_version_str =  QUOTE(PDSERV_VERSION_MAJOR)
+const char* const pdserv_version_str =  QUOTE(PDSERV_VERSION_MAJOR)
     "." QUOTE(PDSERV_VERSION_MINOR)
     "." QUOTE(PDSERV_VERSION_PATCH);
+const char* const pdserv_full_version = GIT_REV;
 
 static const PdServ::DataType& getDataType(int dt);
 
