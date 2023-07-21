@@ -39,6 +39,8 @@
 #include <iterator>     // std::back_inserter()
 #include <set>
 
+#include <pdserv.h>     // pdserv_full_version
+
 #undef USE_GETTEXT
 #ifdef USE_GETTEXT
 #include <libintl.h>    // gettext()
@@ -205,6 +207,10 @@ void Main::setupLogging(const std::string& configFile)
             << LOG4CPLUS_STRING_TO_TSTRING(name)
             << LOG4CPLUS_TEXT(", Version ")
             << LOG4CPLUS_STRING_TO_TSTRING(version));
+
+    LOG4CPLUS_INFO(log4cplus::Logger::getRoot(),
+            LOG4CPLUS_TEXT("Using PdServ version ")
+            << LOG4CPLUS_STRING_TO_TSTRING(pdserv_full_version));
 
     if (!configFile.empty())
         LOG4CPLUS_INFO(log4cplus::Logger::getRoot(),
