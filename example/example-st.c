@@ -98,12 +98,13 @@ void usage(FILE *f, const char *base_name)
 {
     fprintf(f,
             "Usage: %s [OPTIONS]\n"
+            "PdServ library version: %s\n"
             "Options:\n"
             "  --duration       -d secs    Set duration <float>\n"
             "  --config         -c conffile Set configuration file\n"
             "  --priority       -p <PRIO>  Set task priority. Default: RT.\n"
             "  --help           -h         Show this help.\n",
-            base_name);
+            base_name, pdserv_full_version);
 }
 
 /** Get the command-line options.

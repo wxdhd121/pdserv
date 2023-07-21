@@ -43,6 +43,11 @@
 #       -DENABLE_TEST=1         # Compile tests (Requires
 #                               #     -DCMAKE_BUILD_TYPE=Debug)
 #
+#  The git commit hash is included in the library and updated on every `make`
+#  invocation. To supply your own hash, use
+#
+#       -DVERSION_HASH=3.2.3.10.gc0ffee+
+#
 ##############################################################################
 
 CMAKE_MINIMUM_REQUIRED (VERSION 3.2)

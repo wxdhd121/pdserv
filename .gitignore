@@ -8,7 +8,6 @@ doc/latex/
 CMakeCache.txt
 CMakeFiles
 /config.h
-*.cmake
 /doc/Doxyfile
 /doc/Makefile
 /include/pdserv.h
