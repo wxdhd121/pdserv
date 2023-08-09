@@ -216,8 +216,7 @@ void Session::sendGreeting()
         XmlElement::Attribute(greeting, "app") << main->name;
         XmlElement::Attribute(greeting, "appversion") << main->version;
         XmlElement::Attribute(greeting, "version") << MSR_VERSION;
-        XmlElement::Attribute(greeting, "features") << MSR_FEATURES
-            << ",login,history,xsap";
+        XmlElement::Attribute(greeting, "features") << MSR_FEATURES;
 
         XmlElement::Attribute(greeting, "endian")
 #if __BYTE_ORDER == __BIG_ENDIAN

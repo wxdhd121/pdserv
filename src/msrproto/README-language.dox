@@ -804,6 +804,7 @@ Element attributes:
        - _history_: (after v3.0) See [message_history](#message_history)
        - _xsap_:    (after v3.0) See [xsap](#xsap)/[xsop](#xsop)
        - _tls_:     (since v3) See [tls](#tls)
+       - _group_:   (since v3) See [xsad](#xsad)/[data](#data)
    - _recievebufsize_ (uint): Size of input buffer. An non-terminated command
      exceeding this limit will cause network disconnection.  (yes,
      _recievebufsize_ is a spelling mistake!)
