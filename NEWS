@@ -1,4 +1,6 @@
-$Id$
+Recent changes
+- Output Configuration errors on STDERR instead of STDOUT.
+- Startup with defaults if no configuration is provided.
 
 Version 3.2.3
 - Fixed double mutex deadlock.
