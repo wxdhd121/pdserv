@@ -1,8 +1,7 @@
 /*****************************************************************************
  *
- *  $Id$
- *
  *  Copyright 2010 Richard Hacker (lerichi at gmx dot net)
+ *            2023 Florian Pose <fp@igh.de>
  *
  *  This file is part of the pdserv library.
  *
@@ -359,7 +358,7 @@ int Main::readConfiguration()
     if (!configFile.empty()) {
         err = m_config.load(configFile.c_str());
         if (err)
-            std::cout
+            std::cerr
                 << "Error loading configuration file "
                 << configFile << " specified on command line: "
                 << err << std::endl;
@@ -373,7 +372,7 @@ int Main::readConfiguration()
         err = m_config.load(env);
 
         if (err)
-            std::cout << "Error loading config file " << env
+            std::cerr << "Error loading configuration file " << env
                 << " specified in environment variable PDSERV_CONFIG: "
                 << err << std::endl;
         else {
@@ -384,17 +383,22 @@ int Main::readConfiguration()
     else {
         // Try to load default configuration file
         const char *f = QUOTE(SYSCONFDIR) "/pdserv.conf";
-        err = m_config.load(f);
-        if (err) {
-            std::cout << "Error loading default config file " << f << ": "
-                << (::access(f, R_OK)
-                        ? ": File is not readable"
-                        : err)
-                << std::endl;
+
+        if (::access(f, R_OK) == 0) {
+            // file exists
+            err = m_config.load(f);
+            if (err) {
+                std::cerr << "Error loading default configuration file "
+                    << f << ": " << err << std::endl;
+            }
+            else {
+                configFile = f;
+                log_debug("Loaded default configuration file %s", f);
+            }
         }
         else {
-            configFile = f;
-            log_debug("Loaded default configuration file %s", f);
+            std::cerr << "No configuration file found at " << f
+                << ". Using defaults." << std::endl;
         }
     }
 
