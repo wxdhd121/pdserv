@@ -80,9 +80,9 @@ void SessionTaskData::init()
                     or (pdo->type != Pdo::Data
                         and pdo->type != Pdo::SignalList)
                     or (pdo->type == Pdo::Data
-                        and pdo->data + pdo->count >= txMemEnd)
+                        and &pdo->data + pdo->count >= txMemEnd)
                     or (pdo->type == Pdo::SignalList
-                        and pdo->signal + pdo->count >= txMemEnd)) {
+                        and &pdo->signalIdx + pdo->count >= txMemEnd)) {
                 // Pdo is invalid. Start over
                 pdo = txMemBegin;
             }
@@ -127,12 +127,12 @@ bool SessionTaskData::rxPdo (const struct timespec **time,
                 {
                     const Signal *sp[signals.size()];
 
-                    if (pdo->signal + n > txMemEnd) {
+                    if (&pdo->signalIdx + n > txMemEnd) {
                         goto out;
                     }
 
                     for (size_t i = 0; i < n; ++i) {
-                        size_t idx = pdo->signal[i];
+                        size_t idx = (&pdo->signalIdx)[i];
                         if (idx >= signals.size()) {
                             goto out;
                         }
@@ -145,7 +145,7 @@ bool SessionTaskData::rxPdo (const struct timespec **time,
                 break;
 
             case Pdo::Data:
-                if (pdo->data + pdoSize >= txMemEnd
+                if (&pdo->data + pdoSize >= txMemEnd
                         or pdo->signalListId != signalListId
                         or pdo->seqNo - seqNo != 1) {
                     log_debug("%p + %zu >= %p; %u != %u; %i != 1; %u %u %u",
@@ -160,7 +160,7 @@ bool SessionTaskData::rxPdo (const struct timespec **time,
                 }
 
                 seqNo = pdo->seqNo;
-                signalBuffer = pdo->data;
+                signalBuffer = &pdo->data;
                 *time = &pdo->time;
                 *statistics = &pdo->taskStatistics;
 

@@ -316,13 +316,13 @@ void Task::updateStatistics(
 void Task::update(const struct timespec *t)
 {
     if (poll->request != poll->reply) {
-        if (txPdo->data + poll->length >= txMemEnd) {
+        if (&txPdo->data + poll->length >= txMemEnd) {
             txPdo = txMemBegin;
             txPdo->type = Pdo::Empty;
             txPdo->next = 0;
         }
 
-        char *dst = txPdo->data;
+        char *dst = &txPdo->data;
 
         if (t)
             poll->time = *t;
@@ -339,7 +339,7 @@ void Task::update(const struct timespec *t)
 
         txPdo = ptr_align<Pdo>(dst);
 
-        if (poll->addr == txMemBegin->data) {
+        if (poll->addr == &txMemBegin->data) {
             txPdo->next = 0;
             txPdo->type = Pdo::Empty;
             txMemBegin->next = txPdo;
@@ -403,14 +403,14 @@ void Task::update(const struct timespec *t)
         size_t n = std::accumulate(signalTypeCount, signalTypeCount + 4, 0);
 //        cout << "New signals " << n << ' ' << "signalMemSize=" << signalMemSize;
 
-        if ((txPdo->signal + n) >= txMemEnd)
+        if ((&txPdo->signalIdx + n) >= txMemEnd)
             txPdo = txMemBegin;
 
         txPdo->next = 0;
         txPdo->type = Pdo::Empty;
         txPdo->signalListId = signalListId;
         txPdo->count = n;
-        size_t *sp = txPdo->signal;
+        size_t *sp = &txPdo->signalIdx;
         for (int i = 0; i < 4; i++) {
             for (CopyList *cl = copyList[i]; cl->src; ++cl)
                 *sp++ = cl->signal->index;
@@ -426,7 +426,7 @@ void Task::update(const struct timespec *t)
         txPdo = ptr_align<Pdo>(sp);
     }
 
-    if ( txPdo->data + signalMemSize >= txMemEnd) {
+    if ( &txPdo->data + signalMemSize >= txMemEnd) {
         txPdo = txMemBegin;
 //        cout << "wrap" << endl;
     }
@@ -444,7 +444,7 @@ void Task::update(const struct timespec *t)
     else
         txPdo->time.tv_sec = txPdo->time.tv_nsec = 0;
 
-    char *p = txPdo->data;
+    char *p = &txPdo->data;
     for (int i = 0; i < 4; ++i) {
 //        cout << i << ": ";
         for (CopyList *cl = copyList[i]; cl->src; ++cl) {
@@ -456,7 +456,7 @@ void Task::update(const struct timespec *t)
     txPdo->type = Pdo::Data;
 //    cout << '=' << p - txPdo->data << endl;
 
-    txPdo->count = p - txPdo->data;
+    txPdo->count = p - &txPdo->data;
     *nextTxPdo = txPdo;
 
     //log_debug("S(%p): TxPdo=%p<-%p", this, txPdo, nextTxPdo);
