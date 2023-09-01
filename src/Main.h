@@ -24,7 +24,7 @@
 #ifndef MAIN_H
 #define MAIN_H
 
-#include <cc++/thread.h>
+#include <commoncpp/thread.h>
 #include <log4cplus/logger.h>
 
 #include <list>

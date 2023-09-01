@@ -25,7 +25,7 @@
 #define LIB_SIGNAL
 
 #include <set>
-#include <cc++/thread.h>
+#include <commoncpp/thread.h>
 
 #include "../Signal.h"
 #include "../DataType.h"

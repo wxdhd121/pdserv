@@ -24,7 +24,7 @@
 #ifndef ETLSESSION
 #define ETLSESSION
 
-#include <cc++/socketport.h>
+#include <commoncpp/socketport.h>
 #include <iosfwd>
 #include <string>
 #include <vector>

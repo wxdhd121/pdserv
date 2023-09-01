@@ -25,7 +25,7 @@
 #define LIB_PARAMETER
 
 #include <ctime>
-#include <cc++/thread.h>
+#include <commoncpp/thread.h>
 #include "../ProcessParameter.h"
 #include "pdserv.h"
 

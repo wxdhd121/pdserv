@@ -27,6 +27,7 @@
 
 #include <algorithm>
 #include <cstring>
+#include <sstream>
 
 #undef log_debug
 #define log_debug(...)

@@ -24,7 +24,7 @@
 #ifndef SUPERVISOR_SERVER_H
 #define SUPERVISOR_SERVER_H
 
-#include <cc++/thread.h>
+#include <commoncpp/thread.h>
 
 #include "../Config.h"
 #include "../Session.h"

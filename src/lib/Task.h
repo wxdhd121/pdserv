@@ -26,7 +26,7 @@
 
 #include <vector>
 #include <cstddef>
-#include <cc++/thread.h>
+#include <commoncpp/thread.h>
 
 #include "../Variable.h"
 #include "../Task.h"

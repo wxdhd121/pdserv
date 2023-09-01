@@ -52,8 +52,8 @@
 #include "XmlParser.h"
 #include "XmlElement.h"
 
-#include <cc++/thread.h>
-#include <cc++/socketport.h>
+#include <commoncpp/thread.h>
+#include <commoncpp/tcp.h>
 #include <map>
 #include <set>
 #include <cstdio>

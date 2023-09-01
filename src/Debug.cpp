@@ -27,7 +27,7 @@
 
 #ifdef PDS_DEBUG
 
-#include <cc++/thread.h>
+#include <commoncpp/thread.h>
 
 ost::Semaphore mutex(1);
 

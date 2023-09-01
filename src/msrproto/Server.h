@@ -26,7 +26,7 @@
 
 #include <set>
 #include <list>
-#include <cc++/thread.h>
+#include <commoncpp/thread.h>
 #include <log4cplus/logger.h>
 
 #include "../SessionStatistics.h"

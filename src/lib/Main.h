@@ -30,7 +30,7 @@
 #include "../Variable.h"
 #include "../Config.h"
 
-#include <cc++/thread.h>
+#include <commoncpp/thread.h>
 
 namespace PdServ {
     class Signal;

@@ -24,7 +24,7 @@
 #ifndef ETLSERVER_H
 #define ETLSERVER_H
 
-#include <cc++/thread.h>
+#include <commoncpp/thread.h>
 
 namespace PdServ {
     class Main;

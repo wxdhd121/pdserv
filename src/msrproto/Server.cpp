@@ -37,7 +37,7 @@
 
 #include <cerrno>
 #include <algorithm>
-#include <cc++/socketport.h>
+#include <commoncpp/tcp.h>
 #include <log4cplus/loggingmacros.h>
 
 using namespace MsrProto;
