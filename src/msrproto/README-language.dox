@@ -932,14 +932,16 @@ the following categories as tag name:
 cancelled.
 
 Attributes are:
-- _name_ [path]: Path that identifies the event
+- _name_ [path]: (since v3) Path that identifies the event
+- _path_ [path]: (until v3) Path that identifies the event
+- _state_ [bool]: (until v3) Event is set/unset
 - _index_ [int]: Event element:
         - -1: Scalar event
         - 0..N-1: element index when event path is a vector
 
-- _seq_ [uint32]: Event sequence number, linearly increasing, rolling over at
+- _seq_ [uint32]: (since v3) Event sequence number, linearly increasing, rolling over at
   2^32-1
-- _prio_ [enum]: Priority
+- _prio_ [enum]: (since v3) Priority
         | prio  | Priority  | Tag name   |
         | ----- | --------- | ---------- |
         | 0     | Emergency | crit_error |
@@ -955,12 +957,18 @@ Attributes are:
 
 \sa pdserv_event()
 
-Example:
+Example (since v3):
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 <warn name="/Limit" index="1" seq="7" prio="4" time="1565689720.991359"
     text="Event message 2"/>
 <reset name="/Limit" index="1" seq="8" time="1565689724.251307"/>
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Example (until v3):
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+<crit_error path="/Event2" index="0" state="1" time="75683.785450"
+    text="Single Event"/>
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 
 */
 
