@@ -232,6 +232,8 @@ int main(int argc, char **argv)
     double derivative[2];
     uint8_t counter;
     int decimation_counter = 1;
+    size_t matrix_dim[] = {2, 3};
+    double matrix[2][3] = {{0, 1, 2}, {3, 4, 5}}; // two rows, three columns
 
     get_options(argc, argv);
 
@@ -269,6 +271,9 @@ int main(int argc, char **argv)
             0666, pd_double_T, &ampl_limit, 1, 0, 0, 0);
     pdserv_parameter(pdserv, "/Event/State",
             0666, pd_uint_T, &event_state, 5, 0, 0, 0);
+    pdserv_parameter(pdserv, "/Matrix",
+            0666, pd_double_T, matrix, sizeof(matrix_dim) / sizeof(size_t),
+            matrix_dim, 0, 0);
 
     /* Register signals */
     pdserv_signal(pdtask, 1, "/osc/cos",
