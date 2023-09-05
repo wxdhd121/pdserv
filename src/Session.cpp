@@ -101,8 +101,11 @@ bool Session::saslInit()
     const std::string default_realm =
         main->config("access")["sasl"]["default_realm"].toString();
 
+    const std::string service_name =
+        main->config("access")["sasl"]["service_name"].toString("pdserv");
+
     // Create a new login session
-    int result = sasl_server_new("pdcom",
+    int result = sasl_server_new(service_name.c_str(),
                 NULL,       /* serverFQDN; null = use gethostname() */
                 /* user realm, null = use gethostname() */
                 default_realm.empty() ? nullptr : default_realm.c_str(),
