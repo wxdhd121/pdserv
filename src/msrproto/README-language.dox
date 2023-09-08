@@ -461,7 +461,7 @@ Command attributes:
     - _short_ [bool] (o): Only show _index_, _name_, _time_ and
       _value_/_hexvalue_ in reply. This reduces communication overhead when
       the signal is known.
-    - _hex_ [bool] (o): Return value in [hexadecimal](#hexdec) representation
+    - _hex_ [bool] (o, since v3): Return value in [hexadecimal](#hexdec) representation
       using the **hexvalue** attribute.
 
 \*) If neither **name** (dominant) or **index** is specified, a complete
@@ -490,7 +490,7 @@ Reply: `<channel/>` with attributes:
 
 \*) These attributes are not transmitted when **short** attribute is set.
 
-\**) _hexvalue_ is returned when **hex** attribute is set.
+\**) _hexvalue_ is returned when **hex** attribute is set. Supported since v3.
 
 Example:
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
