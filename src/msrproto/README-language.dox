@@ -594,35 +594,6 @@ Example:
 </listing>
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-
-starttls {#starttls}
---------
-Version: since v3.0, removed in v3.3
-
-Feature test: tls
-
-Start tls data transmission.
-
-Command attributes: none
-
-Reply: `<tls/>\r\n`
-
-Upon reception of this command, the server switches over to TLS transmission.
-However, the client must continue reception in plain text until the reply is
-received, including `\r\n`!
-
-The client may switch its command channel to TLS after sending this command,
-but reception must continue in unencrypted until the reply (including `\r\n`!)
-is received before switching reception to TLS as well.
-
-starttls is removed in favor of a separate tls-enabled port, which is 4523
-per default.
-
-Example:
-
-    <starttls/>
-    <tls>\r\n
-
 remote_host     {#remote_host}
 -----------
 Version: since v2.0
@@ -632,7 +603,7 @@ Feature test: polite
 Command to set miscellaneous states.
 
 Command attributes:
-    - _name_ [string] (o): Remote host name, may be used in TLS conversation
+    - _name_ [string] (o): Remote host name
     - _applicationname_ [string]: Name of application logging in
     - _access_ [bool] (o): Request permission to [change parameters](#wp).
       This is another ugly feature of MSR, as the client decides whether it is
@@ -769,8 +740,6 @@ This element is sent just after the reply to any command with an **id**
 attribute is processed. This feature can be used to synchronize communication
 with the server.
 
-\note If **id** is specified in [`<starttls/>`] command, the `<ack>` is
-already encrypted!
 
 Element attributes:
    - _id_ [string]: Same as **id** attribute of command
@@ -791,7 +760,7 @@ list of capabilities.
 
 Element attributes:
    - _name_ (string): Always `MSR`
-   - _host_ (string): Host name (useful for TLS)
+   - _host_ (string): Host name
    - _features_ (enum):
        - _pushparameters_:
        - _binparameters_:
@@ -805,7 +774,6 @@ Element attributes:
        - _login_:   (after v3.0) See [auth](#auth)
        - _history_: (after v3.0) See [message_history](#message_history)
        - _xsap_:    (after v3.0) See [xsap](#xsap)/[xsop](#xsop)
-       - _tls_:     (since v3) See [tls](#tls)
        - _group_:   (since v3) See [xsad](#xsad)/[data](#data)
    - _recievebufsize_ (uint): Size of input buffer. An non-terminated command
      exceeding this limit will cause network disconnection.  (yes,
@@ -822,7 +790,7 @@ Example:
 <connected name="MSR" host="lappi" app="PdServ Test" appversion="1.234"
     version="393226"
    features="pushparameters,binparameters,eventchannels,statistics,pmtime,
-             aic,messages,polite,list,login,history,xsap,tls"
+             aic,messages,polite,list,login,history,xsap"
    endian="little" recievebufsize="8192"/>
 ~~~~~~~~~~~~~~~~~
 
