@@ -158,7 +158,7 @@ variables.
 Generally a variable can be scalar or non-scalar. Scalar variables contain
 only one of the data types as shown [above](#data-types) (a compound can also
 be a scalar).  If a variable contains more than one element, it is said to be
-non-scalar. 
+non-scalar.
 
 For non-scalar variables, the reply has the following additional attributes:
 - **typ** has either `_VECTOR` or `_MATRIX` is appended to the data
@@ -799,7 +799,7 @@ Element attributes:
        - _statistics_:
        - _pmtime_:
        - _aic_:
-       - _messages_: 
+       - _messages_:
        - _polite_:  (since v2) See [remote_host](#remote_host)
        - _list_:    (since v2) See [list](#list)
        - _login_:   (after v3.0) See [auth](#auth)
@@ -857,7 +857,7 @@ Child elements:
     - _d_ [uint64 array]: uint64_t array of size **xasd:blocksize** of time
       values when the sample was taken. Time is in nano-seconds since epoch.
       Coding is [base64](#base64)
-      
+
       This time is more accurate than **data:time**, since it contains the
       actual timestamp when a sample was taken and not one calculated
       backwards from **data:time**.
