@@ -32,6 +32,7 @@
 #       -DCMAKE_INSTALL_INCLUDEDIR=<${CMAKE_INSTALL_PREFIX}/include>
 #       -DCMAKE_INSTALL_BINDIR=<${CMAKE_INSTALL_PREFIX}/bin>
 #       -DCMAKE_INSTALL_LIBDIR=<${CMAKE_INSTALL_PREFIX}/lib>
+#       -DPAM_SERVICE_DIR=<unset> # optional, for installing SASL pam service
 #
 #       -DENABLE_EXAMPLE=<0>      # Compile examples
 #       -DENABLE_DOC=<1>          # Enable documentattion if Doxygen is found
@@ -98,7 +99,7 @@ IF (CMAKE_CXX_COMPILER_ID STREQUAL "GNU"
         AND NOT ${CMAKE_VERSION} VERSION_LESS "3")
     ADD_COMPILE_OPTIONS (-Wall -Wextra)
 ENDIF ()
-    
+
 ADD_SUBDIRECTORY (src)
 FIND_PACKAGE (Doxygen)
 
@@ -144,6 +145,12 @@ set (CONFFILE pdserv.conf)
 IF (NOT EXISTS ${CMAKE_INSTALL_FULL_SYSCONFDIR}/${CONFFILE})
     INSTALL (FILES "${CMAKE_CURRENT_SOURCE_DIR}/${CONFFILE}"
         DESTINATION "${CMAKE_INSTALL_FULL_SYSCONFDIR}"
+        )
+ENDIF ()
+
+IF (PAM_SERVICE_DIR)
+    INSTALL (FILES "${CMAKE_CURRENT_SOURCE_DIR}/pam/pdserv"
+        DESTINATION "${PAM_SERVICE_DIR}"
         )
 ENDIF ()
 
