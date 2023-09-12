@@ -158,7 +158,7 @@ variables.
 Generally a variable can be scalar or non-scalar. Scalar variables contain
 only one of the data types as shown [above](#data-types) (a compound can also
 be a scalar).  If a variable contains more than one element, it is said to be
-non-scalar. 
+non-scalar.
 
 For non-scalar variables, the reply has the following additional attributes:
 - **typ** has either `_VECTOR` or `_MATRIX` is appended to the data
@@ -461,7 +461,7 @@ Command attributes:
     - _short_ [bool] (o): Only show _index_, _name_, _time_ and
       _value_/_hexvalue_ in reply. This reduces communication overhead when
       the signal is known.
-    - _hex_ [bool] (o): Return value in [hexadecimal](#hexdec) representation
+    - _hex_ [bool] (o, since v3): Return value in [hexadecimal](#hexdec) representation
       using the **hexvalue** attribute.
 
 \*) If neither **name** (dominant) or **index** is specified, a complete
@@ -490,7 +490,7 @@ Reply: `<channel/>` with attributes:
 
 \*) These attributes are not transmitted when **short** attribute is set.
 
-\**) _hexvalue_ is returned when **hex** attribute is set.
+\**) _hexvalue_ is returned when **hex** attribute is set. Supported since v3.
 
 Example:
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -594,35 +594,6 @@ Example:
 </listing>
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-
-starttls {#starttls}
---------
-Version: since v3.0, removed in v3.3
-
-Feature test: tls
-
-Start tls data transmission.
-
-Command attributes: none
-
-Reply: `<tls/>\r\n`
-
-Upon reception of this command, the server switches over to TLS transmission.
-However, the client must continue reception in plain text until the reply is
-received, including `\r\n`!
-
-The client may switch its command channel to TLS after sending this command,
-but reception must continue in unencrypted until the reply (including `\r\n`!)
-is received before switching reception to TLS as well.
-
-starttls is removed in favor of a separate tls-enabled port, which is 4523
-per default.
-
-Example:
-
-    <starttls/>
-    <tls>\r\n
-
 remote_host     {#remote_host}
 -----------
 Version: since v2.0
@@ -632,7 +603,7 @@ Feature test: polite
 Command to set miscellaneous states.
 
 Command attributes:
-    - _name_ [string] (o): Remote host name, may be used in TLS conversation
+    - _name_ [string] (o): Remote host name
     - _applicationname_ [string]: Name of application logging in
     - _access_ [bool] (o): Request permission to [change parameters](#wp).
       This is another ugly feature of MSR, as the client decides whether it is
@@ -769,8 +740,6 @@ This element is sent just after the reply to any command with an **id**
 attribute is processed. This feature can be used to synchronize communication
 with the server.
 
-\note If **id** is specified in [`<starttls/>`] command, the `<ack>` is
-already encrypted!
 
 Element attributes:
    - _id_ [string]: Same as **id** attribute of command
@@ -791,7 +760,7 @@ list of capabilities.
 
 Element attributes:
    - _name_ (string): Always `MSR`
-   - _host_ (string): Host name (useful for TLS)
+   - _host_ (string): Host name
    - _features_ (enum):
        - _pushparameters_:
        - _binparameters_:
@@ -799,13 +768,12 @@ Element attributes:
        - _statistics_:
        - _pmtime_:
        - _aic_:
-       - _messages_: 
+       - _messages_:
        - _polite_:  (since v2) See [remote_host](#remote_host)
        - _list_:    (since v2) See [list](#list)
        - _login_:   (after v3.0) See [auth](#auth)
        - _history_: (after v3.0) See [message_history](#message_history)
        - _xsap_:    (after v3.0) See [xsap](#xsap)/[xsop](#xsop)
-       - _tls_:     (since v3) See [tls](#tls)
        - _group_:   (since v3) See [xsad](#xsad)/[data](#data)
    - _recievebufsize_ (uint): Size of input buffer. An non-terminated command
      exceeding this limit will cause network disconnection.  (yes,
@@ -822,7 +790,7 @@ Example:
 <connected name="MSR" host="lappi" app="PdServ Test" appversion="1.234"
     version="393226"
    features="pushparameters,binparameters,eventchannels,statistics,pmtime,
-             aic,messages,polite,list,login,history,xsap,tls"
+             aic,messages,polite,list,login,history,xsap"
    endian="little" recievebufsize="8192"/>
 ~~~~~~~~~~~~~~~~~
 
@@ -857,7 +825,7 @@ Child elements:
     - _d_ [uint64 array]: uint64_t array of size **xasd:blocksize** of time
       values when the sample was taken. Time is in nano-seconds since epoch.
       Coding is [base64](#base64)
-      
+
       This time is more accurate than **data:time**, since it contains the
       actual timestamp when a sample was taken and not one calculated
       backwards from **data:time**.
@@ -932,14 +900,16 @@ the following categories as tag name:
 cancelled.
 
 Attributes are:
-- _name_ [path]: Path that identifies the event
+- _name_ [path]: (since v3) Path that identifies the event
+- _path_ [path]: (until v3) Path that identifies the event
+- _state_ [bool]: (until v3) Event is set/unset
 - _index_ [int]: Event element:
         - -1: Scalar event
         - 0..N-1: element index when event path is a vector
 
-- _seq_ [uint32]: Event sequence number, linearly increasing, rolling over at
+- _seq_ [uint32]: (since v3) Event sequence number, linearly increasing, rolling over at
   2^32-1
-- _prio_ [enum]: Priority
+- _prio_ [enum]: (since v3) Priority
         | prio  | Priority  | Tag name   |
         | ----- | --------- | ---------- |
         | 0     | Emergency | crit_error |
@@ -955,12 +925,18 @@ Attributes are:
 
 \sa pdserv_event()
 
-Example:
+Example (since v3):
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 <warn name="/Limit" index="1" seq="7" prio="4" time="1565689720.991359"
     text="Event message 2"/>
 <reset name="/Limit" index="1" seq="8" time="1565689724.251307"/>
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Example (until v3):
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+<crit_error path="/Event2" index="0" state="1" time="75683.785450"
+    text="Single Event"/>
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 
 */
 
