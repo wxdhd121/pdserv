@@ -96,16 +96,18 @@ void PdServ::TlsSession<Parent>::initial()
             });
     gnutls_transport_set_pull_function(
             tls_session, [](void *uptr, void *buf, size_t count) -> ssize_t {
-                auto &This        = *reinterpret_cast<TlsSession *>(uptr);
-                const ssize_t ans = This.isPendingRead(0)
-                        ? This.Parent::read(buf, count)
-                        : 0;
+                auto &This = *reinterpret_cast<TlsSession *>(uptr);
+                // data available?
+                if (!This.isPendingRead(0)) {
+                    gnutls_transport_set_errno(This.session_.get(), EAGAIN);
+                    return -1;
+                }
+                const ssize_t ans = This.Parent::read(buf, count);
 
-                if (ans > 0)
+                if (ans >= 0)
                     return ans;
                 gnutls_transport_set_errno(
-                        This.session_.get(),
-                        ans ? -static_cast<int>(ans) : EAGAIN);
+                        This.session_.get(), -static_cast<int>(ans));
                 return -1;
             });
 
