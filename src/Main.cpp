@@ -37,6 +37,7 @@
 #include <iomanip>      // std::setw(), std::setfill()
 #include <algorithm>    // std::copy()
 #include <iterator>     // std::back_inserter()
+#include <memory>
 #include <set>
 
 #include <pdserv.h>     // pdserv_full_version
@@ -54,6 +55,7 @@
 #include <log4cplus/streams.h>
 #include <log4cplus/configurator.h>
 #include <log4cplus/loggingmacros.h>
+#include <log4cplus/version.h>
 
 #include "Exceptions.h"
 #include "Main.h"
@@ -239,9 +241,14 @@ void Main::syslogLogging()
     p.setProperty(LOG4CPLUS_TEXT("facility"),LOG4CPLUS_TEXT("local0"));
 
     log4cplus::SharedAppenderPtr appender( new log4cplus::SysLogAppender(p));
+#if LOG4CPLUS_VERSION > LOG4CPLUS_MAKE_VERSION(1,2,0)
+    appender->setLayout(std::make_unique<log4cplus::PatternLayout>(
+            LOG4CPLUS_TEXT("%-5p %c <%x>: %m")));
+#else
     appender->setLayout(
             std::auto_ptr<log4cplus::Layout>(new log4cplus::PatternLayout(
                     LOG4CPLUS_TEXT("%-5p %c <%x>: %m"))));
+#endif
 
     log4cplus::Logger root = log4cplus::Logger::getRoot();
     root.addAppender(appender);
