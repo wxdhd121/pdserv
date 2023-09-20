@@ -192,6 +192,7 @@ class Session:
 
         void processCommand(const XmlParser*);
         // Management variables
+        bool p_running;
         bool writeAccess;
         bool quiet;
         bool polite;

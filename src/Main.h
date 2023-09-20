@@ -169,6 +169,7 @@ class Main {
 
         void setupAccessControl(const Config&);
         bool m_loginMandatory;
+        bool m_write;
 
 #ifdef GNUTLS_FOUND
         pthread::Mutex tls_mutex;

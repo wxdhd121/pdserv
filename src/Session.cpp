@@ -48,6 +48,7 @@ Session::Session(const Main *m, log4cplus::Logger& log, size_t bufsize)
 {
     conn = 0;
     p_eof = false;
+    p_loggedIn = false;
 
     main->gettime(&connectedTime);
     main->prepare(this);
@@ -158,6 +159,7 @@ const char* Session::saslMechanisms()
 void Session::saslDispose()
 {
     sasl_dispose(&conn);
+    p_loggedIn = false;
     conn = 0;
 }
 
@@ -176,8 +178,12 @@ bool Session::saslProcess(
 
     *serverout = NULL;
 
-    if (!conn and saslInit())
-        return false;
+    if (!conn) {
+        p_loggedIn = false;
+
+        if (saslInit())
+            return false;
+    }
 
     // First decode client base64 coded response
     result = sasl_decode64(response, inlen, clientout, buflen, &clientoutlen);
@@ -244,6 +250,8 @@ bool Session::saslProcess(
             log.forcedLog(log4cplus::DEBUG_LOG_LEVEL,
                     LOG4CPLUS_STRING_TO_TSTRING(os.str()));
         }
+
+        p_loggedIn = true;
     }
     else if (result != SASL_CONTINUE) {
         const char* str;
@@ -384,6 +392,12 @@ int Session::sasl_getopt(void *context, const char* /*plugin_name*/,
 bool Session::eof() const
 {
     return p_eof;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+bool Session::loggedIn() const
+{
+    return conn and p_loggedIn;
 }
 
 /////////////////////////////////////////////////////////////////////////////

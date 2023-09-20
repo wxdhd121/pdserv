@@ -318,9 +318,12 @@ void Main::stopServers()
 }
 
 /////////////////////////////////////////////////////////////////////////////
-int Main::setValue(const ProcessParameter* p, const Session* /*session*/,
+int Main::setValue(const ProcessParameter* p, const Session* session,
         const char* buf, size_t offset, size_t count)
 {
+    if (!(m_write or session->loggedIn()))
+        return -EACCES;
+
     // Ask the implementation to change value.
     const char* data;
     const struct timespec* time;
@@ -1144,16 +1147,10 @@ void Main::initTlsSessionData(gnutls_session_t session) const
 /////////////////////////////////////////////////////////////////////////////
 void Main::setupAccessControl(const Config& config)
 {
-    Config flags = config["flags"];
+    const std::string guest = config["guest"].toString();
 
-    m_loginMandatory = false;
-
-    for (size_t i = 0; flags[i]; ++i) {
-        std::string flag = flags[i].toString();
-
-        if (flag == "mandatory")
-            m_loginMandatory = true;
-    }
+    m_loginMandatory = guest == "deny";
+    m_write = guest.empty() or guest == "write";
 }
 
 /////////////////////////////////////////////////////////////////////////////
