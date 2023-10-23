@@ -56,6 +56,7 @@ class Session: public std::streambuf {
         const Main * const main;
 
         bool eof() const;
+        bool loggedIn() const;
 
 #ifdef GNUTLS_FOUND
         static int gnutls_verify_client(gnutls_session_t);
@@ -78,6 +79,7 @@ class Session: public std::streambuf {
 
     private:
         bool p_eof;
+        bool p_loggedIn;
 
         int flush(bool partial);
 

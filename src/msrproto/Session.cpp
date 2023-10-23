@@ -252,7 +252,9 @@ void Session::run()
     sendGreeting();
     XmlParser parser(getReceiveBufSize());
 
-    while (server->active()) {
+    p_running = true;
+
+    while (server->active() and p_running) {
         if (!xmlstream.good()) {
             LOG4CPLUS_FATAL_STR(server->log,
                     LOG4CPLUS_TEXT("Error occurred in output stream"));
@@ -444,7 +446,11 @@ void Session::processCommand(const XmlParser* parser)
                     LOG4CPLUS_C_STR_TO_TSTRING(cmds[idx].name));
 
             // Call the method
-            (this->*cmds[idx].func)(parser);
+            if (loggedIn() or cmds[idx].func == &Session::authenticate
+                or !main->loginMandatory())
+                (this->*cmds[idx].func)(parser);
+            else
+                p_running = false;
 
             // Finished
             return;
@@ -735,6 +741,7 @@ void Session::writeParameter(const XmlParser* parser)
 {
     if (!writeAccess) {
         XmlElement warn(createElement("warn"));
+        XmlElement::Attribute(warn, "command") << "write_parameter";
         XmlElement::Attribute(warn, "text") << "No write access";
         return;
     }
@@ -774,6 +781,10 @@ void Session::writeParameter(const XmlParser* parser)
         return;
 
     if (errnum) {
+        XmlElement warn(createElement("warn"));
+        XmlElement::Attribute(warn, "command") << "write_parameter";
+        XmlElement::Attribute(warn, "text") << strerror(-errnum);
+
         // If an error occurred, tell this client to reread the value
         char buf[p->memSize];
         struct timespec time;
@@ -971,6 +982,9 @@ void Session::authenticate(const XmlParser* parser)
     }
     else if (logout) {
         saslDispose();
+
+        if (main->loginMandatory())
+            p_running = false;
     }
     else {
         const char *mechs = saslMechanisms();
