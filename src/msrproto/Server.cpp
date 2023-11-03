@@ -368,6 +368,8 @@ void Server::final()
 /////////////////////////////////////////////////////////////////////////////
 void Server::run()
 {
+    if (!active())
+        return;
 #ifdef GNUTLS_FOUND
     const auto servers = secure_server
             ? std::vector<net::TCPSocket *> {server.get(), secure_server.get()}
