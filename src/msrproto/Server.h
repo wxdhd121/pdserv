@@ -88,6 +88,7 @@ class Server: public pthread::Thread {
 
         const PdServ::Main * const main;
         log4cplus::Logger log;
+        const log4cplus::Logger broadcastLog;
         bool active() const { return state_ == Running; }
 
         typedef std::vector<const Channel*> Channels;
