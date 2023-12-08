@@ -1,15 +1,16 @@
 /*****************************************************************************
  *
- * $Id$
+ * Copyright (C) 2017-2018 Richard Hacker <lerichi at gmx dot net>
+ *                    2023 Florian Pose <fp@igh.de>
  *
- * vim: tw=78
+ * License: LGPLv3
  *
  * This is a very simple single tasking example.
  *
- * Copyright (C) 2017,2018 Richard Hacker <lerichi at gmx dot net>
- * License: LGPLv3
+ * This example serves as demonstration data source for different other
+ * EtherLab software packages, that rely on the signal/parameter structure.
  *
- * It demonstrates:
+ * The example demonstrates:
  *  - signals
  *  - sub-rated signals (signal that is calculated every N-th cycle)
  *  - parameters
@@ -18,23 +19,25 @@
  * In the cyclic calculation, an oscillator producing a sine and cosine
  * signal with variable amplitude and frequency is calculated.
  *
- * With a decimation of 10 (subrating), a saw tooth signal is also produced
+ * With a decimation of 10 (subrating), a saw tooth signal is also produced.
  *
  ****************************************************************************/
 
+#define _GNU_SOURCE     // for pthread_setname_np()
+                        //
 #include <pdserv.h>     // obviously!
 
-#include <stdio.h>
-#include <stdint.h>
 #include <errno.h>
 #include <getopt.h>     // getopt()
-#include <unistd.h>     // getopt()
-#include <string.h>     // memset(), strcmp(), strerror()
-#include <time.h>       // clock_gettime(), clock_nanosleep()
-#include <sys/mman.h>   // mlockall()
-#include <sched.h>      // sched_setscheduler()
-#include <stdlib.h>     // strtoul(), exit()
 #include <pthread.h>    // pthread_mutex_lock(), pthread_mutex_unlock()
+#include <sched.h>      // sched_setscheduler()
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>     // strtoul(), exit()
+#include <string.h>     // memset(), strcmp(), strerror()
+#include <sys/mman.h>   // mlockall()
+#include <time.h>       // clock_gettime(), clock_nanosleep()
+#include <unistd.h>     // getopt()
 
 /****************************************************************************/
 
@@ -43,6 +46,7 @@
                                    */
 
 #define NSEC_PER_SEC (1000000000)
+
 #define DIFF_NS(A, B) (((long long) (B).tv_sec - (A).tv_sec) * NSEC_PER_SEC \
         + (B).tv_nsec - (A).tv_nsec)
 
@@ -50,10 +54,40 @@
 
 /* Command-line option variables.  */
 
-int priority = -1;      /**< Task priority, -1 means RT (maximum). */
-int daemonize = 0;      /**< Become a daemon. */
-unsigned int duration_ns = 0;
+#define RT_PRIO (80)
+int priority = -1; /**< Task priority. -1 means use default settings. */
 const char *config = 0;
+
+/****************************************************************************/
+
+struct pdserv* pdserv = 0;
+struct pdtask* pdtask = 0;
+struct pdevent* event = 0;
+
+unsigned int tsample_ns = (uint64_t) 0.01e9; // 10ms
+pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
+
+// Variables for real time task: sin/cos oscillator and saw tooth generator
+
+// Parameters:
+double omega = 1.2;
+char enable = 1;
+char reset = 0;
+double omega_limit = 5.0;
+#define AMP_INIT (10.0)
+double amplitude_set = AMP_INIT;
+double ampl_limit = 20.0;
+unsigned int event_state[5] = {0, 0, 0, 0, 0};
+
+// Signals:
+double sine = 0.0, cosine = AMP_INIT;
+double amplitude;
+double ampl_modulation;
+double derivative[2];
+uint8_t counter;
+int decimation_counter = 1;
+size_t matrix_dim[] = {2, 3};
+double matrix[2][3] = {{0, 1, 2}, {3, 4, 5}}; // two rows, three columns
 
 /***************************************************************************
  * Support functions
@@ -74,6 +108,8 @@ struct timespec* timer_add(struct timespec *t, unsigned int dt_ns)
     return t;
 }
 
+/****************************************************************************/
+
 /** Return the current system time.
  *
  * This is a callback needed by pdserv.
@@ -83,14 +119,7 @@ int gettime(struct timespec *time)
     return clock_gettime(CLOCK_REALTIME, time);
 }
 
-/** Cause a stack fault before entering cyclic operation.
- */
-void stack_prefault(void)
-{
-    unsigned char dummy[MAX_SAFE_STACK];
-
-    memset(dummy, 0, MAX_SAFE_STACK);
-}
+/****************************************************************************/
 
 /** Output the usage.
  */
@@ -100,12 +129,13 @@ void usage(FILE *f, const char *base_name)
             "Usage: %s [OPTIONS]\n"
             "PdServ library version: %s\n"
             "Options:\n"
-            "  --duration       -d secs    Set duration <float>\n"
-            "  --config         -c conffile Set configuration file\n"
-            "  --priority       -p <PRIO>  Set task priority. Default: RT.\n"
-            "  --help           -h         Show this help.\n",
+            "  --config    -c conffile  Set configuration file\n"
+            "  --priority  -p <PRIO>    Set task priority. Default: non-RT.\n"
+            "  --help      -h           Show this help.\n",
             base_name, pdserv_full_version);
 }
+
+/****************************************************************************/
 
 /** Get the command-line options.
  */
@@ -115,7 +145,6 @@ void get_options(int argc, char **argv)
 
     static struct option longOptions[] = {
         //name,           has_arg,           flag, val
-        {"duration",      required_argument, NULL, 'd'},
         {"config",        required_argument, NULL, 'c'},
         {"priority",      required_argument, NULL, 'p'},
         {"help",          no_argument,       NULL, 'h'},
@@ -128,7 +157,7 @@ void get_options(int argc, char **argv)
         switch (c) {
             case 'p':
                 if (!strcmp(optarg, "RT")) {
-                    priority = -1;
+                    priority = RT_PRIO;
                 } else {
                     char *end;
                     priority = strtoul(optarg, &end, 10);
@@ -137,10 +166,6 @@ void get_options(int argc, char **argv)
                         exit(1);
                     }
                 }
-                break;
-
-            case 'd':
-                duration_ns = atof(optarg) * NSEC_PER_SEC;
                 break;
 
             case 'c':
@@ -170,6 +195,8 @@ void get_options(int argc, char **argv)
     }
 }
 
+/****************************************************************************/
+
 /* Callback to test the limit of a parameter to be set */
 int limit_test(const struct pdvariable* param,
         void *dst, const void* src, size_t len,
@@ -189,6 +216,8 @@ int limit_test(const struct pdvariable* param,
     return 0;
 }
 
+/****************************************************************************/
+
 /* Callback used to protect signals and parameters */
 void lock_fn(int lock, void* priv_data)
 {
@@ -198,61 +227,29 @@ void lock_fn(int lock, void* priv_data)
         pthread_mutex_unlock(priv_data);
 }
 
-/****************************************************************************
- * Main function 
- ****************************************************************************/
-int main(int argc, char **argv)
+/****************************************************************************/
+
+int init_pdserv()
 {
-    struct pdserv* pdserv;
-    struct pdtask* pdtask;
-    struct pdevent* event;
     struct pdvariable* var;
-    unsigned int tsample_ns = (uint64_t)(0.01e9);   // 10ms
-    const char* err = NULL;
-    int running = 1;
-    pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
-    double exec_time, cycle_time;
-    unsigned int overruns = 0;
-    struct timespec monotonic_time, world_time;
-    struct timespec start_time, stop_time = {0,0}, end_time, last_start_time;
-
-    // Variables for real time task: sin/cos oscillator and saw tooth generator
-    // Parameters:
-    double omega = 1.2;
-    char enable = 1;
-    char reset = 0;
-    double omega_limit = 5.0;
-    double amplitude_set = 10.0;
-    double ampl_limit = 20.0;
-    unsigned int event_state[5] = {0,0,0,0,0};
-    // Signals:
-    double sin = 0.0, cos = amplitude_set;
-    double amplitude;
-    double ampl_modulation;
-    double derivative[2];
-    uint8_t counter;
-    int decimation_counter = 1;
-    size_t matrix_dim[] = {2, 3};
-    double matrix[2][3] = {{0, 1, 2}, {3, 4, 5}}; // two rows, three columns
-
-    get_options(argc, argv);
-
-    /////////////////////// setup pdserv //////////////////////////////
 
     /* Create a pdserv instance */
-    if (!(pdserv = pdserv_create("PdServ Test", "1.234", gettime))) {
-        err = "Failed to init pdserv.";
-        goto out;
+    if (!(pdserv = pdserv_create("PdServ Example", "1.234", gettime))) {
+        fprintf(stderr, "Failed to init pdserv.");
+        return -1;
     }
-
-    if (config)
-        pdserv_config_file(pdserv, config);
 
     /* Create a task */
-    if (!(pdtask = pdserv_create_task(pdserv, 1.0e-9*tsample_ns, NULL))) {
-        err = "Failed to create task.";
-        goto out;
+    if (!(pdtask = pdserv_create_task(pdserv, 1.0e-9 * tsample_ns, NULL))) {
+        fprintf(stderr, "Failed to create task.");
+        return -1; /* failed to create a task. */
     }
+
+    /* Apply configuration file */
+    if (config) {
+        pdserv_config_file(pdserv, config);
+    }
+
 
     /* Pass lock callbacks to use */
     pdserv_set_signal_readlock_cb(pdtask, lock_fn, &mutex);
@@ -277,9 +274,9 @@ int main(int argc, char **argv)
 
     /* Register signals */
     pdserv_signal(pdtask, 1, "/osc/cos",
-            pd_double_T, &cos, 1, 0);
+            pd_double_T, &cosine, 1, 0);
     pdserv_signal(pdtask, 1, "/osc/sin",
-            pd_double_T, &sin, 1, 0);
+            pd_double_T, &sine, 1, 0);
     pdserv_signal(pdtask, 1, "/osc/amplitude",
             pd_double_T, &amplitude, 1, 0);
     pdserv_signal(pdtask, 1, "/osc/amplitude/Modulation",
@@ -318,51 +315,29 @@ int main(int argc, char **argv)
      */
     int ret = pdserv_prepare(pdserv);
     if (ret) {
-        err = "Failed to prepare pdserv.";
-        goto out;
+        fprintf(stderr, "Failed to prepare PdServ.\n");
+        return -1;
     }
 
-    ///////////////////// setup real time task /////////////////////////
+    return 0;
+}
 
-    // Only _after_ pdserv_prepare() was called, the real time setup, like
-    // locking memory, prefaulting the stack, setting scheduler and priority,
-    // etc, is done. This is important, otherwise the real time setup will
-    // leak into non-real time tasks which is not a good idea.
+/****************************************************************************/
 
-    /* Lock all memory forever - prevents it from being swapped out. */
-    if (mlockall(MCL_CURRENT | MCL_FUTURE))
-        fprintf(stderr, "mlockall() failed: %s\n", strerror(errno));
+void *cyclic_task(void *)
+{
+    double exec_time, cycle_time;
+    unsigned int overruns = 0;
+    struct timespec monotonic_time, world_time;
+    struct timespec start_time, end_time, last_start_time;
 
-    /* Provoke the first stack fault before cyclic operation. */
-    stack_prefault();
-
-    /* Set task priority and scheduler. */
-    {
-        struct sched_param param = {
-            .sched_priority = (priority == -1
-                    ? sched_get_priority_max(SCHED_FIFO)
-                    : priority),
-        };
-
-        if (sched_setscheduler(0, SCHED_FIFO, &param) == -1) {
-            fprintf(stderr,
-                    "Setting SCHED_FIFO with priority %i failed: %s\n",
-                    param.sched_priority, strerror(errno));
-
-            /* Reset priority, so that sub-threads start */
-            priority = -1;
-        }
-    }
-
-    ///////////////////// cyclic task //////////////////////////////////
+    fprintf(stderr, "Starting cyclic thread with a period of %u µs.\n",
+            tsample_ns / 1000);
 
     clock_gettime(CLOCK_MONOTONIC, &monotonic_time);
     last_start_time = monotonic_time;
-    if (duration_ns) {
-        stop_time = last_start_time;
-        timer_add(&stop_time, duration_ns);
-    }
-    while (running && (!duration_ns || DIFF_NS(last_start_time, stop_time) > 0)) {
+
+    while (1) {
         clock_gettime(CLOCK_MONOTONIC, &start_time);
         clock_gettime(CLOCK_REALTIME, &world_time);
 
@@ -371,33 +346,34 @@ int main(int argc, char **argv)
 
         /* Calculation sin/cos oscillator at base rate */
         if (reset) {
-            cos = amplitude_set;
-            sin = 0.0;
+            cosine = amplitude_set;
+            sine = 0.0;
         }
         else if (enable) {
             // Calculate amplitude
-            amplitude = cos*cos + sin*sin;
+            amplitude = cosine * cosine + sine * sine;
 
             // Amplitude error, limiting upper value (for very small
             // amplitudes)
-            ampl_modulation = 1.0/3.1415
-                * (amplitude/amplitude_set/amplitude_set - 1);
-            if (ampl_modulation > 1.0)
+            ampl_modulation = 1.0 / 3.1415
+                * (amplitude / amplitude_set / amplitude_set - 1);
+            if (ampl_modulation > 1.0) {
                 ampl_modulation = 1.0;
+            }
 
             // Calculate derivatives
-            derivative[0] = -omega*sin - ampl_modulation*cos;
-            derivative[1] =  omega*cos - ampl_modulation*sin;
+            derivative[0] = -omega * sine - ampl_modulation * cosine;
+            derivative[1] = omega * cosine - ampl_modulation * sine;
 
             // Integrate
-            cos += 1.0e-9*tsample_ns*derivative[0];
-            sin += 1.0e-9*tsample_ns*derivative[1];
+            cosine += 1.0e-9 * tsample_ns * derivative[0];
+            sine += 1.0e-9 * tsample_ns * derivative[1];
 
             // Check amplitude
-            if (cos >  ampl_limit) cos =  ampl_limit;
-            if (cos < -ampl_limit) cos = -ampl_limit;
-            if (sin >  ampl_limit) sin =  ampl_limit;
-            if (sin < -ampl_limit) sin = -ampl_limit;
+            if (cosine >  ampl_limit) cosine =  ampl_limit;
+            if (cosine < -ampl_limit) cosine = -ampl_limit;
+            if (sine >  ampl_limit) sine =  ampl_limit;
+            if (sine < -ampl_limit) sine = -ampl_limit;
         }
 
         /* Sub-rating task for saw tooth */
@@ -417,7 +393,7 @@ int main(int argc, char **argv)
 
         /* Calculate timing statistics */
         cycle_time = 1.0e-9 * DIFF_NS(last_start_time, start_time);
-        exec_time  = 1.0e-9 * DIFF_NS(last_start_time, end_time);
+        exec_time = 1.0e-9 * DIFF_NS(last_start_time, end_time);
         last_start_time = start_time;
         pdserv_update_statistics(pdtask, exec_time, cycle_time, overruns);
 
@@ -431,19 +407,104 @@ int main(int argc, char **argv)
         clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &monotonic_time, 0);
     }
 
-    ///////////////////// clean up /////////////////////////////////////
+    return NULL;
+}
 
-    /* Clean up */
+/****************************************************************************
+ * Main function
+ ****************************************************************************/
+
+int main(int argc, char **argv)
+{
+    pthread_attr_t attr;
+    pthread_t thread;
+    int ret = 0;
+
+    get_options(argc, argv);
+
+    ret = init_pdserv();
+    if (ret) {
+        fprintf(stderr, "Failed to init PdServ.\n");
+        goto out;
+    }
+
+    ///////////////////// setup real time task /////////////////////////
+
+    // Only _after_ pdserv_prepare() was called, the real time setup, like
+    // locking memory, prefaulting the stack, setting scheduler and priority,
+    // etc, is done. This is important, otherwise the real time setup will
+    // leak into non-real time tasks which is not a good idea.
+
+    /* Lock memory */
+    ret = mlockall(MCL_CURRENT | MCL_FUTURE);
+    if (ret) {
+        fprintf(stderr, "mlockall() failed: %m\n");
+    }
+
+    /* Initialize pthread attributes (default values) */
+    ret = pthread_attr_init(&attr);
+    if (ret) {
+        fprintf(stderr, "init pthread attributes failed\n");
+        goto out_pdserv;
+    }
+
+    /* Set a specific stack size  */
+    ret = pthread_attr_setstacksize(&attr,
+            PTHREAD_STACK_MIN + MAX_SAFE_STACK);
+    if (ret) {
+        fprintf(stderr, "pthread setstacksize failed\n");
+        goto out_pdserv;
+    }
+
+    if (priority > -1) {
+        /* Set scheduler policy and priority of pthread */
+        ret = pthread_attr_setschedpolicy(&attr, SCHED_FIFO);
+        if (ret) {
+            fprintf(stderr, "pthread setschedpolicy failed\n");
+            goto out_pdserv;
+        }
+
+        struct sched_param param;
+        param.sched_priority = priority;
+        ret = pthread_attr_setschedparam(&attr, &param);
+        if (ret) {
+            fprintf(stderr, "pthread setschedparam failed\n");
+            goto out_pdserv;
+        }
+
+        /* Use scheduling parameters of attr */
+        ret = pthread_attr_setinheritsched(&attr, PTHREAD_EXPLICIT_SCHED);
+        if (ret) {
+            fprintf(stderr, "pthread setinheritsched failed\n");
+            goto out_pdserv;
+        }
+    }
+
+    /* Create a pthread with specified attributes */
+    ret = pthread_create(&thread, &attr, cyclic_task, NULL);
+    if (ret) {
+        fprintf(stderr, "pthread create failed: %s\n", strerror(ret));
+        goto out_pdserv;
+    }
+
+    /* Name the thread */
+    ret = pthread_setname_np(thread, "pdserv-rt");
+    if (ret) {
+        fprintf(stderr, "Failed to set thread name: %s\n", strerror(ret));
+    }
+
+    /* Join the thread and wait until it is done */
+    ret = pthread_join(thread, NULL);
+    if (ret) {
+        fprintf(stderr, "Join pthread failed: %m\n");
+    }
+
+out_pdserv:
     pdserv_exit(pdserv);
 
-    pthread_mutex_destroy(&mutex);
-
 out:
-    if (err) {
-        fprintf(stderr, "Fatal error: %s\n", err);
-        return 1;
-    }
-    return 0;
+    pthread_mutex_destroy(&mutex);
+    return ret;
 }
 
 /****************************************************************************/
