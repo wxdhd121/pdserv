@@ -1,8 +1,7 @@
 ##############################################################################
 #
-#  $Id$
-#
 #  Copyright 2019 Richard Hacker (lerichi at gmx dot net)
+#            2023 Florian Pose <fp@igh.de>
 #
 #  This file is part of the pdserv library.
 #
@@ -28,8 +27,13 @@ INCLUDE_DIRECTORIES(
 
 LINK_DIRECTORIES(${pdserv_BINARY_DIR}/src)
 
+SET(THREADS_PREFER_PTHREAD_FLAG ON)
+FIND_PACKAGE(Threads REQUIRED)
+
 ADD_EXECUTABLE(pdserv-example-st example-st.c)
-TARGET_LINK_LIBRARIES(pdserv-example-st ${PROJECT_NAME})
+
+TARGET_LINK_LIBRARIES(pdserv-example-st
+    PRIVATE ${PROJECT_NAME} Threads::Threads)
 
 INSTALL (TARGETS pdserv-example-st
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
