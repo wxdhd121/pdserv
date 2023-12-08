@@ -341,7 +341,7 @@ int init_pdserv()
 
 /****************************************************************************/
 
-void *cyclic_task(void *)
+void *cyclic_task(__attribute__((unused)) void *data)
 {
     double exec_time, cycle_time;
     unsigned int overruns = 0;
