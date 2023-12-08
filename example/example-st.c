@@ -29,6 +29,7 @@
 
 #include <errno.h>
 #include <getopt.h>     // getopt()
+#include <limits.h>     // PTHREAD_STACK_MIN
 #include <pthread.h>    // pthread_mutex_lock(), pthread_mutex_unlock()
 #include <sched.h>      // sched_setscheduler()
 #include <stdint.h>
