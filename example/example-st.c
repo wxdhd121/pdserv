@@ -64,7 +64,7 @@ struct pdserv* pdserv = 0;
 struct pdtask* pdtask = 0;
 struct pdevent* event = 0;
 
-unsigned int tsample_ns = (uint64_t) 0.01e9; // 10ms
+unsigned int tsample_ns = 0.01e9; // 10ms
 pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
 
 // Variables for real time task: sin/cos oscillator and saw tooth generator
@@ -129,9 +129,12 @@ void usage(FILE *f, const char *base_name)
             "Usage: %s [OPTIONS]\n"
             "PdServ library version: %s\n"
             "Options:\n"
-            "  --config    -c conffile  Set configuration file\n"
-            "  --priority  -p <PRIO>    Set task priority. Default: non-RT.\n"
-            "  --help      -h           Show this help.\n",
+            "  --config      -c conffile  Set configuration file\n"
+            "  --priority    -p <PRIO>    Set task priority.\n"
+            "                             Default is non-realtime.\n"
+            "  --cycle-time  -t <PERIOD>  Cycle time in µs.\n"
+            "                             Default is 10000 (10 ms).\n"
+            "  --help        -h           Show this help.\n",
             base_name, pdserv_full_version);
 }
 
@@ -147,14 +150,19 @@ void get_options(int argc, char **argv)
         //name,           has_arg,           flag, val
         {"config",        required_argument, NULL, 'c'},
         {"priority",      required_argument, NULL, 'p'},
+        {"cycle-time",    required_argument, NULL, 't'},
         {"help",          no_argument,       NULL, 'h'},
         {NULL,            no_argument,       NULL,   0}
     };
 
     do {
-        c = getopt_long(argc, argv, "d:c:p:h", longOptions, NULL);
+        c = getopt_long(argc, argv, "c:p:t:h", longOptions, NULL);
 
         switch (c) {
+            case 'c':
+                config = optarg;
+                break;
+
             case 'p':
                 if (!strcmp(optarg, "RT")) {
                     priority = RT_PRIO;
@@ -168,8 +176,16 @@ void get_options(int argc, char **argv)
                 }
                 break;
 
-            case 'c':
-                config = optarg;
+            case 't':
+                {
+                    char *end;
+                    unsigned long cycle_time_us = strtoul(optarg, &end, 10);
+                    if (!*optarg || *end || cycle_time_us > 1000000) {
+                        fprintf(stderr, "Invalid cycle time: %s\n", optarg);
+                        exit(1);
+                    }
+                    tsample_ns = cycle_time_us * 1000;
+                }
                 break;
 
             case 'h':
