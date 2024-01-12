@@ -1,9 +1,7 @@
 #############################################################################
 #
-#  $Id$
-#
 #  Copyright 2010 - 2016  Richard Hacker (lerichi at gmx dot net)
-#                         Florian Pose <fp@igh-essen.com>
+#                 - 2024  Florian Pose <fp@igh.de>
 #
 #  This file is part of the pdserv library.
 #
@@ -53,19 +51,17 @@
 
 CMAKE_MINIMUM_REQUIRED (VERSION 3.2)
 
-PROJECT (pdserv VERSION 3.2.3 LANGUAGES C CXX)
-SET (CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS TRUE)
-
 #
 # Release Instructions
 #
-# - Update version numbers below
-# - Update ChangeLog
+# - Update semantic version below
 # - Update NEWS file
 # - commit
-# - make dist
-# - add tag release-x.x.x
+# - add tag x.x.x
 #
+PROJECT (pdserv VERSION 3.2.4 LANGUAGES C CXX)
+
+SET (CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS TRUE)
 
 LIST (APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake/Modules/")
 
