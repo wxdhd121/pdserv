@@ -23,6 +23,9 @@ LIBPDSERV_3.2 {
         pdserv_signal_set_read_cb;
         pdserv_update;
         pdserv_update_statistics;
+    local:
+        # hide all C++ related stuff.
+        _Z*;
 };
 
 LIBPDSERV_3.3 {
