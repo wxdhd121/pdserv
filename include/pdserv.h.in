@@ -589,6 +589,17 @@ PDSERV_EXPORT void pdserv_set_comment(
         const char *comment     /**< Variable's comment */
         );
 
+/** Get the path of a registered Parameter or Signal.
+ *
+ * Useful for example in Parameter Update Event Callback.
+ * \see write_parameter_t
+ *
+ * \returns Path of given variable.
+*/
+PDSERV_EXPORT const char *pdserv_get_variable_path(
+        const struct pdvariable *variable /**< Parameter or Signal address */
+        );
+
 /** Finish initialisation
  *
  * This function is called after registering all variables and parameters,

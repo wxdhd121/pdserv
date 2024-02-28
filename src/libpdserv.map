@@ -30,6 +30,7 @@ LIBPDSERV_3.2 {
 
 LIBPDSERV_3.3 {
     global:
+        pdserv_get_variable_path;
         pdserv_version_str;
         pdserv_full_version;
 } LIBPDSERV_3.2;
