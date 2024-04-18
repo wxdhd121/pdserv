@@ -17,6 +17,7 @@ build:
         - cd build
         - cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_TEST=1 ..
         - make -j4
+        - make symbol_version_check
 
     artifacts:
         paths:

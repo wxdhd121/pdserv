@@ -258,7 +258,7 @@ void pdserv_signal_set_read_cb(
         void* priv_data
         )
 {
-    Signal* s = 
+    Signal* s =
         static_cast<Signal*>(reinterpret_cast<PdServ::Variable*>(var));
 
     if (read_cb)
@@ -332,4 +332,10 @@ void pdserv_set_comment(struct pdvariable *var, const char *comment)
 int pdserv_prepare(struct pdserv* pdserv)
 {
     return reinterpret_cast<Main*>(pdserv)->setup();
+}
+
+/////////////////////////////////////////////////////////////////////////////
+const char *pdserv_get_variable_path(const struct pdvariable *var)
+{
+    return reinterpret_cast<const PdServ::Variable*>(var)->path.c_str();
 }
