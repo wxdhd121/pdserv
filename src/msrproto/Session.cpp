@@ -878,6 +878,13 @@ void Session::xsad(const XmlParser* parser)
                     1.0/mainSignal->sampleTime() / blocksize + 0.5);
         }
 
+        if (!event) {
+            // Signals are updated without respect to the decimation given
+            // by the RT application in pdserv_signal()
+            // so we must consider the RT decimation too
+            reduction = reduction * c->signal->decimation;
+        }
+
         subscriptionManager[c->signal->task->index]->subscribe(
                 c, group, reduction, blocksize, base64, precision);
     }
