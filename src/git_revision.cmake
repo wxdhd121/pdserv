@@ -36,7 +36,8 @@
 # In your code, include the file and use the macro
 # which will expand to the commit hash.
 
-execute_process(COMMAND git -C "${SOURCE_DIR}" describe --dirty=+ --always --tags
+execute_process(COMMAND git -C "${SOURCE_DIR}" describe
+    --dirty=+ --always --tags --long
     OUTPUT_VARIABLE GIT_REV_HYPHEN
     RESULT_VARIABLE GIT_STATUS
     ERROR_QUIET
