@@ -41,6 +41,9 @@ TARGET_LINK_LIBRARIES(test1 ${PROJECT_NAME} -lrt)
 ADD_EXECUTABLE(datatype datatype.cpp ../src/DataType.cpp)
 TARGET_LINK_LIBRARIES(datatype ${PROJECT_NAME})
 
+ADD_EXECUTABLE(BinaryProtoServer binaryProto/Server.cpp)
+TARGET_LINK_LIBRARIES(BinaryProtoServer ${PROJECT_NAME})
+
 FIND_PACKAGE (Threads)
 
 ADD_EXECUTABLE(net net.cpp ../src/PThread.cpp ../src/TCP.cpp ../src/Debug.cpp)

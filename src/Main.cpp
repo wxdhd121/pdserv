@@ -68,6 +68,7 @@
 #include "Session.h"
 //#include "etlproto/Server.h"
 #include "msrproto/Server.h"
+#include "binaryproto/Server.h"
 
 #ifndef _GNU_SOURCE
 #    define _GNU_SOURCE
@@ -302,7 +303,15 @@ void Main::startServers()
             LOG4CPLUS_TEXT("Starting servers"));
 
     msrproto   = new   MsrProto::Server(this, config("msr"));
-
+    // Start all BinaryProto instances
+    const Config all_binary_config = config("binaryproto");
+    for(size_t n = 0; ; ++n)
+    {
+        const Config c = all_binary_config[n];
+        if (!c)
+            break;
+        binaryproto_instances.emplace_back(new BinaryProto::Server(this, c));
+    }
 //    EtlProto::Server etlproto(this);
 }
 
@@ -310,6 +319,8 @@ void Main::startServers()
 void Main::stopServers()
 {
     delete msrproto;
+    for(auto & binaryproto : binaryproto_instances)
+        binaryproto.reset();
 
     savePersistent();
 

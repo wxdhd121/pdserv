@@ -27,6 +27,12 @@ IF (NOT ${CMAKE_VERSION} VERSION_LESS "3")
         )
 ENDIF ()
 
+SET (binaryproto_src
+    binaryproto/Server.cpp
+    binaryproto/Session.cpp
+    binaryproto/SubscriptionManager.cpp
+)
+
 SET (msrproto_src
     msrproto/StatSignal.cpp             msrproto/StatSignal.h
     msrproto/Event.cpp                  msrproto/Event.h
@@ -158,6 +164,7 @@ ADD_LIBRARY( ${PROJECT_NAME} SHARED
     lib/Parameter.cpp       lib/Parameter.h
     lib/SessionTaskData.cpp lib/SessionTaskData.h
 
+    ${binaryproto_src}
     ${msrproto_src}
     ${main_src}
     )
