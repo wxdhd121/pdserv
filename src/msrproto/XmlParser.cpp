@@ -146,7 +146,6 @@ XmlParser::operator bool()
                 }
 
                 attribute.clear();
-                starttls = false;
 
                 parseState = FindElementEnd;
 
@@ -169,9 +168,7 @@ XmlParser::operator bool()
                     parseState = FindElementStart;
 
                     if (*parsePos++ == '>') {
-                        if (!starttls)
-                            return true;
-                        parseState = FindTLSEnd;
+                        return true;
                     }
                     break;
                 }
@@ -182,9 +179,7 @@ XmlParser::operator bool()
                     if (*parsePos == '>') {
                         *parsePos++ = '\0';
 
-                        if (!starttls)
-                            return true;
-                        parseState = FindTLSEnd;
+                        return true;
                     }
                     break;
                 }
@@ -207,9 +202,6 @@ XmlParser::operator bool()
                     // be a boolean which evaluates to true
                     attribute.push_back(
                             std::make_pair(argument, (const char*)0));
-
-                    if (argument == name)
-                        starttls = !strncmp(name, "starttls", 8);
 
                     parseState = FindElementEnd;
                     break;
@@ -262,7 +254,7 @@ XmlParser::operator bool()
 
             case FindNameEnd:
                 // At the end of this state, name is terminated with a
-                // closing \0 and starttls is tested for
+                // closing \0
 
                 // Name is any set of characters not in " />"
                 while (!strchr(" />", *parsePos)) {
@@ -270,24 +262,7 @@ XmlParser::operator bool()
                         return false;
                 }
 
-                starttls = !strncmp("starttls", name, parsePos - name);
                 parseState = FindElementEnd;
-
-                break;
-
-            case FindTLSEnd:
-                if (*parsePos == '\r') {
-                    if (parsePos + 1 == inputEnd)
-                        return false;
-                    ++parsePos;
-                }
-
-                parseState = FindElementStart;
-
-                if (*parsePos == '\n') {
-                    ++parsePos;
-                    return true;
-                }
 
                 break;
         }

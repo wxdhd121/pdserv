@@ -37,7 +37,10 @@
 #include <iomanip>      // std::setw(), std::setfill()
 #include <algorithm>    // std::copy()
 #include <iterator>     // std::back_inserter()
+#include <memory>
 #include <set>
+
+#include <pdserv.h>     // pdserv_full_version
 
 #undef USE_GETTEXT
 #ifdef USE_GETTEXT
@@ -52,7 +55,9 @@
 #include <log4cplus/streams.h>
 #include <log4cplus/configurator.h>
 #include <log4cplus/loggingmacros.h>
+#include <log4cplus/version.h>
 
+#include "Exceptions.h"
 #include "Main.h"
 #include "Task.h"
 #include "Signal.h"
@@ -71,6 +76,15 @@
 #ifdef GNUTLS_FOUND
 #include "TLS.h"
 log4cplus::Logger tlsLogger;
+#endif
+
+#if __cplusplus < 201402L
+namespace std {
+    template <typename T, typename... Args>
+    std::unique_ptr<T> make_unique(Args&&... args) {
+        return std::unique_ptr<T>(new T(std::forward<Args>(args)...));
+    }
+}
 #endif
 
 using namespace PdServ;
@@ -148,12 +162,12 @@ Main::Main(const std::string& name, const std::string& version):
     parameterLog(
             log4cplus::Logger::getInstance(LOG4CPLUS_TEXT("parameter"))),
     eventLog(log4cplus::Logger::getInstance(LOG4CPLUS_TEXT("event")))
+#ifdef GNUTLS_FOUND
+    ,
+    tlsSessionDB(&tls_mutex, TLS_DB_SIZE)
+#endif
 {
     msrproto = 0;
-
-#ifdef GNUTLS_FOUND
-    tlsSessionDB = 0;
-#endif
 
 #ifdef USE_GETTEXT
     // for gettext()
@@ -204,6 +218,10 @@ void Main::setupLogging(const std::string& configFile)
             << LOG4CPLUS_TEXT(", Version ")
             << LOG4CPLUS_STRING_TO_TSTRING(version));
 
+    LOG4CPLUS_INFO(log4cplus::Logger::getRoot(),
+            LOG4CPLUS_TEXT("Using PdServ version ")
+            << LOG4CPLUS_STRING_TO_TSTRING(pdserv_full_version));
+
     if (!configFile.empty())
         LOG4CPLUS_INFO(log4cplus::Logger::getRoot(),
                 LOG4CPLUS_TEXT("Using configuration: ")
@@ -231,9 +249,14 @@ void Main::syslogLogging()
     p.setProperty(LOG4CPLUS_TEXT("facility"),LOG4CPLUS_TEXT("local0"));
 
     log4cplus::SharedAppenderPtr appender( new log4cplus::SysLogAppender(p));
+#if LOG4CPLUS_VERSION > LOG4CPLUS_MAKE_VERSION(1,2,0)
+    appender->setLayout(std::make_unique<log4cplus::PatternLayout>(
+            LOG4CPLUS_TEXT("%-5p %c <%x>: %m")));
+#else
     appender->setLayout(
             std::auto_ptr<log4cplus::Layout>(new log4cplus::PatternLayout(
                     LOG4CPLUS_TEXT("%-5p %c <%x>: %m"))));
+#endif
 
     log4cplus::Logger root = log4cplus::Logger::getRoot();
     root.addAppender(appender);
@@ -265,10 +288,10 @@ void Main::startServers()
     log4cplus::Logger logger = log4cplus::Logger::getRoot();
 
 #ifdef GNUTLS_FOUND
-    if (setupTLS(config("tls"), logger)) {
+    if (const int ret = setupTLS(config("tls"), logger)) {
         LOG4CPLUS_FATAL_STR(logger,
                 LOG4CPLUS_TEXT("Fatal TLS error."));
-        return;
+        throw PdServ::Errno(ret);
     }
 #endif
 
@@ -292,9 +315,12 @@ void Main::stopServers()
 }
 
 /////////////////////////////////////////////////////////////////////////////
-int Main::setValue(const ProcessParameter* p, const Session* /*session*/,
+int Main::setValue(const ProcessParameter* p, const Session* session,
         const char* buf, size_t offset, size_t count)
 {
+    if (!(m_write or session->loggedIn()))
+        return -EACCES;
+
     // Ask the implementation to change value.
     const char* data;
     const struct timespec* time;
@@ -762,12 +788,6 @@ void Main::cleanup(const Session* /*session*/) const
 int Main::setupTLS(Config tlsConf, log4cplus::Logger& logger)
 {
     int result;
-
-    // NULL pointers
-    tls = 0;
-    dh_params = 0;
-    priority_cache = 0;
-    blacklist = 0;
     verifyClient = false;
 
     if (!tlsConf)
@@ -776,14 +796,15 @@ int Main::setupTLS(Config tlsConf, log4cplus::Logger& logger)
     LOG4CPLUS_INFO_STR(logger,
             LOG4CPLUS_TEXT("Starting TLS configuration"));
 
-    tlsSessionDB = new TlsSessionDB(&tls_mutex, TLS_DB_SIZE);
-    blacklist = new Blacklist;
 
     // GnuTLS logging facility
     int logLevel = tlsConf["loglevel"].toUInt();
     if (logLevel > 0) {
         gnutls_global_set_log_level(logLevel);
-        gnutls_global_set_log_function(gnutls_log_func);
+        gnutls_global_set_log_function([](int /*prio*/, const char *err) {
+            tlsLogger.forcedLog(
+                    log4cplus::INFO_LOG_LEVEL, LOG4CPLUS_C_STR_TO_TSTRING(err));
+        });
         ::tlsLogger = logger;
     }
 
@@ -799,7 +820,8 @@ int Main::setupTLS(Config tlsConf, log4cplus::Logger& logger)
         return result;
     }
 
-    result = gnutls_dh_params_init (&dh_params); // Allocate memory
+    gnutls_dh_params_t p = nullptr;
+    result = gnutls_dh_params_init(&p);  // Allocate memory
     if (result) {
         LOG4CPLUS_FATAL(logger,
                 LOG4CPLUS_TEXT("gnutls_dh_params_init() failed: ")
@@ -810,6 +832,7 @@ int Main::setupTLS(Config tlsConf, log4cplus::Logger& logger)
                 << LOG4CPLUS_TEXT(")"));
         return result;
     }
+    dh_params.reset(p);
 
     Config dh(tlsConf["dh"]);
     if (dh) {
@@ -836,7 +859,7 @@ int Main::setupTLS(Config tlsConf, log4cplus::Logger& logger)
             params.data = buf;
 
             result = gnutls_dh_params_import_pkcs3(
-                    dh_params, &params, GNUTLS_X509_FMT_PEM);
+                    dh_params.get(), &params, GNUTLS_X509_FMT_PEM);
 
             if (result) {
                 LOG4CPLUS_FATAL(logger,
@@ -862,7 +885,7 @@ int Main::setupTLS(Config tlsConf, log4cplus::Logger& logger)
     }
     else {
         unsigned int bits(tlsConf["dh-bits"].toUInt(1024));
-        result = gnutls_dh_params_generate2 (dh_params, bits);
+        result = gnutls_dh_params_generate2(dh_params.get(), bits);
         if (result) {
             LOG4CPLUS_FATAL(logger,
                     LOG4CPLUS_TEXT("gnutls_dh_params_generate2(")
@@ -887,7 +910,8 @@ int Main::setupTLS(Config tlsConf, log4cplus::Logger& logger)
     // Set priority string
     std::string priority(tlsConf["priority"].toString("NORMAL"));
     const char* errpos = 0;
-    result = gnutls_priority_init (&priority_cache, priority.c_str(), &errpos);
+    gnutls_priority_t prio = nullptr;
+    result = gnutls_priority_init(&prio, priority.c_str(), &errpos);
     if (result) {
         LOG4CPLUS_FATAL(logger,
                 LOG4CPLUS_TEXT("gnutls_priority_init(")
@@ -905,9 +929,11 @@ int Main::setupTLS(Config tlsConf, log4cplus::Logger& logger)
     else {
         LOG4CPLUS_INFO_STR(logger,
                 LOG4CPLUS_TEXT("Successfully initialized priority string"));
+        priority_cache.reset(prio);
     }
 
-    result = gnutls_certificate_allocate_credentials(&tls);
+    gnutls_certificate_credentials_t cc = nullptr;
+    result = gnutls_certificate_allocate_credentials(&cc);
     if (result) {
         LOG4CPLUS_FATAL(logger,
                 LOG4CPLUS_TEXT(
@@ -919,13 +945,14 @@ int Main::setupTLS(Config tlsConf, log4cplus::Logger& logger)
                 << LOG4CPLUS_TEXT(")"));
         return result;
     }
+    tls.reset(cc);
 
-    gnutls_certificate_set_dh_params (tls, dh_params);
+    gnutls_certificate_set_dh_params(tls.get(), dh_params.get());
 
     std::string cert(tlsConf["cert"].toString());
     std::string key(tlsConf["key"].toString());
     result = gnutls_certificate_set_x509_key_file(
-            tls, cert.c_str(), key.c_str(), GNUTLS_X509_FMT_PEM);
+            tls.get(), cert.c_str(), key.c_str(), GNUTLS_X509_FMT_PEM);
     if (result) {
         LOG4CPLUS_FATAL(logger,
                 LOG4CPLUS_TEXT("gnutls_certificate_set_x509_key_file(")
@@ -939,6 +966,7 @@ int Main::setupTLS(Config tlsConf, log4cplus::Logger& logger)
                 << LOG4CPLUS_C_STR_TO_TSTRING(
                     gnutls_strerror_name(result))
                 << LOG4CPLUS_TEXT(")"));
+        tls.reset();
         return result;
     }
     else {
@@ -956,18 +984,6 @@ int Main::setupTLS(Config tlsConf, log4cplus::Logger& logger)
 /////////////////////////////////////////////////////////////////////////////
 void Main::destroyTLS()
 {
-    if (!tlsSessionDB)
-	return;
-
-    delete tlsSessionDB;
-    delete blacklist;
-
-    if (tls)
-        gnutls_certificate_free_credentials (tls);
-    if (dh_params)
-        gnutls_dh_params_deinit (dh_params);
-    if (priority_cache)
-        gnutls_priority_deinit (priority_cache);
     gnutls_global_deinit();
 }
 
@@ -975,13 +991,20 @@ void Main::destroyTLS()
 void Main::loadTrustFile(log4cplus::Logger& logger, const char* cafile)
 {
     int result = gnutls_certificate_set_x509_trust_file(
-            tls, cafile, GNUTLS_X509_FMT_PEM);
-    if (result >= 0) {
+            tls.get(), cafile, GNUTLS_X509_FMT_PEM);
+    if (result > 0) {
         LOG4CPLUS_INFO(logger,
                 LOG4CPLUS_TEXT("Successfully loaded ")
                 << result
                 << LOG4CPLUS_TEXT(" certificates from ")
                 << LOG4CPLUS_C_STR_TO_TSTRING(cafile));
+    }
+    else if (result == 0) {
+        LOG4CPLUS_WARN(logger,
+                LOG4CPLUS_TEXT("gnutls_certificate_set_x509_trust_file(): ")
+                << LOG4CPLUS_STRING_TO_TSTRING(cafile)
+                << LOG4CPLUS_TEXT(" contains no certificate authorities."));
+        throw PdServ::Errno(EINVAL);
     }
     else {
         LOG4CPLUS_WARN(logger,
@@ -993,6 +1016,7 @@ void Main::loadTrustFile(log4cplus::Logger& logger, const char* cafile)
                 << LOG4CPLUS_C_STR_TO_TSTRING(
                     gnutls_strerror_name(result))
                 << LOG4CPLUS_TEXT(")"));
+        throw PdServ::Errno(result);
     }
 }
 
@@ -1011,7 +1035,7 @@ void Main::loadCrlFile(log4cplus::Logger& logger, const char* crlfile)
         if (name) {
             datum_string str(name);
 
-            blacklist->insert(str);
+            blacklist.insert(str);
             LOG4CPLUS_INFO(logger,
                     LOG4CPLUS_TEXT("Added Key ID ")
                     << LOG4CPLUS_STRING_TO_TSTRING(std::string(str))
@@ -1020,13 +1044,20 @@ void Main::loadCrlFile(log4cplus::Logger& logger, const char* crlfile)
     }
     else {
         int result = gnutls_certificate_set_x509_crl_file(
-                tls, crlfile, GNUTLS_X509_FMT_PEM);
-        if (result >= 0) {
+                tls.get(), crlfile, GNUTLS_X509_FMT_PEM);
+        if (result > 0) {
             LOG4CPLUS_INFO(logger,
                     LOG4CPLUS_TEXT("Successfully loaded ")
                     << result
                     << LOG4CPLUS_TEXT(" revoked certificates from ")
                     << LOG4CPLUS_C_STR_TO_TSTRING(crlfile));
+        }
+        else if (result == 0) {
+            LOG4CPLUS_WARN(logger,
+                    LOG4CPLUS_TEXT("gnutls_certificate_set_x509_crl_file(): ")
+                    << LOG4CPLUS_STRING_TO_TSTRING(crlfile)
+                    << LOG4CPLUS_TEXT(" contains no CRL."));
+            throw PdServ::Errno(EINVAL);
         }
         else {
             LOG4CPLUS_WARN(logger,
@@ -1038,6 +1069,7 @@ void Main::loadCrlFile(log4cplus::Logger& logger, const char* crlfile)
                     << LOG4CPLUS_C_STR_TO_TSTRING(
                         gnutls_strerror_name(result))
                     << LOG4CPLUS_TEXT(")"));
+            throw PdServ::Errno(result);
         }
     }
 }
@@ -1070,7 +1102,8 @@ void Main::parseCertConfigItem(log4cplus::Logger& logger, Config config,
         return;
 
     verifyClient = true;
-    gnutls_certificate_set_verify_function(tls, Session::gnutls_verify_client);
+    gnutls_certificate_set_verify_function(
+            tls.get(), Session::gnutls_verify_client);
 
     size_t i = 0;
     while (Config item = config[i++])
@@ -1080,65 +1113,41 @@ void Main::parseCertConfigItem(log4cplus::Logger& logger, Config config,
 /////////////////////////////////////////////////////////////////////////////
 bool Main::tlsReady() const
 {
-    return tls;
+    return static_cast<bool>(tls);
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Main::initTlsSessionData(gnutls_session_t session,
-        const Blacklist** blacklist) const
+void Main::initTlsSessionData(gnutls_session_t session) const
 {
-    gnutls_priority_set(session, priority_cache);
-    gnutls_credentials_set(session, GNUTLS_CRD_CERTIFICATE, tls);
+    gnutls_priority_set(session, priority_cache.get());
+    gnutls_credentials_set(session, GNUTLS_CRD_CERTIFICATE, tls.get());
     if (verifyClient)
         gnutls_certificate_server_set_request(session, GNUTLS_CERT_REQUIRE);
 
-    gnutls_db_set_retrieve_function (session, gnutls_db_retr_func);
-    gnutls_db_set_remove_function (session, gnutls_db_remove_func);
-    gnutls_db_set_store_function (session, gnutls_db_store_func);
-    gnutls_db_set_ptr (session, tlsSessionDB);
-
-    *blacklist = this->blacklist;
+    gnutls_db_set_retrieve_function(session, [](void *ptr, gnutls_datum_t key) {
+        return reinterpret_cast<TlsSessionDB *>(ptr)->retrieve(key);
+    });
+    gnutls_db_set_remove_function(session, [](void *ptr, gnutls_datum_t key) {
+        return reinterpret_cast<TlsSessionDB *>(ptr)->erase(key);
+    });
+    gnutls_db_set_store_function(
+            session, [](void *ptr, gnutls_datum_t key, gnutls_datum_t data) {
+                return reinterpret_cast<TlsSessionDB *>(ptr)->store(key, data);
+            });
+    gnutls_db_set_ptr(session, &tlsSessionDB);
 }
 
 /////////////////////////////////////////////////////////////////////////////
-int Main::gnutls_db_store_func(
-        void *ptr, gnutls_datum_t key, gnutls_datum_t data)
-{
-    return reinterpret_cast<TlsSessionDB*>(ptr)->store(key, data);
-}
 
-/////////////////////////////////////////////////////////////////////////////
-int Main::gnutls_db_remove_func(void *ptr, gnutls_datum_t key)
-{
-    return reinterpret_cast<TlsSessionDB*>(ptr)->erase(key);
-}
-
-/////////////////////////////////////////////////////////////////////////////
-gnutls_datum_t Main::gnutls_db_retr_func(void *ptr, gnutls_datum_t key)
-{
-    return reinterpret_cast<TlsSessionDB*>(ptr)->retrieve(key);
-}
-
-void Main::gnutls_log_func(int /*prio*/, const char* err)
-{
-    tlsLogger.forcedLog(log4cplus::INFO_LOG_LEVEL,
-            LOG4CPLUS_C_STR_TO_TSTRING(err));
-}
 #endif
 
 /////////////////////////////////////////////////////////////////////////////
 void Main::setupAccessControl(const Config& config)
 {
-    Config flags = config["flags"];
+    const std::string guest = config["guest"].toString();
 
-    m_loginMandatory = false;
-
-    for (size_t i = 0; flags[i]; ++i) {
-        std::string flag = flags[i].toString();
-
-        if (flag == "mandatory")
-            m_loginMandatory = true;
-    }
+    m_loginMandatory = guest == "deny";
+    m_write = guest.empty() or guest == "write";
 }
 
 /////////////////////////////////////////////////////////////////////////////

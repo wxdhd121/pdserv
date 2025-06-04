@@ -25,6 +25,7 @@
 #define PTHREAD_H
 
 #include <pthread.h>
+#include <stdexcept>
 
 namespace pthread {
 
@@ -143,15 +144,22 @@ namespace pthread {
     //////////////////////////////////////////////////////////////////////
     class Thread {
         public:
+            // throw this to cancel a Thread from within
+            struct CancelThread : std::exception
+            {};
+
             Thread();
             virtual ~Thread();
 
+            void set_priority(int);
             int start();
             int detach();
             void terminate() noexcept;
             void *join() noexcept;
 
             static void sleep(int msec);
+
+            static constexpr int priority_unset_value = -1;
 
         protected:
             virtual void initial() {};
@@ -163,6 +171,7 @@ namespace pthread {
 
             pthread_attr_t attr;
             pthread_t id;
+            int rt_priority = priority_unset_value;
             bool was_started = false;
     };
 }

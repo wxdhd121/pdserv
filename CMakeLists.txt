@@ -1,9 +1,7 @@
 #############################################################################
 #
-#  $Id$
-#
 #  Copyright 2010 - 2016  Richard Hacker (lerichi at gmx dot net)
-#                         Florian Pose <fp@igh-essen.com>
+#                 - 2024  Florian Pose <fp@igh.de>
 #
 #  This file is part of the pdserv library.
 #
@@ -32,14 +30,11 @@
 #       -DCMAKE_INSTALL_INCLUDEDIR=<${CMAKE_INSTALL_PREFIX}/include>
 #       -DCMAKE_INSTALL_BINDIR=<${CMAKE_INSTALL_PREFIX}/bin>
 #       -DCMAKE_INSTALL_LIBDIR=<${CMAKE_INSTALL_PREFIX}/lib>
+#       -DPAM_SERVICE_DIR=<unset> # optional, for installing SASL pam service
 #
 #       -DENABLE_EXAMPLE=<0>      # Compile examples
+#       -DENABLE_DOC=<1>          # Enable documentattion if Doxygen is found
 #
-#  When a mercurial directory is detected, the library name will be set
-#  to the repository ID. This prevents incompatabilites during development
-#  and/or intermediate versions. To disable this, set
-#       -DUSESOVERSION=1
-#  
 #  For debugging, use
 #
 #       -DCMAKE_BUILD_TYPE=Debug|Release|RelWithDebInfo|MinSizeRel
@@ -47,23 +42,26 @@
 #       -DENABLE_TEST=1         # Compile tests (Requires
 #                               #     -DCMAKE_BUILD_TYPE=Debug)
 #
+#  The git commit hash is included in the library and updated on every `make`
+#  invocation. To supply your own hash, use
+#
+#       -DVERSION_HASH=3.2.3.10.gc0ffee+
+#
 ##############################################################################
 
 CMAKE_MINIMUM_REQUIRED (VERSION 3.2)
 
-PROJECT (pdserv VERSION 3.2.3 LANGUAGES C CXX)
-SET (CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS TRUE)
-
 #
 # Release Instructions
 #
-# - Update version numbers below
-# - Update ChangeLog (hg log --branch <branch> --style=changelog > ChangeLog)
+# - Update semantic version below
 # - Update NEWS file
 # - commit
-# - make dist
-# - add tag release-x.x.x
+# - add tag x.x.x
 #
+PROJECT (pdserv VERSION 3.3.1 LANGUAGES C CXX)
+
+SET (CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS TRUE)
 
 LIST (APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake/Modules/")
 
@@ -77,12 +75,6 @@ ENABLE_TESTING()
 # Set up pthreads
 SET (CMAKE_THREAD_PREFER_PTHREAD TRUE)
 FIND_PACKAGE (Threads REQUIRED)
-
-# Search for mercurial, used to add ID information to the library
-FIND_PACKAGE (Mercurial)
-IF (MERCURIAL_FOUND AND EXISTS "${CMAKE_SOURCE_DIR}/.hg")
-    MERCURIAL_HG_INFO (${PROJECT_SOURCE_DIR} Package)
-ENDIF ()
 
 # Require CommonC++
 FIND_PACKAGE (Log4cplus REQUIRED)
@@ -100,10 +92,12 @@ IF (CMAKE_CXX_COMPILER_ID STREQUAL "GNU"
         AND NOT ${CMAKE_VERSION} VERSION_LESS "3")
     ADD_COMPILE_OPTIONS (-Wall -Wextra)
 ENDIF ()
-    
+
 ADD_SUBDIRECTORY (src)
 FIND_PACKAGE (Doxygen)
-IF (DOXYGEN_FOUND)
+
+OPTION (ENABLE_DOC "Generate documentation" ON)
+IF (DOXYGEN_FOUND AND ENABLE_DOC)
     ADD_SUBDIRECTORY (doc)
 ENDIF()
 
@@ -126,8 +120,6 @@ if (DEBUG)
     string(LENGTH "${PROJECT_SOURCE_DIR}/src/" SRC_PATH_LENGTH)
 endif (DEBUG)
 
-OPTION ( USESOVERSION "Set soversion to MAJOR.MINOR" OFF )
-
 CONFIGURE_FILE (
     "${PROJECT_SOURCE_DIR}/config.h.in"
     "${PROJECT_BINARY_DIR}/config.h"
@@ -146,6 +138,12 @@ set (CONFFILE pdserv.conf)
 IF (NOT EXISTS ${CMAKE_INSTALL_FULL_SYSCONFDIR}/${CONFFILE})
     INSTALL (FILES "${CMAKE_CURRENT_SOURCE_DIR}/${CONFFILE}"
         DESTINATION "${CMAKE_INSTALL_FULL_SYSCONFDIR}"
+        )
+ENDIF ()
+
+IF (PAM_SERVICE_DIR)
+    INSTALL (FILES "${CMAKE_CURRENT_SOURCE_DIR}/pam/pdserv"
+        DESTINATION "${PAM_SERVICE_DIR}"
         )
 ENDIF ()
 

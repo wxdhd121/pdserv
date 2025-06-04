@@ -63,8 +63,6 @@ class XmlParser {
         const char* bufEnd;
         char* buf;
 
-        bool starttls;
-
         char* parsePos;        // Current parsing position
         char* inputEnd;        // End of input data
         const char* name;      // pointer to '<' in the element
@@ -75,7 +73,7 @@ class XmlParser {
         enum ParseState {
             FindElementStart, FindNameEnd,
             FindArgumentName, FindQuotedArgumentValue, FindArgumentValue,
-            FindElementEnd, FindTLSEnd
+            FindElementEnd,
         };
         ParseState parseState, escapeState;
 

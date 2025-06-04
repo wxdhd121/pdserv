@@ -1,9 +1,7 @@
-
 /*****************************************************************************
  *
- *  $Id$
- *
  *  Copyright 2010 Richard Hacker (lerichi at gmx dot net)
+ *            2023 Florian Pose <fp@igh.de>
  *
  *  This file is part of the pdserv library.
  *
@@ -45,6 +43,7 @@
 #include "Event.h"
 #include "Pointer.h"
 #include "ShmemDataStructures.h"
+#include "../Exceptions.h"
 #include "../Session.h"
 #include "../Config.h"
 #include "../Database.h"
@@ -248,8 +247,8 @@ int Main::setup()
     try {
         startServers();
     }
-    catch (std::runtime_error const &) {
-        rv = -EADDRINUSE;
+    catch (PdServ::Errno const & err) {
+        rv = -err.getErrno();
     }
 
     if (::write(nrtFeedbackPipe, &rv, sizeof(rv)) != sizeof(rv)) {
@@ -359,7 +358,7 @@ int Main::readConfiguration()
     if (!configFile.empty()) {
         err = m_config.load(configFile.c_str());
         if (err)
-            std::cout
+            std::cerr
                 << "Error loading configuration file "
                 << configFile << " specified on command line: "
                 << err << std::endl;
@@ -373,7 +372,7 @@ int Main::readConfiguration()
         err = m_config.load(env);
 
         if (err)
-            std::cout << "Error loading config file " << env
+            std::cerr << "Error loading configuration file " << env
                 << " specified in environment variable PDSERV_CONFIG: "
                 << err << std::endl;
         else {
@@ -384,17 +383,22 @@ int Main::readConfiguration()
     else {
         // Try to load default configuration file
         const char *f = QUOTE(SYSCONFDIR) "/pdserv.conf";
-        err = m_config.load(f);
-        if (err) {
-            std::cout << "Error loading default config file " << f << ": "
-                << (::access(f, R_OK)
-                        ? ": File is not readable"
-                        : err)
-                << std::endl;
+
+        if (::access(f, R_OK) == 0) {
+            // file exists
+            err = m_config.load(f);
+            if (err) {
+                std::cerr << "Error loading default configuration file "
+                    << f << ": " << err << std::endl;
+            }
+            else {
+                configFile = f;
+                log_debug("Loaded default configuration file %s", f);
+            }
         }
         else {
-            configFile = f;
-            log_debug("Loaded default configuration file %s", f);
+            std::cerr << "No configuration file found at " << f
+                << ". Using defaults." << std::endl;
         }
     }
 
@@ -432,9 +436,9 @@ int Main::gettime(struct timespec* t) const
 Event* Main::addEvent (
         const char *path, size_t nelem, const char * const *messages)
 {
-    events.push_back(new Event(this, path, nelem, messages));
+    events.push_back(std::unique_ptr<Event>{new Event(this, path, nelem, messages)});
 
-    return events.back();
+    return events.back().get();
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -762,15 +766,17 @@ int Main::prefork_init()
 /////////////////////////////////////////////////////////////////////////////
 int Main::postfork_rt_setup()
 {
+    // Set the priority of the real time helper thread. This priority
+    // should be set to the highest real time priority.
+    set_priority(sched_get_priority_max(SCHED_FIFO));
+
     // Parent here; go back to the caller
     for (TaskList::iterator it = task.begin();
             it != task.end(); ++it)
         static_cast<Task*>(*it)->rt_init();
 
     // Start supervisor thread
-    start();
-
-    return 0;
+    return start();
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -801,7 +807,10 @@ std::list<const PdServ::Parameter*> Main::getParameters() const
 /////////////////////////////////////////////////////////////////////////////
 std::list<const PdServ::Event*> Main::getEvents() const
 {
-    return std::list<const PdServ::Event*>(events.begin(), events.end());
+    std::list<const PdServ::Event*> ans;
+    for (const auto& e : events)
+        ans.push_back(e.get());
+    return ans;
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -829,7 +838,7 @@ void Main::run()
 
     while (true) {
         if (::read(ipcRx, &sdo, sizeof(sdo)) != sizeof(sdo))
-            std::runtime_error("Main::run(): SDO ::read() failed");
+            throw std::runtime_error("Main::run(): SDO ::read() failed");
 
         switch (sdo.type) {
             case SDO::ParamChange:
@@ -850,7 +859,7 @@ void Main::run()
         };
 
         if (::write(ipcTx, &sdo, sizeof(sdo)) != sizeof(sdo))
-            std::runtime_error("Main::run(): SDO ::write() failed");
+            throw std::runtime_error("Main::run(): SDO ::write() failed");
     }
 }
 

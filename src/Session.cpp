@@ -48,11 +48,7 @@ Session::Session(const Main *m, log4cplus::Logger& log, size_t bufsize)
 {
     conn = 0;
     p_eof = false;
-    state = NoTLS;
-
-#ifdef GNUTLS_FOUND
-    tls_session = 0;
-#endif
+    p_loggedIn = false;
 
     main->gettime(&connectedTime);
     main->prepare(this);
@@ -64,11 +60,6 @@ Session::Session(const Main *m, log4cplus::Logger& log, size_t bufsize)
 /////////////////////////////////////////////////////////////////////////////
 Session::~Session()
 {
-#ifdef GNUTLS_FOUND
-    if (tls_session)
-        gnutls_deinit(tls_session);
-#endif
-
     saslDispose();
 
     main->cleanup(this);
@@ -108,11 +99,17 @@ bool Session::saslInit()
         sasl_callbacks[i].context = this;
     }
     sasl_callbacks[0].context = const_cast<log4cplus::Logger*>(&log);
+    const std::string default_realm =
+        main->config("access")["sasl"]["default_realm"].toString();
+
+    const std::string service_name =
+        main->config("access")["sasl"]["service_name"].toString("pdserv");
 
     // Create a new login session
-    int result = sasl_server_new("pdcom",
+    int result = sasl_server_new(service_name.c_str(),
                 NULL,       /* serverFQDN; null = use gethostname() */
-                NULL,       /* user realm, null = use gethostname() */
+                /* user realm, null = use gethostname() */
+                default_realm.empty() ? nullptr : default_realm.c_str(),
                 localip.c_str(),   /* Local IP */
                 remoteip.c_str(),  /* Remote IP */
                 sasl_callbacks,
@@ -162,6 +159,7 @@ const char* Session::saslMechanisms()
 void Session::saslDispose()
 {
     sasl_dispose(&conn);
+    p_loggedIn = false;
     conn = 0;
 }
 
@@ -180,8 +178,12 @@ bool Session::saslProcess(
 
     *serverout = NULL;
 
-    if (!conn and saslInit())
-        return false;
+    if (!conn) {
+        p_loggedIn = false;
+
+        if (saslInit())
+            return false;
+    }
 
     // First decode client base64 coded response
     result = sasl_decode64(response, inlen, clientout, buflen, &clientoutlen);
@@ -248,6 +250,8 @@ bool Session::saslProcess(
             log.forcedLog(log4cplus::DEBUG_LOG_LEVEL,
                     LOG4CPLUS_STRING_TO_TSTRING(os.str()));
         }
+
+        p_loggedIn = true;
     }
     else if (result != SASL_CONTINUE) {
         const char* str;
@@ -385,46 +389,15 @@ int Session::sasl_getopt(void *context, const char* /*plugin_name*/,
 }
 
 /////////////////////////////////////////////////////////////////////////////
-int Session::startTLS()
-{
-#ifdef GNUTLS_FOUND
-    int result;
-
-    result = gnutls_init(&tls_session, GNUTLS_SERVER);
-    if (result) {
-        LOG4CPLUS_FATAL(log,
-                LOG4CPLUS_TEXT("gnutls_init() failed: ")
-                << LOG4CPLUS_C_STR_TO_TSTRING(gnutls_strerror(result))
-                << LOG4CPLUS_TEXT(" (")
-                << LOG4CPLUS_C_STR_TO_TSTRING(
-                    gnutls_strerror_name(result))
-                << LOG4CPLUS_TEXT(")"));
-        return result;
-    }
-
-    main->initTlsSessionData(tls_session, &blacklist);
-
-    gnutls_session_set_ptr(tls_session, this);
-
-    gnutls_transport_set_ptr(tls_session, this);
-    gnutls_transport_set_push_function(tls_session, gnutls_push_func);
-    gnutls_transport_set_pull_function(tls_session, gnutls_pull_func);
-
-    state = InitTLS;
-
-    LOG4CPLUS_INFO_STR(log,
-            LOG4CPLUS_TEXT("Started TLS handshake"));
-
-    return 0;
-#else
-    return -1;
-#endif
-}
-
-/////////////////////////////////////////////////////////////////////////////
 bool Session::eof() const
 {
     return p_eof;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+bool Session::loggedIn() const
+{
+    return conn and p_loggedIn;
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -475,32 +448,10 @@ int Session::flush(bool partial)
         return 0;
 
 //    log_debug("flushing %i %zu", partial, count);
-    int result = 0;
+    ssize_t result = 0;
     do {
-#ifdef GNUTLS_FOUND
-        switch (state) {
-            case NoTLS:
-                result = write(buf, count);
-                break;
 
-            case InitTLS:
-                // Ignore partial flush request, called from Session::sync()
-                if (!partial)
-                    return 0;
-
-                LOG4CPLUS_FATAL_STR(log,
-                        LOG4CPLUS_TEXT(
-                            "Output buffer overflow during TLS handshake"));
-                result = -ENOSPC;
-                break;
-
-            case RunTLS:
-                result = gnutls_record_send(tls_session, buf, count);
-                break;
-        }
-#else
         result = write(buf, count);
-#endif
 
 //        log_debug("flushing result %i", result);
         if (result <= 0)
@@ -511,42 +462,26 @@ int Session::flush(bool partial)
 
     } while (count and !partial);
 
-    // Copy remaining data to buffer start and 
+    // Copy remaining data to buffer start and
     // update std::streambuf's current put pointer pptr()
     std::copy(buf, const_cast<const char*>(pptr()), pbase());
     pbump(pbase() - buf);
 
     // Calculate EOF
     p_eof |= !result
-        or (result < 0 and (state == NoTLS
-#ifdef GNUTLS_FOUND
-        or gnutls_error_is_fatal(result)
-#endif
-        ));
+        or (result < 0 and (result != -EAGAIN));
 
-    if (!p_eof)
+    if (result > 0)
         return 0;
 
     // Interpret EOF
     if (!result)
         LOG4CPLUS_INFO_STR(log,
                 LOG4CPLUS_TEXT("Client closed connection"));
-    else if (state != RunTLS)
+    else if (result != -EAGAIN)
         LOG4CPLUS_ERROR(log,
                 LOG4CPLUS_TEXT("Network write() error: ")
                 << LOG4CPLUS_C_STR_TO_TSTRING(strerror(-result)));
-#ifdef GNUTLS_FOUND
-    else
-        LOG4CPLUS_ERROR(log,
-                LOG4CPLUS_TEXT("gnutls_record_send(")
-                << count
-                << LOG4CPLUS_TEXT("): ")
-                << LOG4CPLUS_C_STR_TO_TSTRING(gnutls_strerror(result))
-                << LOG4CPLUS_TEXT(" (")
-                << LOG4CPLUS_C_STR_TO_TSTRING(
-                    gnutls_strerror_name(result))
-                << ')');
-#endif
 
     return -1;
 }
@@ -561,96 +496,27 @@ int Session::underflow()
 /////////////////////////////////////////////////////////////////////////////
 std::streamsize Session::xsgetn(char* s, std::streamsize n)
 {
-    ssize_t result = 0;
-
-#ifdef GNUTLS_FOUND
-//    log_debug("tlsstate = %i", state);
-    switch (state) {
-        case NoTLS:
-            result = read(s, n);
-            break;
-
-        case InitTLS:
-            result = gnutls_handshake(tls_session);
-            log_debug("gnutls_handshake = %zi", result);
-
-            // break out while still handshaking
-            if (result != GNUTLS_E_SUCCESS)
-                break;
-
-            state = RunTLS;
-            sync();
-
-            {
-                char *info = gnutls_session_get_desc(tls_session);
-                LOG4CPLUS_INFO(log,
-                        LOG4CPLUS_TEXT("TLS handshake finished: ")
-                        << LOG4CPLUS_C_STR_TO_TSTRING(info)
-                        );
-                gnutls_free(info);
-            }
-
-            // return successfully if there is no data available
-            if (!gnutls_record_check_pending(tls_session))
-                return 0;
-
-            /* FALLTHRU */
-
-        case RunTLS:
-            result = gnutls_record_recv(tls_session, s, n);
-//            log_debug("gnutls_record_recv = %zi", result);
-            break;
-    }
-#else
-    result = read(s, n);
-#endif
+    const ssize_t result = read(s, n);
 
     if (result > 0)
         return result;
 
     // Calculate EOF
-    if (!result or state == NoTLS
-#ifdef GNUTLS_FOUND
-            or gnutls_error_is_fatal(result)
-#endif
-       )
+    if (!result and result != -EAGAIN)
         p_eof = true;
 
     // Interpret EOF
     if (p_eof) {
-        if (!result
-#ifdef GNUTLS_FOUND
-                or result == GNUTLS_E_PREMATURE_TERMINATION
-                or result == GNUTLS_E_UNEXPECTED_PACKET_LENGTH
-                or result == GNUTLS_E_SESSION_EOF
-#endif
-                )
+        if (!result)
             LOG4CPLUS_INFO_STR(log,
                     LOG4CPLUS_TEXT("Client closed connection"));
-        else if (state == NoTLS)
+        else if (result != -EAGAIN)
             LOG4CPLUS_ERROR(log,
                     LOG4CPLUS_TEXT("Network error: ")
                     << LOG4CPLUS_C_STR_TO_TSTRING(strerror(-result)));
-#ifdef GNUTLS_FOUND
-        else {
-            const char* func = state == InitTLS
-                ? "gnutls_handshake" : "gnutls_record_recv";
-            LOG4CPLUS_ERROR(log,
-                    LOG4CPLUS_TEXT("TLS error during ")
-                    << LOG4CPLUS_C_STR_TO_TSTRING(func)
-                    << LOG4CPLUS_TEXT("(): ")
-                    << LOG4CPLUS_C_STR_TO_TSTRING(gnutls_strerror(result))
-                    << LOG4CPLUS_TEXT(" (")
-                    << LOG4CPLUS_C_STR_TO_TSTRING(
-                        gnutls_strerror_name(result))
-                    << ')');
-        }
-#endif
-
-        result = 0;
     }
 
-    return result;
+    return 0;
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -662,7 +528,7 @@ int Session::gnutls_verify_client(gnutls_session_t tls_session)
     int result;
     Session* session =
         reinterpret_cast<Session*>(gnutls_session_get_ptr(tls_session));
-    const Blacklist* blacklist = session->blacklist;
+    const Blacklist& blacklist = session->main->getBlacklist();
 
     unsigned int list_size = ~0U;
     const gnutls_datum_t* certs =
@@ -682,8 +548,8 @@ int Session::gnutls_verify_client(gnutls_session_t tls_session)
                 << LOG4CPLUS_TEXT(" certificates from peer"));
     }
 
-    gnutls_x509_crt_t crt;
-    result = gnutls_x509_crt_init (&crt);
+    gnutls_x509_crt_t raw_crt = nullptr;
+    result = gnutls_x509_crt_init (&raw_crt);
     if (result) {
         LOG4CPLUS_FATAL(session->log,
                 LOG4CPLUS_TEXT("gnutls_x509_crt_init() failed: ")
@@ -694,9 +560,10 @@ int Session::gnutls_verify_client(gnutls_session_t tls_session)
                 << LOG4CPLUS_TEXT(")"));
         return -1;
     }
+    std::unique_ptr<gnutls_x509_crt_int, TlsDeleter> crt(raw_crt);
 
     for (unsigned int i = 0; !result and i < list_size; ++i) {
-        result = gnutls_x509_crt_import (crt, certs++, GNUTLS_X509_FMT_DER);
+        result = gnutls_x509_crt_import (crt.get(), certs++, GNUTLS_X509_FMT_DER);
         if (result) {
             LOG4CPLUS_FATAL(session->log,
                     LOG4CPLUS_TEXT("gnutls_x509_crt_import(")
@@ -712,7 +579,7 @@ int Session::gnutls_verify_client(gnutls_session_t tls_session)
 
         gnutls_datum_t cinfo = { NULL, 0 };
         result = gnutls_x509_crt_print(
-                crt, GNUTLS_CRT_PRINT_ONELINE, &cinfo);
+                crt.get(), GNUTLS_CRT_PRINT_ONELINE, &cinfo);
         if (result == GNUTLS_E_SUCCESS) {
             LOG4CPLUS_INFO(session->log,
                     LOG4CPLUS_TEXT("Certificate[")
@@ -733,10 +600,10 @@ int Session::gnutls_verify_client(gnutls_session_t tls_session)
         }
         gnutls_free(cinfo.data);
 
-        if (!blacklist->empty()) {
+        if (!blacklist.empty()) {
             unsigned char buf[100];
             size_t len = sizeof(buf);
-            result = gnutls_x509_crt_get_key_id(crt, 0, buf, &len);
+            result = gnutls_x509_crt_get_key_id(crt.get(), 0, buf, &len);
             if (result or !len) {
                 LOG4CPLUS_FATAL(session->log,
                         LOG4CPLUS_TEXT("gnutls_x509_crt_get_key_id(")
@@ -752,8 +619,8 @@ int Session::gnutls_verify_client(gnutls_session_t tls_session)
             }
             else {
                 Blacklist::const_iterator it =
-                    blacklist->find(datum_string(buf, len));
-                if (it != blacklist->end()) {
+                    blacklist.find(datum_string(buf, len));
+                if (it != blacklist.end()) {
                     LOG4CPLUS_FATAL(session->log,
                             LOG4CPLUS_TEXT(
                                 "Certificate is blacklisted. Public Key Id = ")
@@ -764,8 +631,6 @@ int Session::gnutls_verify_client(gnutls_session_t tls_session)
             }
         }
     }
-
-    gnutls_x509_crt_deinit (crt);
 
     if (result)
         return result;
@@ -816,36 +681,4 @@ int Session::gnutls_verify_client(gnutls_session_t tls_session)
     return 0;
 }
 
-/////////////////////////////////////////////////////////////////////////////
-ssize_t Session::gnutls_push_func(
-                gnutls_transport_ptr_t ptr, const void* buf, size_t count)
-{
-    Session* session = reinterpret_cast<Session*>(ptr);
-    ssize_t result = session->write(buf, count);
-
-//    log_debug("result = %zi", result);
-    if (result >= 0)
-        return result;
-
-    gnutls_transport_set_errno (session->tls_session, -result);
-
-    return -1;
-}
-
-/////////////////////////////////////////////////////////////////////////////
-ssize_t Session::gnutls_pull_func(
-                gnutls_transport_ptr_t ptr, void* buf, size_t count)
-{
-    Session* session = reinterpret_cast<Session*>(ptr);
-    ssize_t result = session->read(buf, count);
-
-//    log_debug("result = %zi", result);
-    if (result >= 0)
-        return result;
-
-    // Session::read() returns a negative value for errno
-    gnutls_transport_set_errno (session->tls_session, -result);
-
-    return -1;
-}
 #endif

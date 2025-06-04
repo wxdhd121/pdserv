@@ -1,6 +1,5 @@
-# PdServ now comes with TLS. Inside it uses a kind of STARTTLS command, which
-# means that a separate TLS enabled port is not required.
-# 
+# PdServ now comes with TLS, with the default port being 4523.
+#
 # TLS configuration is achieved using the "tls:" option. See details in the
 # example configuration file for options.
 # 

@@ -32,22 +32,40 @@
 
 #define MSR_VERSION (((_VERSION) << 16) + ((_PATCHLEVEL) << 8) + (_SUBLEVEL))
 
-//Liste der Features der aktuellen rtlib-Version, wichtig, muß aktuell gehalten werden
-//da der Testmanager sich auf die Features verläßt
+/* List of the MSR protocol features, this server implementation supports.
+ *
+ * pushparameters: Parameters are sent to the client on change
+ * binparameters: Parameters can be transferred in binary format
+ * eventchannels: Channels can be transferred only on change
+ * statistics: Display statistical information about connected clients
+ * pmtime: The time of a parameter change is transferred
+ * aic: Ansychronous input channels are supported
+ * messages: Channels with the attribute "messagetyp" are monitored and are
+ *           sent as clear text message on change (V:6.0.10)
+ * polite: Server will not send any messages such as <pu> or <log> by itself
+ * list: Server understands <list> command
+ * login: SASL authentication is supported
+ * history: the message_history command is supported
+ * xsap: the xsap command is supported
+ * group: the server can handle xsad/data grouping
+ *        (since commit 62b47b39 from 2014, before version 3)
+ */
 
-#define MSR_FEATURES "pushparameters,binparameters,eventchannels,statistics,pmtime,aic,messages,polite,list"
+#define MSR_FEATURES \
+    "pushparameters," \
+    "binparameters," \
+    "eventchannels," \
+    "statistics," \
+    "pmtime," \
+    "aic," \
+    "messages," \
+    "polite," \
+    "list," \
+    "login," \
+    "history," \
+    "xsap," \
+    "group"
 
-/* pushparameters: Parameter werden vom Echtzeitprozess an den Userprozess gesendet bei Änderung
-   binparameters: Parameter können Binär übertragen werden
-   eventchannels: Kanäle werden nur bei Änderung übertragen
-   statistics: Statistische Informationen über die anderen verbundenen Echtzeitprozesses
-   pmtime: Die Zeit der Änderungen eines Parameters wird vermerkt und übertragen
-   aic: ansychrone Input Kanäle
-   messages: Kanäle mit dem Attribut: "messagetyp" werden von der msr_lib überwacht und bei Änderung des Wertes als Klartextmeldung verschickt V:6.0.10
-   polite: Server will not send any messages such as <pu> or <log> by itself
-   list: Server understands <list> command
-   auth: SASL authentication
-*/
 
 #include "../Session.h"
 #include "../PThread.h"
@@ -100,8 +118,9 @@ class Session:
             return &tmp.dbl;
         }
 
-    private:
+    protected:
         ~Session();
+    private:
 
         Server * const server;
 
@@ -156,19 +175,24 @@ class Session:
             double dbl;
         } mutable tmp;
 
+        void sendGreeting();
         // Reimplemented from pthread::Thread
-        void initial();
-        void run();
-        void final();
+        void run() override;
+
+    protected:
+        void initial() override;
+        void final() override;
 
         // Reimplemented from PdServ::Session
-        ssize_t write(const void* buf, size_t len);
-        ssize_t read(       void* buf, size_t len);
-        std::string peerAddr(char sep) const;
-        std::string localAddr(char sep) const;
+        ssize_t write(const void* buf, size_t len) override;
+        ssize_t read(       void* buf, size_t len) override;
+    private:
+        std::string peerAddr(char sep) const override;
+        std::string localAddr(char sep) const override;
 
         void processCommand(const XmlParser*);
         // Management variables
+        bool p_running;
         bool writeAccess;
         bool quiet;
         bool polite;
@@ -187,7 +211,6 @@ class Session:
         void readStatistics(const XmlParser*);
         void messageHistory(const XmlParser*);
         void remoteHost(const XmlParser*);
-        void startTLS(const XmlParser*);
         void writeParameter(const XmlParser*);
         void xsad(const XmlParser*);
         void xsod(const XmlParser*);

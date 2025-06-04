@@ -96,8 +96,6 @@ Session::Session( Server *server, net::TCPServer* tcp):
     eventId = main->getCurrentEventId();
 
     xmlstream.imbue(std::locale::classic());
-
-    detach();
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -196,7 +194,10 @@ void Session::initial()
     LOG4CPLUS_INFO(server->log,
             LOG4CPLUS_TEXT("New session from ")
             << LOG4CPLUS_STRING_TO_TSTRING(getPeerName()));
+}
 
+void Session::sendGreeting()
+{
     // Get the hostname
     char hostname[HOST_NAME_MAX+1];
     if (gethostname(hostname, HOST_NAME_MAX)) {
@@ -215,12 +216,7 @@ void Session::initial()
         XmlElement::Attribute(greeting, "app") << main->name;
         XmlElement::Attribute(greeting, "appversion") << main->version;
         XmlElement::Attribute(greeting, "version") << MSR_VERSION;
-        XmlElement::Attribute(greeting, "features") << MSR_FEATURES
-            << ",login,history,xsap"
-#ifdef GNUTLS_FOUND
-            << (main->tlsReady() ? ",tls" : "")
-#endif
-            ;
+        XmlElement::Attribute(greeting, "features") << MSR_FEATURES;
 
         XmlElement::Attribute(greeting, "endian")
 #if __BYTE_ORDER == __BIG_ENDIAN
@@ -252,9 +248,13 @@ void Session::final()
 /////////////////////////////////////////////////////////////////////////////
 void Session::run()
 {
+    server->sessionReady(this);
+    sendGreeting();
     XmlParser parser(getReceiveBufSize());
 
-    while (server->active()) {
+    p_running = true;
+
+    while (server->active() and p_running) {
         if (!xmlstream.good()) {
             LOG4CPLUS_FATAL_STR(server->log,
                     LOG4CPLUS_TEXT("Error occurred in output stream"));
@@ -424,9 +424,6 @@ void Session::processCommand(const XmlParser* parser)
         { 3, "rpv",                     &Session::readParamValues       },
         { 4, "list",                    &Session::listDirectory         },
         { 4, "auth",                    &Session::authenticate          },
-#ifdef GNUTLS_FOUND
-        { 8, "starttls",                &Session::startTLS              },
-#endif
         { 9, "broadcast",               &Session::broadcast             },
         {11, "remote_host",             &Session::remoteHost            },
         {12, "read_kanaele",            &Session::readChannel           },
@@ -449,7 +446,11 @@ void Session::processCommand(const XmlParser* parser)
                     LOG4CPLUS_C_STR_TO_TSTRING(cmds[idx].name));
 
             // Call the method
-            (this->*cmds[idx].func)(parser);
+            if (loggedIn() or cmds[idx].func == &Session::authenticate
+                or !main->loginMandatory())
+                (this->*cmds[idx].func)(parser);
+            else
+                p_running = false;
 
             // Finished
             return;
@@ -710,15 +711,6 @@ void Session::readStatistics(const XmlParser* /*parser*/)
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Session::startTLS(const XmlParser* /*parser*/)
-{
-    createElement("tls");
-    xmlstream.flush();
-
-    PdServ::Session::startTLS();
-}
-
-/////////////////////////////////////////////////////////////////////////////
 void Session::remoteHost(const XmlParser* parser)
 {
     parser->getString("name", remoteHostName);
@@ -749,6 +741,7 @@ void Session::writeParameter(const XmlParser* parser)
 {
     if (!writeAccess) {
         XmlElement warn(createElement("warn"));
+        XmlElement::Attribute(warn, "command") << "write_parameter";
         XmlElement::Attribute(warn, "text") << "No write access";
         return;
     }
@@ -788,6 +781,10 @@ void Session::writeParameter(const XmlParser* parser)
         return;
 
     if (errnum) {
+        XmlElement warn(createElement("warn"));
+        XmlElement::Attribute(warn, "command") << "write_parameter";
+        XmlElement::Attribute(warn, "text") << strerror(-errnum);
+
         // If an error occurred, tell this client to reread the value
         char buf[p->memSize];
         struct timespec time;
@@ -879,6 +876,13 @@ void Session::xsad(const XmlParser* parser)
             // Quite possibly user input; choose reduction for 1Hz
             reduction = static_cast<unsigned>(
                     1.0/mainSignal->sampleTime() / blocksize + 0.5);
+        }
+
+        if (!event) {
+            // Signals are updated without respect to the decimation given
+            // by the RT application in pdserv_signal()
+            // so we must consider the RT decimation too
+            reduction = reduction * c->signal->decimation;
         }
 
         subscriptionManager[c->signal->task->index]->subscribe(
@@ -985,6 +989,9 @@ void Session::authenticate(const XmlParser* parser)
     }
     else if (logout) {
         saslDispose();
+
+        if (main->loginMandatory())
+            p_running = false;
     }
     else {
         const char *mechs = saslMechanisms();

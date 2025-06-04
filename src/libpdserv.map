@@ -1,0 +1,36 @@
+LIBPDSERV_3.2 {
+    global:
+        pdserv_compound_add_field;
+        pdserv_config_file;
+        pdserv_create;
+        pdserv_create_compound;
+        pdserv_create_task;
+        pdserv_event;
+        pdserv_event_reset;
+        pdserv_event_set;
+        pdserv_event_set_all;
+        pdserv_event_set_text;
+        pdserv_exit;
+        pdserv_parameter;
+        pdserv_prepare;
+        pdserv_set_alias;
+        pdserv_set_comment;
+        pdserv_set_parameter_writelock_cb;
+        pdserv_set_signal_readlock_cb;
+        pdserv_set_unit;
+        pdserv_signal;
+        pdserv_signal_cb;
+        pdserv_signal_set_read_cb;
+        pdserv_update;
+        pdserv_update_statistics;
+    local:
+        # hide all C++ related stuff.
+        _Z*;
+};
+
+LIBPDSERV_3.3 {
+    global:
+        pdserv_get_variable_path;
+        pdserv_version_str;
+        pdserv_full_version;
+} LIBPDSERV_3.2;

@@ -67,4 +67,13 @@ class TlsSessionDB {
         std::list<map_type::iterator> list;
 };
 
+struct TlsDeleter
+{
+    void operator()(gnutls_session_t);
+    void operator()(gnutls_dh_params_t);
+    void operator()(gnutls_priority_t);
+    void operator()(gnutls_x509_crt_t c);
+    void operator()(gnutls_certificate_credentials_t cc);
+};
+
 #endif //TLS_H

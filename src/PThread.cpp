@@ -27,6 +27,7 @@
 
 #include <time.h>
 #include <errno.h>
+#include <cstdio>
 
 using namespace pthread;
 
@@ -78,6 +79,17 @@ Thread::~Thread()
 }
 
 ////////////////////////////////////////////////////////////////////////////
+void Thread::set_priority(int prio)
+{
+    if (prio > priority_unset_value) {
+        rt_priority = prio;
+    }
+    else {
+        rt_priority = priority_unset_value;
+    }
+}
+
+////////////////////////////////////////////////////////////////////////////
 int Thread::start()
 {
     if (was_started)
@@ -121,6 +133,19 @@ void *Thread::start_routine(void *arg)
 {
     Thread* self = reinterpret_cast<Thread*>(arg);
 
+    if (self->rt_priority != priority_unset_value) {
+        struct sched_param param = {
+            .sched_priority = self->rt_priority
+        };
+        const int err = pthread_setschedparam(self->id, SCHED_FIFO, &param);
+        if (err) {
+            fprintf(stderr,
+                    "Setting SCHED_FIFO with priority %i failed in pdserv"
+                    " RT service task: %s\n",
+                    param.sched_priority, strerror(err));
+        }
+    }
+
     // RAII wrapper to run final() in case of pthread_cancel
     struct ThreadFinalizer
     {
@@ -143,8 +168,8 @@ void *Thread::start_routine(void *arg)
         self->initial();
         self->run();
     // don't terminate in case this exception has not been caught
-    } catch (PdServ::Main::RtProcessExited&)
-    {
+    } catch (PdServ::Main::RtProcessExited&) {
+    } catch (CancelThread const &) {
     }
 
     return 0;

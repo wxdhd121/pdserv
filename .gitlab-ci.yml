@@ -1,17 +1,36 @@
 image: registry.gitlab.com/etherlab.org/build-container-factory/leap-15.3
 
+stages:
+    - build
+    - test
+    - docs
+    - deploy
+
 build:
+    stage: build
+
+    variables:
+        GIT_SUBMODULE_STRATEGY: recursive
+
+    script:
+        - mkdir build
+        - cd build
+        - cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_TEST=1 ..
+        - make -j4
+        - make symbol_version_check
+
+    artifacts:
+        paths:
+            - build
+
+build-notls:
     stage: build
 
     script:
         - mkdir build
         - cd build
-        - cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_TEST=1 -DCMAKE_DISABLE_FIND_PACKAGE_Doxygen=1 ..
-        - make
-
-    artifacts:
-        paths:
-            - build
+        - cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_DISABLE_FIND_PACKAGE_GnuTLS=ON -DCMAKE_DISABLE_FIND_PACKAGE_Doxygen=1  ..
+        - make -j4
 
 test:
     stage: test
@@ -22,7 +41,7 @@ test:
         - make test
 
 doxygen:
-    stage: deploy
+    stage: docs
     image: registry.gitlab.com/etherlab.org/build-container-factory/leap-15.3:texlive
     rules:
         - if: '$CI_COMMIT_BRANCH == "master"'
@@ -36,6 +55,13 @@ doxygen:
     artifacts:
         paths:
             - html
+
+
+update docs server:
+    stage: deploy
+    rules:
+        - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PROJECT_NAMESPACE == "etherlab.org"
+    trigger: etherlab.org/docs
 
 include:
     - template: 'Workflows/MergeRequest-Pipelines.gitlab-ci.yml'
