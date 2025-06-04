@@ -161,7 +161,6 @@ class Main {
         PersistentMap persistentMap;
 
         MsrProto::Server *msrproto;
-//        EtlProto::Server etlproto(this);
 
         void consoleLogging();
         void syslogLogging();

@@ -70,9 +70,6 @@ INCLUDE (CMakeDependentOption)
 INCLUDE (InstallRequiredSystemLibraries)
 INCLUDE (CMakePackageConfigHelpers)
 
-SET (ENABLE_BUDDY "${ENABLE_BUDDY}" CACHE BOOL
-    "Build etherlab_buddy" FORCE)
-
 ENABLE_TESTING()
 
 # Set up pthreads
