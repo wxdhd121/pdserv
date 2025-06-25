@@ -137,16 +137,19 @@ void Variable::setAttributes(
     // alias=
     // comment=
     if (!variable->alias.empty())
-        XmlElement::Attribute(element, "alias") << variable->alias;
+        XmlElement::Attribute(element, "alias").setEscaped(variable->alias);
     if (!variable->comment.empty())
-        XmlElement::Attribute(element, "comment") << variable->comment;
+        XmlElement::Attribute(element, "comment").setEscaped(variable->comment);
 
     setDataType(element, dtype, dim);
 
     // text=
-    // FIXME:  variable->comment is used twice! 2012-12-14 fp
+    // Historically, comments were transmitted with the "text=" attribute.
+    // It is only there for old TestManager backward compatability.
+    // This is deprecated for MSR clients and "comment=" should be used
+    // instead.
     if (!variable->comment.empty())
-        XmlElement::Attribute(element, "text") << variable->comment;
+        XmlElement::Attribute(element, "text").setEscaped(variable->comment);
 
     if (childCount() and (derived or hasChildren(this)))
         XmlElement::Attribute(element, "dir") << 1;
