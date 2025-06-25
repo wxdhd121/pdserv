@@ -16,3 +16,4 @@ CMakeFiles
 /src/Makefile
 /src/libpdserv.pc
 /src/libpdserv.so*
+compile_commands.json
