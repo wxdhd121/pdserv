@@ -63,6 +63,9 @@ PROJECT (pdserv VERSION 3.3.1 LANGUAGES C CXX)
 
 SET (CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS TRUE)
 
+# Create compile_commands.json file to support modern editors
+SET (CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 LIST (APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake/Modules/")
 
 INCLUDE (GNUInstallDirs)

@@ -2,6 +2,7 @@
 *.sw?
 *~
 bak/
+.cache/
 build*/
 doc/html/
 doc/latex/
@@ -16,3 +17,4 @@ CMakeFiles
 /src/Makefile
 /src/libpdserv.pc
 /src/libpdserv.so*
+compile_commands.json
