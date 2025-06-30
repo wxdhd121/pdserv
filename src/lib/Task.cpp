@@ -136,7 +136,7 @@ void Task::getCurrentTime(struct timespec* t) const
 /////////////////////////////////////////////////////////////////////////////
 // Initialization methods
 /////////////////////////////////////////////////////////////////////////////
-size_t Task::getShmemSpace(double T) const
+size_t Task::getShmemSpace(double T, size_t limit) const
 {
     size_t n = signals.size();
     size_t minPdoCount = (size_t)(T / sampleTime + 0.5);
@@ -144,9 +144,13 @@ size_t Task::getShmemSpace(double T) const
     if (minPdoCount < 10)
         minPdoCount = 10;
 
+    size_t pdoSize = (sizeof(*txPdo) + signalMemSize) * minPdoCount;
+    if (limit and pdoSize > limit)
+        pdoSize = limit;
+
     return sizeof(*signalListRp) + sizeof(*signalListWp)
         + 2 * n * sizeof(*signalList)
-        + (sizeof(*txPdo) + signalMemSize) * minPdoCount;
+        + pdoSize;
 }
 
 /////////////////////////////////////////////////////////////////////////////

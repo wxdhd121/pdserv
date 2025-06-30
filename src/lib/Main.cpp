@@ -689,10 +689,11 @@ int Main::prefork_init()
     // Find out the memory requirement for the tasks to pipe their variables
     // out of the real time environment
     i = 0;
+    size_t bufLimit = m_config["sharedmemlimit"].toUInt();
     for (TaskList::const_iterator it = task.begin();
             it != task.end(); ++it) {
         taskMemSize[i] = ptr_align(
-                static_cast<const Task*>(*it)->getShmemSpace(bufferTime));
+                static_cast<const Task*>(*it)->getShmemSpace(bufferTime, bufLimit));
         shmem_len += taskMemSize[i++];
     }
 

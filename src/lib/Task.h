@@ -59,7 +59,7 @@ class Task: public PdServ::Task {
         bool getPersistentValue(const PdServ::Signal* s,
                 char* buf, const struct timespec** t) const;
 
-        size_t getShmemSpace(double t) const;
+        size_t getShmemSpace(double t, size_t limit) const;
 
         void prepare(void *start, void *end);
         void rt_init();
