@@ -2,6 +2,7 @@
 *.sw?
 *~
 bak/
+.cache/
 build*/
 doc/html/
 doc/latex/
