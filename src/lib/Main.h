@@ -60,6 +60,7 @@ class Main: public PdServ::Main, public pthread::Thread {
         void setEvent(const Event* event, size_t element,
                 PdServ::Event::Priority prio, const timespec* t);
         void resetEvent(const Event* event, size_t element, const timespec* t);
+        int exportEvents(const char *path) const;
 
         void setParameterWriteLock(
                 void(*fn)(int state, void* priv_data), void* priv_data);

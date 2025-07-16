@@ -1,8 +1,7 @@
 /*****************************************************************************
  *
- *  $Id$
- *
  *  Copyright 2010 Richard Hacker (lerichi at gmx dot net)
+ *            2025 Florian Pose <fp@igh.de>
  *
  *  This file is part of the pdserv library.
  *
@@ -180,7 +179,7 @@ static const PdServ::DataType& getDataType(int dt)
 }
 
 /////////////////////////////////////////////////////////////////////////////
-struct pdevent *pdserv_event (
+struct pdevent *pdserv_event(
         struct pdserv* pdserv, const char *path, size_t n)
 {
     Main *main = reinterpret_cast<Main*>(pdserv);
@@ -190,7 +189,7 @@ struct pdevent *pdserv_event (
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void pdserv_event_set_text (struct pdevent* event, const char * const *text)
+void pdserv_event_set_text(struct pdevent* event, const char * const *text)
 {
     reinterpret_cast<Event*>(event)->message = text;
 }
@@ -229,6 +228,14 @@ void pdserv_event_set_all(const struct pdevent *event,
     size_t count = reinterpret_cast<const Event*>(event)->nelem;
     for (size_t i = 0; i < count; ++i)
         pdserv_event_set(event, i, *prio++, t);
+}
+
+/////////////////////////////////////////////////////////////////////////////
+int pdserv_event_export(const struct pdserv* pdserv, const char *path)
+{
+    auto main {reinterpret_cast<const Main*>(pdserv)};
+
+    return main->exportEvents(path);
 }
 
 /////////////////////////////////////////////////////////////////////////////
