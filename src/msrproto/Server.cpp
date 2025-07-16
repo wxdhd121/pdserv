@@ -60,6 +60,7 @@ std::string toString(T val)
 
 /////////////////////////////////////////////////////////////////////////////
 Server::Server(const PdServ::Main *main, const PdServ::Config &config):
+    pthread::Thread(std::string("pdserv-msr")),
     main(main),
     log(log4cplus::Logger::getInstance(LOG4CPLUS_TEXT("msr"))),
     broadcastLog(log4cplus::Logger::getInstance(LOG4CPLUS_TEXT("broadcast"))),

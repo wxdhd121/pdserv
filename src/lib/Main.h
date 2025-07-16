@@ -46,8 +46,9 @@ class Task;
 
 class Main: public PdServ::Main, public pthread::Thread {
     public:
-        Main( const char *name, const char *version,
+        Main(const char *name, const char *version,
                 int (*gettime)(struct timespec*));
+        Main() = delete;
         ~Main();
 
         void setConfigFile(const char *file);

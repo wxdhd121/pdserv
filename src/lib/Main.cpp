@@ -84,6 +84,7 @@ const double Main::bufferTime = 2.0;
 Main::Main( const char *name, const char *version,
         int (*gettime)(struct timespec*)):
     PdServ::Main(name, version),
+    pthread::Thread(std::string("pdserv-main")),
     rttime(gettime ? gettime : &PdServ::Main::localtime)
 {}
 
