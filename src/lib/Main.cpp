@@ -594,6 +594,29 @@ int Main::exportEvents(const char *path) const
                 -1, 1, 0, YAML_PLAIN_SCALAR_STYLE);
         emit(&emitter, &event);
 
+        if (pdserv_event->message) {
+            yaml_scalar_event_initialize(&event, NULL, NULL,
+                    (yaml_char_t *) "messages", -1, 1, 0,
+                    YAML_PLAIN_SCALAR_STYLE);
+            emit(&emitter, &event);
+
+            // Start sequence with messages
+            yaml_sequence_start_event_initialize(&event, NULL, NULL, 1,
+                    YAML_BLOCK_SEQUENCE_STYLE);
+            emit(&emitter, &event);
+
+            for (unsigned int i = 0; i < pdserv_event->nelem; i++) {
+                yaml_scalar_event_initialize(&event, NULL, NULL,
+                        (yaml_char_t *) pdserv_event->message[i],
+                        -1, 1, 0, YAML_PLAIN_SCALAR_STYLE);
+                emit(&emitter, &event);
+            }
+
+            // End sequence
+            yaml_sequence_end_event_initialize(&event);
+            emit(&emitter, &event);
+        }
+
         yaml_mapping_end_event_initialize(&event);
         emit(&emitter, &event);
     }
