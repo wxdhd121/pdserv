@@ -20,38 +20,40 @@
  *
  *****************************************************************************/
 
-#include "config.h"
-
-#include "../Debug.h"
-
-#include <iostream>
-#include <unistd.h>     // exit(), sleep()
-#include <cerrno>       // errno
-#include <cstdio>       // perror()
-#include <sys/mman.h>   // mmap(), munmap()
-#include <signal.h>     // signal()
-#include <cerrno>       // EIO
-#include <sys/time.h>   // gettimeofday()
-#include <sys/wait.h>
-#include <pthread.h>
-
-#include "pdserv.h"
 #include "Main.h"
-#include "Task.h"
-#include "Parameter.h"
-#include "Signal.h"
+
+#include "config.h"
+#include "pdserv.h"
+
 #include "Event.h"
+#include "Parameter.h"
 #include "Pointer.h"
 #include "ShmemDataStructures.h"
-#include "../Exceptions.h"
-#include "../Session.h"
+#include "Signal.h"
+#include "Task.h"
+
 #include "../Config.h"
 #include "../Database.h"
+#include "../Debug.h"
+#include "../Exceptions.h"
+#include "../Session.h"
+
+#include <cerrno>       // EIO / errno
+#include <cstdio>       // perror()
+#include <fstream>      // ofstream
+#include <iostream>
+
+#include <pthread.h>
+#include <signal.h>     // signal()
+#include <sys/mman.h>   // mmap(), munmap()
+#include <sys/time.h>   // gettimeofday()
+#include <sys/wait.h>
+#include <unistd.h>     // exit(), sleep()
+#include <yaml.h>
 
 #ifdef _PDSERV_CUSTOM_GCOV_HOOK
 extern "C" void __gcov_dump(void);
 #endif  // _PDSERV_CUSTOM_GCOV_HOOK
-
 
 /////////////////////////////////////////////////////////////////////////////
 struct SDO {
@@ -151,6 +153,11 @@ int Main::setup()
     setupLogging(configFile);
     persistTimeout = setupPersistent();
 
+    auto exportPath {m_config["eventexport"].toString()};
+    if (not exportPath.empty()) {
+        exportEvents(exportPath.c_str());
+    }
+
     // Initialize library
     rv = prefork_init();
     if (rv)
@@ -241,7 +248,6 @@ int Main::setup()
     ::signal(SIGTERM, SIG_IGN);
 
     postfork_nrt_setup();
-
 
     rv = 0;
     try {
@@ -487,9 +493,115 @@ void Main::resetEvent(const Event* event,
 }
 
 /////////////////////////////////////////////////////////////////////////////
-int Main::exportEvents(const char *) const
+static int yaml_output_handler(
+        void *data,
+        unsigned char *buffer,
+        size_t size)
 {
-    return -ENOMEM;
+    std::ostream* out = static_cast<std::ostream *>(data);
+    out->write(reinterpret_cast<char *>(buffer), size);
+    return out->good() ? 1 : 0;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+static int emit_helper(yaml_emitter_t *emitter, yaml_event_t *event, int line)
+{
+    int ret = yaml_emitter_emit(emitter, event);
+    if (not ret) {
+        log_debug("YAML emit error in line %u: %s", line, emitter->problem);
+    }
+    return ret;
+}
+#define emit(emitter, event) \
+    if (not emit_helper(emitter, event, __LINE__)) goto out_error;
+
+/////////////////////////////////////////////////////////////////////////////
+int Main::exportEvents(const char *path) const
+{
+    int success {0};
+    log_debug("Exporting events to %s", path);
+
+    std::ofstream ofs(path);
+    if (not ofs) {
+        std::cerr << "Failed to open file.\n";
+        log_debug("Failed to open %s", path);
+        return -EIO;
+    }
+
+    yaml_emitter_t emitter;
+    yaml_event_t event;
+
+    if (not yaml_emitter_initialize(&emitter)) {
+        log_debug("Failed to initialize YAML emitter.");
+        return -EIO;
+    }
+    yaml_emitter_set_output(&emitter, yaml_output_handler, &ofs);
+
+    // Start stream
+    yaml_stream_start_event_initialize(&event, YAML_UTF8_ENCODING);
+    emit(&emitter, &event);
+
+    // Start document
+    yaml_document_start_event_initialize(&event, NULL, NULL, NULL, 0);
+    emit(&emitter, &event);
+
+    // Start sequence
+    yaml_sequence_start_event_initialize(&event, NULL, NULL, 1,
+            YAML_BLOCK_SEQUENCE_STYLE);
+    emit(&emitter, &event);
+
+    for (auto pdserv_event : getEvents()) {
+        yaml_mapping_start_event_initialize(&event, NULL, NULL, 1,
+                YAML_BLOCK_MAPPING_STYLE);
+        emit(&emitter, &event);
+
+        yaml_scalar_event_initialize(&event, NULL, NULL,
+                (yaml_char_t *) "path", -1, 1, 0, YAML_PLAIN_SCALAR_STYLE);
+        emit(&emitter, &event);
+
+        yaml_scalar_event_initialize(&event, NULL, NULL,
+                (yaml_char_t *) pdserv_event->path.c_str(),
+                -1, 1, 0, YAML_PLAIN_SCALAR_STYLE);
+        emit(&emitter, &event);
+
+        yaml_scalar_event_initialize(&event, NULL, NULL,
+                (yaml_char_t *) "nelem", -1, 1, 0, YAML_PLAIN_SCALAR_STYLE);
+        emit(&emitter, &event);
+
+        std::string nelem { std::to_string(pdserv_event->nelem) };
+        yaml_scalar_event_initialize(&event, NULL, NULL,
+                (yaml_char_t *) nelem.c_str(),
+                -1, 1, 0, YAML_PLAIN_SCALAR_STYLE);
+        emit(&emitter, &event);
+
+        yaml_mapping_end_event_initialize(&event);
+        emit(&emitter, &event);
+    }
+
+    // End sequence
+    yaml_sequence_end_event_initialize(&event);
+    emit(&emitter, &event);
+
+    // End document
+    yaml_document_end_event_initialize(&event, 1);
+    emit(&emitter, &event);
+
+    // End stream
+    yaml_stream_end_event_initialize(&event);
+    emit(&emitter, &event);
+
+    success = 1;
+
+out_error:
+    yaml_emitter_delete(&emitter);
+    ofs.close();
+
+    if (not ofs or not success) {
+        log_debug("Failed to write all YAML data.");
+        return -EIO;
+    }
+
+    return 0;
 }
 
 /////////////////////////////////////////////////////////////////////////////
