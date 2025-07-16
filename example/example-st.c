@@ -505,7 +505,7 @@ int main(int argc, char **argv)
     }
 
     /* Name the thread */
-    ret = pthread_setname_np(thread, "pdserv-rt");
+    ret = pthread_setname_np(thread, "pdserv-example-rt");
     if (ret) {
         fprintf(stderr, "Failed to set thread name: %s\n", strerror(ret));
     }
