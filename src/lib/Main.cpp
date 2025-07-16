@@ -545,7 +545,27 @@ int Main::exportEvents(const char *path) const
     yaml_document_start_event_initialize(&event, NULL, NULL, NULL, 0);
     emit(&emitter, &event);
 
-    // Start sequence
+    // Start Mapping
+    yaml_mapping_start_event_initialize(&event, NULL, NULL, 1,
+            YAML_BLOCK_MAPPING_STYLE);
+    emit(&emitter, &event);
+
+    // Version
+    yaml_scalar_event_initialize(&event, NULL, NULL,
+            (yaml_char_t *) "version", -1, 1, 0, YAML_PLAIN_SCALAR_STYLE);
+    emit(&emitter, &event);
+
+    yaml_scalar_event_initialize(&event, NULL, NULL,
+            (yaml_char_t *) "1",
+            -1, 1, 0, YAML_PLAIN_SCALAR_STYLE);
+    emit(&emitter, &event);
+
+    // Events
+    yaml_scalar_event_initialize(&event, NULL, NULL,
+            (yaml_char_t *) "events", -1, 1, 0, YAML_PLAIN_SCALAR_STYLE);
+    emit(&emitter, &event);
+
+    // Start sequence with events
     yaml_sequence_start_event_initialize(&event, NULL, NULL, 1,
             YAML_BLOCK_SEQUENCE_STYLE);
     emit(&emitter, &event);
@@ -580,6 +600,10 @@ int Main::exportEvents(const char *path) const
 
     // End sequence
     yaml_sequence_end_event_initialize(&event);
+    emit(&emitter, &event);
+
+    // End mapping
+    yaml_mapping_end_event_initialize(&event);
     emit(&emitter, &event);
 
     // End document
