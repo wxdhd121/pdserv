@@ -9,6 +9,10 @@ pthread::Mutex mutex;
 pthread::AtomicCounter<size_t> counter;
 
 struct mythread: pthread::Thread {
+    mythread():
+        pthread::Thread("test")
+    {}
+
     void run() {
         ++counter;
     }
