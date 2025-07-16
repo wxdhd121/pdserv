@@ -1,7 +1,5 @@
 /*****************************************************************************
  *
- *  $Id$
- *
  *  Copyright 2017 Richard Hacker (lerichi at gmx dot net)
  *
  *  This file is part of the pdserv library.
@@ -148,7 +146,8 @@ namespace pthread {
             struct CancelThread : std::exception
             {};
 
-            Thread();
+            Thread(const std::string &);
+            Thread() = delete;
             virtual ~Thread();
 
             void set_priority(int);
@@ -173,6 +172,7 @@ namespace pthread {
             pthread_t id;
             int rt_priority = priority_unset_value;
             bool was_started = false;
+            std::string name;
     };
 }
 

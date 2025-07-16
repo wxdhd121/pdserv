@@ -1,7 +1,5 @@
 /*****************************************************************************
  *
- *  $Id$
- *
  *  Copyright 2017 Richard Hacker (lerichi at gmx dot net)
  *
  *  This file is part of the pdserv library.
@@ -67,7 +65,8 @@ Mutex::~Mutex()
 
 ////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////
-Thread::Thread()
+Thread::Thread(const std::string &name):
+    name(name)
 {
     pthread_attr_init(&attr);
 }
@@ -96,8 +95,16 @@ int Thread::start()
         return 0;
 
     const int ans = pthread_create(&id, &attr, &start_routine, this);
-    if (ans == 0)
+    if (ans == 0) {
         was_started = true;
+
+        int ret = pthread_setname_np(id, name.c_str());
+        if (ret) {
+            fprintf(stderr, "Failed to set thread name to %s: %s\n",
+                    name.c_str(),
+                    strerror(ret));
+        }
+    }
     return ans;
 }
 
