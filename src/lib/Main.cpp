@@ -487,6 +487,12 @@ void Main::resetEvent(const Event* event,
 }
 
 /////////////////////////////////////////////////////////////////////////////
+int Main::exportEvents(const char *) const
+{
+    return -ENOMEM;
+}
+
+/////////////////////////////////////////////////////////////////////////////
 int Main::setValue(const PdServ::ProcessParameter* p,
         const char* buf, size_t offset, size_t count,
         const char** value, const struct timespec** time)
