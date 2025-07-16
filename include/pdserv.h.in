@@ -1,9 +1,9 @@
 /*****************************************************************************
  *
- *  $Id: pdserv.h,v fa0afd9f0a9e 2015/12/21 10:02:02 lerichi $
  *  vim:ft=c:tw=78
  *
  *  Copyright 2010 - 2016  Richard Hacker (lerichi at gmx dot net)
+ *                   2025  Florian Pose <fp@igh.de>
  *
  *  This file is part of the pdserv library.
  *
@@ -496,6 +496,13 @@ PDSERV_EXPORT void pdserv_event_set_all(
                                  *   that specified when calling pdserv_event()
                                  */
         const struct timespec *t /**< Current time */
+        );
+
+/** Export registered events to YAML file.
+ */
+PDSERV_EXPORT int pdserv_event_export(
+        const struct pdserv* pdserv, /**< Handle to pdserv */
+        const char *path /**< Export path. */
         );
 
 /** Callback on a parameter update event

@@ -34,3 +34,8 @@ LIBPDSERV_3.3 {
         pdserv_version_str;
         pdserv_full_version;
 } LIBPDSERV_3.2;
+
+LIBPDSERV_3.4 {
+    global:
+        pdserv_event_export;
+} LIBPDSERV_3.3;
