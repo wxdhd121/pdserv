@@ -159,7 +159,8 @@ void SubscriptionManager::newSignal( const PdServ::Signal *s)
                 g->time.reset(new uint64_t[s->blocksize + !s->blocksize]);
                 g->timePtr = g->time.get();
                 log_debug("s=%zu %zu:%zu:%zu %p", s->blocksize,
-                        git->first, s->decimation, s->blocksize, g->time);
+                        git->first, s->decimation, s->blocksize,
+                        g->time.get());
             }
 
             g->insert(s);
