@@ -663,94 +663,61 @@ out_error:
 }
 
 /////////////////////////////////////////////////////////////////////////////
-static int yaml_input_callback(void *data, unsigned char *buffer,
-        size_t size, size_t *size_read) {
-    std::istream* is = static_cast<std::istream*>(data);
-    if (!is || is->eof()) {
-        *size_read = 0;
-        return 1;
-    }
-
-    is->read(reinterpret_cast<char*>(buffer), size);
-    *size_read = is->gcount();
-
-    if (is->bad()) {
-        return 0;
-    }
-
-    return 1;
-}
-
-/////////////////////////////////////////////////////////////////////////////
 int Main::importMessages(const std::string &path, const std::string &lang)
 {
     log_debug("Importing events from %s with language %s.",
             path.c_str(), lang.c_str());
 
-    std::ifstream fin(path, std::ios::binary);
-    if (!fin) {
-        std::cerr << "Failed to open file: " << path << std::endl;
-        log_debug("Failed to open %s", path.c_str());
+    PdServ::Config yaml;
+    const char *err {yaml.load(path.c_str())};
+    if (err) {
+        log_debug("Error opening %s: %s", path.c_str(), err);
         return -EIO;
     }
 
-    yaml_parser_t parser;
-    yaml_event_t event;
-
-    if (!yaml_parser_initialize(&parser)) {
-        log_debug("Failed to initialize parser!");
-        return -EIO;
+    if (yaml["content"].toString() != "EtherLabPlainMessages") {
+        log_debug("Found \"%s\" as content. Aborting.",
+                yaml["content"].toString().c_str());
+        return -EPROTO;
     }
 
-    yaml_parser_set_input(&parser, yaml_input_callback, &fin);
+    if (yaml["version"].toInt() != 1) {
+        log_debug("Found \"%s\" as content. "
+                "Maximum supported version is 1. Aborting.",
+                yaml["version"].toString().c_str());
+        return -EPROTO;
+    }
 
-    bool done {false};
-    int ret {0};
-    while (not done) {
-        if (not yaml_parser_parse(&parser, &event)) {
-            log_debug("Parser error: %s", parser.problem);
-            ret = -EIO;
+    auto messages = yaml["messages"];
+    int index {0};
+    while (true) {
+        auto message = messages[index];
+        if (not message or not message.isMapping()) {
             break;
         }
+        log_debug("msg %s", message["path"].toString().c_str());
 
-        switch (event.type) {
-            case YAML_STREAM_START_EVENT:
-                std::cout << "Stream start" << std::endl;
+        std::vector<std::string> texts;
+        auto elements = message["elements"];
+        int elemIndex {0};
+        while (true) {
+            auto element = elements[elemIndex];
+            if (not element or not element.isMapping()) {
                 break;
-            case YAML_STREAM_END_EVENT:
-                std::cout << "Stream end" << std::endl;
-                done = true;
-                break;
-            case YAML_DOCUMENT_START_EVENT:
-                std::cout << "Document start" << std::endl;
-                break;
-            case YAML_DOCUMENT_END_EVENT:
-                std::cout << "Document end" << std::endl;
-                break;
-            case YAML_SCALAR_EVENT:
-                std::cout << "Scalar: " << event.data.scalar.value << std::endl;
-                break;
-            case YAML_SEQUENCE_START_EVENT:
-                std::cout << "Sequence start" << std::endl;
-                break;
-            case YAML_SEQUENCE_END_EVENT:
-                std::cout << "Sequence end" << std::endl;
-                break;
-            case YAML_MAPPING_START_EVENT:
-                std::cout << "Mapping start" << std::endl;
-                break;
-            case YAML_MAPPING_END_EVENT:
-                std::cout << "Mapping end" << std::endl;
-                break;
-            default:
-                break;
+            }
+            std::string text {element["text"][lang].toString()};
+            log_debug("  text %s", text.c_str());
+            texts.push_back(text);
+            elemIndex++;
         }
 
-        yaml_event_delete(&event);
+        log_debug("width %zu", texts.size());
+        // TODO find event, check nelem, store texts
+        index++;
     }
 
-    yaml_parser_delete(&parser);
-    return ret;
+    log_debug("Loaded %u messages.", index);
+    return 0;
 }
 
 /////////////////////////////////////////////////////////////////////////////
