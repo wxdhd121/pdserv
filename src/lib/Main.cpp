@@ -156,7 +156,16 @@ int Main::setup()
 
     auto exportPath {m_config["eventexport"].toString()};
     if (not exportPath.empty()) {
-        exportEvents(exportPath.c_str());
+        exportEvents(exportPath);
+    }
+
+    auto importLanguage {m_config["importmessageslanguage"].toString()};
+    if (importLanguage.empty()) {
+        importLanguage = "en"; // default value
+    }
+    auto importPath {m_config["importmessages"].toString()};
+    if (not importPath.empty()) {
+        importMessages(importPath, importLanguage);
     }
 
     // Initialize library
@@ -513,19 +522,20 @@ static int emit_helper(yaml_emitter_t *emitter, yaml_event_t *event, int line)
     }
     return ret;
 }
+
 #define emit(emitter, event) \
     if (not emit_helper(emitter, event, __LINE__)) goto out_error;
 
 /////////////////////////////////////////////////////////////////////////////
-int Main::exportEvents(const char *path) const
+int Main::exportEvents(const std::string &path) const
 {
     int success {0};
-    log_debug("Exporting events to %s", path);
+    log_debug("Exporting events to %s", path.c_str());
 
     std::ofstream ofs(path);
     if (not ofs) {
         std::cerr << "Failed to open file.\n";
-        log_debug("Failed to open %s", path);
+        log_debug("Failed to open %s", path.c_str());
         return -EIO;
     }
 
@@ -650,6 +660,97 @@ out_error:
     }
 
     return 0;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+static int yaml_input_callback(void *data, unsigned char *buffer,
+        size_t size, size_t *size_read) {
+    std::istream* is = static_cast<std::istream*>(data);
+    if (!is || is->eof()) {
+        *size_read = 0;
+        return 1;
+    }
+
+    is->read(reinterpret_cast<char*>(buffer), size);
+    *size_read = is->gcount();
+
+    if (is->bad()) {
+        return 0;
+    }
+
+    return 1;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+int Main::importMessages(const std::string &path, const std::string &lang)
+{
+    log_debug("Importing events from %s with language %s.",
+            path.c_str(), lang.c_str());
+
+    std::ifstream fin(path, std::ios::binary);
+    if (!fin) {
+        std::cerr << "Failed to open file: " << path << std::endl;
+        log_debug("Failed to open %s", path.c_str());
+        return -EIO;
+    }
+
+    yaml_parser_t parser;
+    yaml_event_t event;
+
+    if (!yaml_parser_initialize(&parser)) {
+        log_debug("Failed to initialize parser!");
+        return -EIO;
+    }
+
+    yaml_parser_set_input(&parser, yaml_input_callback, &fin);
+
+    bool done {false};
+    int ret {0};
+    while (not done) {
+        if (not yaml_parser_parse(&parser, &event)) {
+            log_debug("Parser error: %s", parser.problem);
+            ret = -EIO;
+            break;
+        }
+
+        switch (event.type) {
+            case YAML_STREAM_START_EVENT:
+                std::cout << "Stream start" << std::endl;
+                break;
+            case YAML_STREAM_END_EVENT:
+                std::cout << "Stream end" << std::endl;
+                done = true;
+                break;
+            case YAML_DOCUMENT_START_EVENT:
+                std::cout << "Document start" << std::endl;
+                break;
+            case YAML_DOCUMENT_END_EVENT:
+                std::cout << "Document end" << std::endl;
+                break;
+            case YAML_SCALAR_EVENT:
+                std::cout << "Scalar: " << event.data.scalar.value << std::endl;
+                break;
+            case YAML_SEQUENCE_START_EVENT:
+                std::cout << "Sequence start" << std::endl;
+                break;
+            case YAML_SEQUENCE_END_EVENT:
+                std::cout << "Sequence end" << std::endl;
+                break;
+            case YAML_MAPPING_START_EVENT:
+                std::cout << "Mapping start" << std::endl;
+                break;
+            case YAML_MAPPING_END_EVENT:
+                std::cout << "Mapping end" << std::endl;
+                break;
+            default:
+                break;
+        }
+
+        yaml_event_delete(&event);
+    }
+
+    yaml_parser_delete(&parser);
+    return ret;
 }
 
 /////////////////////////////////////////////////////////////////////////////
