@@ -428,8 +428,8 @@ PDSERV_EXPORT void pdserv_event_set_text(
         struct pdevent* event,  /**< Handle to event */
         const char * const *text /**< Event text list, same size as event
                                  *
-                                 * PdServ does not make a copy of these
-                                 * messages. They must be available
+                                 * PdServ makes copies of these
+                                 * messages. They need not to be available
                                  * permanently. */
         );
 
