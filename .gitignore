@@ -13,7 +13,6 @@ CMakeFiles
 /doc/Makefile
 /include/pdserv.h
 /Makefile
-/release.sh
 /src/Makefile
 /src/libpdserv.pc
 /src/libpdserv.so*
