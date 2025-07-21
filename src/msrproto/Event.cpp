@@ -40,7 +40,7 @@ bool Event::toXml(Session* session, const PdServ::EventData& eventData,
                 parent ? parent->createChild(tag) : session->createElement(tag));
 
         XmlElement::Attribute(msg, "name").setEscaped(event->path);
-        if (event->nelem > 1)
+        if (event->nelem() > 1)
             XmlElement::Attribute(msg, "index") << eventData.index;
         XmlElement::Attribute(msg, "seq") << eventData.seqNo;
         if (eventData.state)
@@ -48,9 +48,9 @@ bool Event::toXml(Session* session, const PdServ::EventData& eventData,
                 << getPrioInt(eventData.priority);
         XmlElement::Attribute(msg, "time") << eventData.time;
         if (eventData.state
-                and event->message and event->message[eventData.index])
+                and not event->messages[eventData.index].empty())
             XmlElement::Attribute(msg, "text")
-                .setEscaped(event->message[eventData.index]);
+                .setEscaped(event->messages[eventData.index]);
     }
 
     return event;

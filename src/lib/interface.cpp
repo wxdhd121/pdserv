@@ -185,13 +185,13 @@ struct pdevent *pdserv_event(
     Main *main = reinterpret_cast<Main*>(pdserv);
 
     return reinterpret_cast<struct pdevent *>(
-            main->addEvent(path, n, 0));
+            main->addEvent(path, n));
 }
 
 /////////////////////////////////////////////////////////////////////////////
 void pdserv_event_set_text(struct pdevent* event, const char * const *text)
 {
-    reinterpret_cast<Event*>(event)->message = text;
+    reinterpret_cast<Event*>(event)->setTexts(text);
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -225,7 +225,7 @@ void pdserv_event_reset(const struct pdevent *event,
 void pdserv_event_set_all(const struct pdevent *event,
          const unsigned int* prio, const timespec *t)
 {
-    size_t count = reinterpret_cast<const Event*>(event)->nelem;
+    size_t count = reinterpret_cast<const Event*>(event)->nelem();
     for (size_t i = 0; i < count; ++i)
         pdserv_event_set(event, i, *prio++, t);
 }

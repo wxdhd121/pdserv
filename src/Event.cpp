@@ -1,7 +1,5 @@
 /*****************************************************************************
  *
- *  $Id$
- *
  *  Copyright 2010 Richard Hacker (lerichi at gmx dot net)
  *
  *  This file is part of the pdserv library.
@@ -19,75 +17,38 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
  *
- *****************************************************************************/
+ ****************************************************************************/
 
 #include "Event.h"
 #include "Config.h"
 
 using namespace PdServ;
 
-////////////////////////////////////////////////////////////////////////////
-////////////////////////////////////////////////////////////////////////////
-Event::Event(const char *path, size_t nelem, const char * const *messages):
+//////////////////////////////////////////////////////////////////////////////
+Event::Event(const char *path, size_t nelem):
     path(path),
-    nelem(nelem),
-    message(messages)
+    messages(nelem)
 {
+    if (nelem <= 0) {
+        throw std::invalid_argument(
+                "Event element count must be greater zero");
+    }
 }
 
-////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////
 Event::~Event()
 {
 }
 
-// ////////////////////////////////////////////////////////////////////////////
-// std::string Event::formatMessage(size_t index) const
-// {
-//     std::string message = this->message;
-// 
-//     // Replace occurrances of %m with messages from 'indexmapping'
-//     size_t i = message.find("%m");
-//     if (i != message.npos) {
-//         IndexMap::const_iterator it = indexMap.find(index);
-// 
-//         if (it != indexMap.end())
-//             message.replace(i, 2, it->second);
-//     }
-// 
-//     // Replace occurrances of %i with index, possibly offset by 'indexoffset'
-//     i = message.find("%i");
-//     if (i != message.npos) {
-//         std::ostringstream os;
-//         os << (int)index + indexOffset;
-//         message.replace(i, 2, os.str());
-//     }
-// 
-//     return message;
-// }
-
-// ////////////////////////////////////////////////////////////////////////////
-// std::string Event::formatMessage(const Config& config, size_t index) const
-// {
-//     std::string message = config["message"].toString();
-// 
-//     // Replace occurrances of %m with messages from 'indexmapping'
-//     size_t i = message.find("%m");
-//     if (i != message.npos) {
-//         std::ostringstream os;
-//         os << index;
-//         std::string mapping = config["indexmapping"][os.str()].toString();
-// 
-//         if (!message.empty())
-//             message.replace(i, 2, mapping);
-//     }
-// 
-//     // Replace occurrances of %i with index, possibly offset by 'indexoffset'
-//     i = message.find("%i");
-//     if (i != message.npos) {
-//         std::ostringstream os;
-//         os << index + config["indexoffset"].toInt();
-//         message.replace(i, 2, os.str());
-//     }
-// 
-//     return message;
-// }
+//////////////////////////////////////////////////////////////////////////////
+void Event::setTexts(const char * const *msg)
+{
+    for (size_t i = 0; i < messages.size(); i++) {
+        if (msg[i]) {
+            messages[i] = msg[i];
+        }
+        else {
+            messages[i].clear();
+        }
+    }
+}

@@ -1,7 +1,5 @@
 /*****************************************************************************
  *
- *  $Id$
- *
  *  Copyright 2010 Richard Hacker (lerichi at gmx dot net)
  *
  *  This file is part of the pdserv library.
@@ -31,8 +29,8 @@ struct timespec;
 
 class Event: public PdServ::Event {
     public:
-        Event( Main *main, const char* path,
-                size_t nelem, const char * const *messages);
+        Event(Main *main, const char *path, size_t nelem);
+        Event() = delete;
         ~Event();
 
         Main * const main;
@@ -41,7 +39,6 @@ class Event: public PdServ::Event {
         void reset(size_t element, const timespec *t) const;
 
     private:
-
         Priority* const m_state;
 };
 
