@@ -691,7 +691,7 @@ void Main::newEvent(const Event* event,
     os << '/' << '/';
 
     if (state and not event->messages[index].empty()) {
-        os << ' ' << LOG4CPLUS_C_STR_TO_TSTRING(event->messages[index]);
+        os << ' ' << LOG4CPLUS_STRING_TO_TSTRING(event->messages[index]);
     }
 
     eventLog.log(log_prio, os.str());
