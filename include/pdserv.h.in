@@ -212,8 +212,8 @@ typedef int (*gettime_t)(struct timespec*);
  *      - NULL on error
  */
 PDSERV_EXPORT struct pdserv* pdserv_create(
-        const char *name,       /**< Name of the process */
-        const char *version,    /**< Version string */
+        const char *name,       /**< Name of the process. */
+        const char *version,    /**< Version string. */
         gettime_t gettime_cb    /**< Function used by the library
                                  * when the system time is required.
                                  * Essentially, this function should call
@@ -426,7 +426,9 @@ PDSERV_EXPORT struct pdevent *pdserv_event(
  */
 PDSERV_EXPORT void pdserv_event_set_text(
         struct pdevent* event,  /**< Handle to event */
-        const char * const *text /**< Event text list, same size as event
+        const char * const *text /**< Event text list, same size as event.
+                                 *
+                                 * Text messages shall be UTF-8 encoded.
                                  *
                                  * PdServ makes copies of these
                                  * messages. They need not to be available
