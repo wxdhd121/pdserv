@@ -27,9 +27,12 @@ using namespace PdServ;
 //////////////////////////////////////////////////////////////////////////////
 Event::Event(const char *path, size_t nelem):
     path(path),
-    nelem(nelem),
     messages(nelem)
 {
+    if (nelem <= 0) {
+        throw std::invalid_argument(
+                "Event element count must be greater zero");
+    }
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -40,7 +43,7 @@ Event::~Event()
 //////////////////////////////////////////////////////////////////////////////
 void Event::setTexts(const char * const *msg)
 {
-    for (size_t i = 0; i < nelem; i++) {
+    for (size_t i = 0; i < messages.size(); i++) {
         if (msg[i]) {
             messages[i] = msg[i];
         }

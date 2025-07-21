@@ -44,7 +44,9 @@ class Event {
 
         const std::string path;
 
-        const size_t nelem;
+        size_t nelem() const {
+            return messages.size();
+        }
         std::vector<std::string> messages;
 };
 

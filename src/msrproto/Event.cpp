@@ -40,7 +40,7 @@ bool Event::toXml(Session* session, const PdServ::EventData& eventData,
                 parent ? parent->createChild(tag) : session->createElement(tag));
 
         XmlElement::Attribute(msg, "name").setEscaped(event->path);
-        if (event->nelem > 1)
+        if (event->nelem() > 1)
             XmlElement::Attribute(msg, "index") << eventData.index;
         XmlElement::Attribute(msg, "seq") << eventData.seqNo;
         if (eventData.state)

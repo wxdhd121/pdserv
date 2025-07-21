@@ -225,7 +225,7 @@ void pdserv_event_reset(const struct pdevent *event,
 void pdserv_event_set_all(const struct pdevent *event,
          const unsigned int* prio, const timespec *t)
 {
-    size_t count = reinterpret_cast<const Event*>(event)->nelem;
+    size_t count = reinterpret_cast<const Event*>(event)->nelem();
     for (size_t i = 0; i < count; ++i)
         pdserv_event_set(event, i, *prio++, t);
 }

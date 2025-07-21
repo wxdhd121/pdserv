@@ -597,7 +597,7 @@ int Main::exportEvents(const std::string &path) const
                 (yaml_char_t *) "nelem", -1, 1, 0, YAML_PLAIN_SCALAR_STYLE);
         emit(&emitter, &event);
 
-        std::string nelem { std::to_string(pdserv_event->nelem) };
+        std::string nelem { std::to_string(pdserv_event->nelem()) };
         yaml_scalar_event_initialize(&event, NULL, NULL,
                 (yaml_char_t *) nelem.c_str(),
                 -1, 1, 0, YAML_PLAIN_SCALAR_STYLE);
@@ -613,7 +613,7 @@ int Main::exportEvents(const std::string &path) const
                 YAML_BLOCK_SEQUENCE_STYLE);
         emit(&emitter, &event);
 
-        for (unsigned int i = 0; i < pdserv_event->nelem; i++) {
+        for (size_t i = 0; i < pdserv_event->nelem(); i++) {
             yaml_scalar_event_initialize(&event, NULL, NULL,
                     (yaml_char_t *) pdserv_event->messages[i].c_str(),
                     -1, 1, 0, YAML_PLAIN_SCALAR_STYLE);
@@ -720,14 +720,14 @@ int Main::importMessages(const std::string &path, const std::string &lang)
             continue;
         }
 
-        if (event->nelem != texts.size()) {
+        if (event->nelem() != texts.size()) {
             log_debug("Size mismatch with event %s (size %zu):"
                     " Imported message has %zu entries.",
-                    path.c_str(), event->nelem, texts.size());
+                    path.c_str(), event->nelem(), texts.size());
             continue;
         }
 
-        for (size_t i = 0; i < event->nelem; i++) {
+        for (size_t i = 0; i < event->nelem(); i++) {
             event->messages[i] = texts[i];
         }
 
@@ -929,7 +929,7 @@ int Main::prefork_init()
     // Now check how much memory is required for events
     eventCount = 0;
     for (EventList::iterator it = events.begin(); it != events.end(); ++it)
-        eventCount += (*it)->nelem;
+        eventCount += (*it)->nelem();
 
     // Increase shared memory by the number of events as well as
     // enough capacity to store eventDataLen event changes

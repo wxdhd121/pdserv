@@ -605,7 +605,7 @@ void Main::newEvent(const Event* event,
     bool state = i_state >= 0;
     EventInstanceVector*& vec = eventMap[event];
     if (!vec)
-        vec = new EventInstanceVector(event->nelem);
+        vec = new EventInstanceVector(event->nelem());
 
     EventInstance*& instance = vec->at(index);
 
@@ -686,7 +686,7 @@ void Main::newEvent(const Event* event,
     }
 
     os << '/' << LOG4CPLUS_STRING_TO_TSTRING(event->path);
-    if (event->nelem > 1)
+    if (event->nelem() > 1)
         os << '[' << index << ']';
     os << '/' << '/';
 
