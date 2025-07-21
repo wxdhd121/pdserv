@@ -156,7 +156,16 @@ int Main::setup()
 
     auto exportPath {m_config["eventexport"].toString()};
     if (not exportPath.empty()) {
-        exportEvents(exportPath.c_str());
+        exportEvents(exportPath);
+    }
+
+    auto importLanguage {m_config["importmessageslanguage"].toString()};
+    if (importLanguage.empty()) {
+        importLanguage = "en"; // default value
+    }
+    auto importPath {m_config["importmessages"].toString()};
+    if (not importPath.empty()) {
+        importMessages(importPath, importLanguage);
     }
 
     // Initialize library
@@ -440,11 +449,9 @@ int Main::gettime(struct timespec* t) const
 }
 
 /////////////////////////////////////////////////////////////////////////////
-Event* Main::addEvent (
-        const char *path, size_t nelem, const char * const *messages)
+Event* Main::addEvent(const char *path, size_t nelem)
 {
-    events.push_back(std::unique_ptr<Event>{new Event(this, path, nelem, messages)});
-
+    events.push_back(std::unique_ptr<Event>{new Event(this, path, nelem)});
     return events.back().get();
 }
 
@@ -513,19 +520,20 @@ static int emit_helper(yaml_emitter_t *emitter, yaml_event_t *event, int line)
     }
     return ret;
 }
+
 #define emit(emitter, event) \
     if (not emit_helper(emitter, event, __LINE__)) goto out_error;
 
 /////////////////////////////////////////////////////////////////////////////
-int Main::exportEvents(const char *path) const
+int Main::exportEvents(const std::string &path) const
 {
     int success {0};
-    log_debug("Exporting events to %s", path);
+    log_debug("Exporting events to %s", path.c_str());
 
     std::ofstream ofs(path);
     if (not ofs) {
         std::cerr << "Failed to open file.\n";
-        log_debug("Failed to open %s", path);
+        log_debug("Failed to open %s", path.c_str());
         return -EIO;
     }
 
@@ -589,34 +597,32 @@ int Main::exportEvents(const char *path) const
                 (yaml_char_t *) "nelem", -1, 1, 0, YAML_PLAIN_SCALAR_STYLE);
         emit(&emitter, &event);
 
-        std::string nelem { std::to_string(pdserv_event->nelem) };
+        std::string nelem { std::to_string(pdserv_event->nelem()) };
         yaml_scalar_event_initialize(&event, NULL, NULL,
                 (yaml_char_t *) nelem.c_str(),
                 -1, 1, 0, YAML_PLAIN_SCALAR_STYLE);
         emit(&emitter, &event);
 
-        if (pdserv_event->message) {
+        yaml_scalar_event_initialize(&event, NULL, NULL,
+                (yaml_char_t *) "messages", -1, 1, 0,
+                YAML_PLAIN_SCALAR_STYLE);
+        emit(&emitter, &event);
+
+        // Start sequence with messages
+        yaml_sequence_start_event_initialize(&event, NULL, NULL, 1,
+                YAML_BLOCK_SEQUENCE_STYLE);
+        emit(&emitter, &event);
+
+        for (size_t i = 0; i < pdserv_event->nelem(); i++) {
             yaml_scalar_event_initialize(&event, NULL, NULL,
-                    (yaml_char_t *) "messages", -1, 1, 0,
-                    YAML_PLAIN_SCALAR_STYLE);
-            emit(&emitter, &event);
-
-            // Start sequence with messages
-            yaml_sequence_start_event_initialize(&event, NULL, NULL, 1,
-                    YAML_BLOCK_SEQUENCE_STYLE);
-            emit(&emitter, &event);
-
-            for (unsigned int i = 0; i < pdserv_event->nelem; i++) {
-                yaml_scalar_event_initialize(&event, NULL, NULL,
-                        (yaml_char_t *) pdserv_event->message[i],
-                        -1, 1, 0, YAML_PLAIN_SCALAR_STYLE);
-                emit(&emitter, &event);
-            }
-
-            // End sequence
-            yaml_sequence_end_event_initialize(&event);
+                    (yaml_char_t *) pdserv_event->messages[i].c_str(),
+                    -1, 1, 0, YAML_PLAIN_SCALAR_STYLE);
             emit(&emitter, &event);
         }
+
+        // End sequence
+        yaml_sequence_end_event_initialize(&event);
+        emit(&emitter, &event);
 
         yaml_mapping_end_event_initialize(&event);
         emit(&emitter, &event);
@@ -649,6 +655,86 @@ out_error:
         return -EIO;
     }
 
+    return 0;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+int Main::importMessages(const std::string &path, const std::string &lang)
+{
+    log_debug("Importing events from %s with language %s.",
+            path.c_str(), lang.c_str());
+
+    PdServ::Config yaml;
+    const char *err {yaml.load(path.c_str())};
+    if (err) {
+        log_debug("Error opening %s: %s", path.c_str(), err);
+        return -EIO;
+    }
+
+    if (yaml["content"].toString() != "EtherLabPlainMessages") {
+        log_debug("Found \"%s\" as content. Aborting.",
+                yaml["content"].toString().c_str());
+        return -EPROTO;
+    }
+
+    if (yaml["version"].toInt() != 1) {
+        log_debug("Found \"%s\" as content. "
+                "Maximum supported version is 1. Aborting.",
+                yaml["version"].toString().c_str());
+        return -EPROTO;
+    }
+
+    auto messages = yaml["messages"];
+    int index {0}, loaded {0};
+    while (true) {
+        auto message = messages[index];
+        if (not message or not message.isMapping()) {
+            break;
+        }
+        index++;
+        std::string path {message["path"].toString()};
+        std::vector<std::string> texts;
+        auto elements = message["elements"];
+        int elemIndex {0};
+        while (true) {
+            auto element = elements[elemIndex];
+            if (not element or not element.isMapping()) {
+                break;
+            }
+            std::string text {element["text"][lang].toString()};
+            texts.push_back(text);
+            elemIndex++;
+        }
+
+        Event *event {nullptr};
+        for (const auto &e : events) {
+            if (e->path == path) {
+                event = e.get();
+                break;
+            }
+        }
+
+        if (not event) {
+            log_debug("Event %s not found during message import.",
+                    path.c_str());
+            continue;
+        }
+
+        if (event->nelem() != texts.size()) {
+            log_debug("Size mismatch with event %s (size %zu):"
+                    " Imported message has %zu entries.",
+                    path.c_str(), event->nelem(), texts.size());
+            continue;
+        }
+
+        for (size_t i = 0; i < event->nelem(); i++) {
+            event->messages[i] = texts[i];
+        }
+
+        loaded++;
+    }
+
+    log_debug("Loaded %u/%u messages.", loaded, index);
     return 0;
 }
 
@@ -843,7 +929,7 @@ int Main::prefork_init()
     // Now check how much memory is required for events
     eventCount = 0;
     for (EventList::iterator it = events.begin(); it != events.end(); ++it)
-        eventCount += (*it)->nelem;
+        eventCount += (*it)->nelem();
 
     // Increase shared memory by the number of events as well as
     // enough capacity to store eventDataLen event changes

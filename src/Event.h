@@ -1,7 +1,5 @@
 /*****************************************************************************
  *
- *  $Id$
- *
  *  Copyright 2010 Richard Hacker (lerichi at gmx dot net)
  *
  *  This file is part of the pdserv library.
@@ -24,28 +22,32 @@
 #ifndef EVENT_H
 #define EVENT_H
 
-#include <string>
+#include <cstdint>
 #include <ctime>
-#include <stdint.h>
+#include <string>
+#include <vector>
 
 namespace PdServ {
 
 class Event {
     public:
         enum Priority {
-            Reset, Emergency, Alert, Critical, Error, Warning, Notice, Info, Debug
+            Reset, Emergency, Alert, Critical, Error, Warning, Notice, Info,
+            Debug
         };
 
-        Event(const char *path, size_t nelem, const char * const *messages);
-
+        Event(const char *path, size_t nelem);
+        Event() = delete;
         ~Event();
+
+        void setTexts(const char * const *messages);
 
         const std::string path;
 
-        const size_t nelem;
-        const char * const * message;
-
-    private:
+        size_t nelem() const {
+            return messages.size();
+        }
+        std::vector<std::string> messages;
 };
 
 struct EventData {
