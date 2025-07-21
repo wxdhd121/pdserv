@@ -1,7 +1,5 @@
 /*****************************************************************************
  *
- *  $Id$
- *
  *  Copyright 2010 Richard Hacker (lerichi at gmx dot net)
  *
  *  This file is part of the pdserv library.
@@ -19,7 +17,7 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
  *
- *****************************************************************************/
+ ****************************************************************************/
 
 #include "../Debug.h"
 
@@ -27,9 +25,8 @@
 #include "Main.h"
 
 //////////////////////////////////////////////////////////////////////
-Event::Event( Main *main, const char* path,
-        size_t nelem, const char * const *messages):
-    PdServ::Event(path, nelem, messages),
+Event::Event(Main *main, const char* path, size_t nelem):
+    PdServ::Event(path, nelem),
     main(main),
     m_state(new Priority[nelem])
 {

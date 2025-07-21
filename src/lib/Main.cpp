@@ -449,11 +449,9 @@ int Main::gettime(struct timespec* t) const
 }
 
 /////////////////////////////////////////////////////////////////////////////
-Event* Main::addEvent (
-        const char *path, size_t nelem, const char * const *messages)
+Event* Main::addEvent(const char *path, size_t nelem)
 {
-    events.push_back(std::unique_ptr<Event>{new Event(this, path, nelem, messages)});
-
+    events.push_back(std::unique_ptr<Event>{new Event(this, path, nelem)});
     return events.back().get();
 }
 
@@ -605,28 +603,26 @@ int Main::exportEvents(const std::string &path) const
                 -1, 1, 0, YAML_PLAIN_SCALAR_STYLE);
         emit(&emitter, &event);
 
-        if (pdserv_event->message) {
+        yaml_scalar_event_initialize(&event, NULL, NULL,
+                (yaml_char_t *) "messages", -1, 1, 0,
+                YAML_PLAIN_SCALAR_STYLE);
+        emit(&emitter, &event);
+
+        // Start sequence with messages
+        yaml_sequence_start_event_initialize(&event, NULL, NULL, 1,
+                YAML_BLOCK_SEQUENCE_STYLE);
+        emit(&emitter, &event);
+
+        for (unsigned int i = 0; i < pdserv_event->nelem; i++) {
             yaml_scalar_event_initialize(&event, NULL, NULL,
-                    (yaml_char_t *) "messages", -1, 1, 0,
-                    YAML_PLAIN_SCALAR_STYLE);
-            emit(&emitter, &event);
-
-            // Start sequence with messages
-            yaml_sequence_start_event_initialize(&event, NULL, NULL, 1,
-                    YAML_BLOCK_SEQUENCE_STYLE);
-            emit(&emitter, &event);
-
-            for (unsigned int i = 0; i < pdserv_event->nelem; i++) {
-                yaml_scalar_event_initialize(&event, NULL, NULL,
-                        (yaml_char_t *) pdserv_event->message[i],
-                        -1, 1, 0, YAML_PLAIN_SCALAR_STYLE);
-                emit(&emitter, &event);
-            }
-
-            // End sequence
-            yaml_sequence_end_event_initialize(&event);
+                    (yaml_char_t *) pdserv_event->messages[i].c_str(),
+                    -1, 1, 0, YAML_PLAIN_SCALAR_STYLE);
             emit(&emitter, &event);
         }
+
+        // End sequence
+        yaml_sequence_end_event_initialize(&event);
+        emit(&emitter, &event);
 
         yaml_mapping_end_event_initialize(&event);
         emit(&emitter, &event);
@@ -689,14 +685,14 @@ int Main::importMessages(const std::string &path, const std::string &lang)
     }
 
     auto messages = yaml["messages"];
-    int index {0};
+    int index {0}, loaded {0};
     while (true) {
         auto message = messages[index];
         if (not message or not message.isMapping()) {
             break;
         }
-        log_debug("msg %s", message["path"].toString().c_str());
-
+        index++;
+        std::string path {message["path"].toString()};
         std::vector<std::string> texts;
         auto elements = message["elements"];
         int elemIndex {0};
@@ -706,17 +702,39 @@ int Main::importMessages(const std::string &path, const std::string &lang)
                 break;
             }
             std::string text {element["text"][lang].toString()};
-            log_debug("  text %s", text.c_str());
             texts.push_back(text);
             elemIndex++;
         }
 
-        log_debug("width %zu", texts.size());
-        // TODO find event, check nelem, store texts
-        index++;
+        Event *event {nullptr};
+        for (const auto &e : events) {
+            if (e->path == path) {
+                event = e.get();
+                break;
+            }
+        }
+
+        if (not event) {
+            log_debug("Event %s not found during message import.",
+                    path.c_str());
+            continue;
+        }
+
+        if (event->nelem != texts.size()) {
+            log_debug("Size mismatch with event %s (size %zu):"
+                    " Imported message has %zu entries.",
+                    path.c_str(), event->nelem, texts.size());
+            continue;
+        }
+
+        for (size_t i = 0; i < event->nelem; i++) {
+            event->messages[i] = texts[i];
+        }
+
+        loaded++;
     }
 
-    log_debug("Loaded %u messages.", index);
+    log_debug("Loaded %u/%u messages.", loaded, index);
     return 0;
 }
 

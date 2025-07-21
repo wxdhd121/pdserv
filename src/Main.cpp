@@ -42,14 +42,6 @@
 
 #include <pdserv.h>     // pdserv_full_version
 
-#undef USE_GETTEXT
-#ifdef USE_GETTEXT
-#include <libintl.h>    // gettext()
-#include <locale.h>     // setlocale()
-#else
-#define gettext(s) (s)
-#endif
-
 #include <log4cplus/syslogappender.h>
 #include <log4cplus/consoleappender.h>
 #include <log4cplus/streams.h>
@@ -168,12 +160,6 @@ Main::Main(const std::string& name, const std::string& version):
 #endif
 {
     msrproto = 0;
-
-#ifdef USE_GETTEXT
-    // for gettext()
-    setlocale(LC_ALL, "");
-    textdomain(name.c_str());
-#endif
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -704,9 +690,9 @@ void Main::newEvent(const Event* event,
         os << '[' << index << ']';
     os << '/' << '/';
 
-    if (state and event->message and event->message[index])
-        os << ' '
-            << LOG4CPLUS_C_STR_TO_TSTRING(gettext(event->message[index]));
+    if (state and not event->messages[index].empty()) {
+        os << ' ' << LOG4CPLUS_C_STR_TO_TSTRING(event->messages[index]);
+    }
 
     eventLog.log(log_prio, os.str());
 }

@@ -48,9 +48,9 @@ bool Event::toXml(Session* session, const PdServ::EventData& eventData,
                 << getPrioInt(eventData.priority);
         XmlElement::Attribute(msg, "time") << eventData.time;
         if (eventData.state
-                and event->message and event->message[eventData.index])
+                and not event->messages[eventData.index].empty())
             XmlElement::Attribute(msg, "text")
-                .setEscaped(event->message[eventData.index]);
+                .setEscaped(event->messages[eventData.index]);
     }
 
     return event;

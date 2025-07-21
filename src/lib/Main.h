@@ -1,7 +1,5 @@
 /*****************************************************************************
  *
- *  $Id$
- *
  *  Copyright 2010 Richard Hacker (lerichi at gmx dot net)
  *
  *  This file is part of the pdserv library.
@@ -56,8 +54,7 @@ class Main: public PdServ::Main, public pthread::Thread {
 
         Task* addTask(double sampleTime, const char *name);
 
-        Event* addEvent(const char *path, 
-                size_t nelem, const char * const *messages);
+        Event* addEvent(const char *path, size_t nelem);
         void setEvent(const Event* event, size_t element,
                 PdServ::Event::Priority prio, const timespec* t);
         void resetEvent(const Event* event, size_t element, const timespec* t);
