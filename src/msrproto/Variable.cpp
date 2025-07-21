@@ -1,7 +1,5 @@
 /*****************************************************************************
  *
- *  $Id$
- *
  *  Copyright 2010 Richard Hacker (lerichi at gmx dot net)
  *
  *  This file is part of the pdserv library.
@@ -19,7 +17,7 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
  *
- *****************************************************************************/
+ ****************************************************************************/
 
 #include "Variable.h"
 #include "XmlElement.h"
@@ -139,7 +137,8 @@ void Variable::setAttributes(
     if (!variable->alias.empty())
         XmlElement::Attribute(element, "alias").setEscaped(variable->alias);
     if (!variable->comment.empty())
-        XmlElement::Attribute(element, "comment").setEscaped(variable->comment);
+        XmlElement::Attribute(element, "comment")
+            .setEscaped(variable->comment);
 
     setDataType(element, dtype, dim);
 

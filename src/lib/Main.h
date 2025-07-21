@@ -17,7 +17,7 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
  *
- *****************************************************************************/
+ ****************************************************************************/
 
 #ifndef LIB_MAIN_H
 #define LIB_MAIN_H
@@ -57,7 +57,8 @@ class Main: public PdServ::Main, public pthread::Thread {
         Event* addEvent(const char *path, size_t nelem);
         void setEvent(const Event* event, size_t element,
                 PdServ::Event::Priority prio, const timespec* t);
-        void resetEvent(const Event* event, size_t element, const timespec* t);
+        void resetEvent(const Event* event, size_t element,
+                const timespec* t);
         int exportEvents(const std::string &) const;
         int importMessages(const std::string &, const std::string &);
 

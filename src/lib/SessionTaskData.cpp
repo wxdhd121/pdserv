@@ -1,7 +1,5 @@
 /*****************************************************************************
  *
- *  $Id$
- *
  *  Copyright 2010 - 2012  Richard Hacker (lerichi at gmx dot net)
  *                         Florian Pose <fp@igh-essen.com>
  *
@@ -20,7 +18,7 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
  *
- *****************************************************************************/
+ ****************************************************************************/
 
 #include "../Debug.h"
 #include "../SessionTask.h"
@@ -90,7 +88,8 @@ void SessionTaskData::init()
                 seqNo = pdo->seqNo;
                 loadSignalList(signals, nelem, signalListId);
 
-                log_debug("Session %p sync'ed: pdo=%p seqNo=%u signalListId=%u",
+                log_debug("Session %p sync'ed: pdo=%p seqNo=%u"
+                        " signalListId=%u",
                         this, (void *) pdo, seqNo, signalListId);
 
                 return;

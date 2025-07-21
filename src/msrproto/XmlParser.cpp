@@ -1,7 +1,5 @@
 /*****************************************************************************
  *
- *  $Id$
- *
  *  Copyright 2010 Richard Hacker (lerichi at gmx dot net)
  *
  *  This file is part of the pdserv library.
@@ -19,7 +17,7 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
  *
- *****************************************************************************/
+ ****************************************************************************/
 
 #include "XmlParser.h"
 #include "Session.h"
@@ -85,8 +83,6 @@ std::streamsize XmlParser::read(std::streambuf* sb)
     std::streamsize n = sb->sgetn(inputEnd, bufEnd - inputEnd);
     if (n > 0)
         inputEnd += n;
-
-//    log_debug("string is %zi %zi %p %s", count, n, name, std::string(name, inputEnd - name).c_str());
 
     return n;
 }
@@ -320,9 +316,9 @@ bool XmlParser::getBool(const char *name, bool* val) const
 
     // Binary attribute, e.g <xsad sync>
     *val = !(str
-            and strcasecmp(str, "1")    // Binary attribute, e.g <xsad sync="1">
-            and strcasecmp(str, "true") // Binary attribute, e.g <xsad sync="true">
-            and strcasecmp(str, "on")); // Binary attribute, e.g <xsad sync="on">
+            and strcasecmp(str, "1")    // Binary attr., e.g <xsad sync="1">
+            and strcasecmp(str, "true") // Binary attr., e.g sync="true">
+            and strcasecmp(str, "on")); // Binary attr., e.g <xsad sync="on">
 
     return true;
 }

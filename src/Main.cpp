@@ -1,7 +1,5 @@
 /*****************************************************************************
  *
- *  $Id$
- *
  *  Copyright 2010 Richard Hacker (lerichi at gmx dot net)
  *
  *  This file is part of the pdserv library.
@@ -19,7 +17,7 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
  *
- *****************************************************************************/
+ ****************************************************************************/
 
 #include "config.h"
 #include "Debug.h"
@@ -125,7 +123,8 @@ struct Main::EventInstance {
         return d;
     }
 
-    friend std::ostream& operator<<(std::ostream& os, const EventInstance& i) {
+    friend std::ostream& operator<<(std::ostream& os,
+            const EventInstance& i) {
         os
             << i.event
             << ' ' << i.index
@@ -789,7 +788,8 @@ int Main::setupTLS(Config tlsConf, log4cplus::Logger& logger)
         gnutls_global_set_log_level(logLevel);
         gnutls_global_set_log_function([](int /*prio*/, const char *err) {
             tlsLogger.forcedLog(
-                    log4cplus::INFO_LOG_LEVEL, LOG4CPLUS_C_STR_TO_TSTRING(err));
+                    log4cplus::INFO_LOG_LEVEL,
+                    LOG4CPLUS_C_STR_TO_TSTRING(err));
         });
         ::tlsLogger = logger;
     }
@@ -1110,7 +1110,8 @@ void Main::initTlsSessionData(gnutls_session_t session) const
     if (verifyClient)
         gnutls_certificate_server_set_request(session, GNUTLS_CERT_REQUIRE);
 
-    gnutls_db_set_retrieve_function(session, [](void *ptr, gnutls_datum_t key) {
+    gnutls_db_set_retrieve_function(session, [](void *ptr,
+                gnutls_datum_t key) {
         return reinterpret_cast<TlsSessionDB *>(ptr)->retrieve(key);
     });
     gnutls_db_set_remove_function(session, [](void *ptr, gnutls_datum_t key) {
@@ -1118,7 +1119,8 @@ void Main::initTlsSessionData(gnutls_session_t session) const
     });
     gnutls_db_set_store_function(
             session, [](void *ptr, gnutls_datum_t key, gnutls_datum_t data) {
-                return reinterpret_cast<TlsSessionDB *>(ptr)->store(key, data);
+                return reinterpret_cast<TlsSessionDB *>(ptr)->store(key,
+                        data);
             });
     gnutls_db_set_ptr(session, &tlsSessionDB);
 }

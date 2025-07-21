@@ -1,7 +1,5 @@
 /*****************************************************************************
  *
- *  $Id$
- *
  *  Copyright 2010-2019 Richard Hacker (lerichi at gmx dot net)
  *
  *  This file is part of the pdserv library.
@@ -19,7 +17,7 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
  *
- *****************************************************************************/
+ ****************************************************************************/
 
 #include "Session.h"
 #include "Event.h"
@@ -37,7 +35,8 @@ bool Event::toXml(Session* session, const PdServ::EventData& eventData,
         const char* tag =
             eventData.state ? getTagName(eventData.priority) : "reset";
         XmlElement msg(
-                parent ? parent->createChild(tag) : session->createElement(tag));
+                parent ? parent->createChild(tag) :
+                session->createElement(tag));
 
         XmlElement::Attribute(msg, "name").setEscaped(event->path);
         if (event->nelem() > 1)

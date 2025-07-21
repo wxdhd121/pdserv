@@ -1,8 +1,6 @@
 /*****************************************************************************
  *
- *  $Id$
- *
- *  copyright (C) 2012 Richard Hacker (lerichi at gmx dot net)
+ *  Copyright (C) 2012 Richard Hacker (lerichi at gmx dot net)
  *
  *  This file is part of the pdserv library.
  *
@@ -19,7 +17,7 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
  *
- *****************************************************************************/
+ ****************************************************************************/
 
 #ifndef DATATYPE_H
 #define DATATYPE_H

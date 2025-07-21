@@ -1,7 +1,5 @@
 /*****************************************************************************
  *
- *  $Id$
- *
  *  Copyright 2010 Richard Hacker (lerichi at gmx dot net)
  *
  *  This file is part of the pdserv library.
@@ -19,7 +17,7 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
  *
- *****************************************************************************/
+ ****************************************************************************/
 
 #include "Session.h"
 #include "Main.h"
@@ -189,8 +187,8 @@ bool Session::saslProcess(
     result = sasl_decode64(response, inlen, clientout, buflen, &clientoutlen);
     if (SASL_OK != result) {
         LOG4CPLUS_ERROR(log,
-                LOG4CPLUS_TEXT("Could not decode client base64 coded string: ")
-                << LOG4CPLUS_C_STR_TO_TSTRING(sasl_errstring(result,0,0)));
+                LOG4CPLUS_TEXT("Could not decode client base64 string: ")
+                << LOG4CPLUS_C_STR_TO_TSTRING(sasl_errstring(result, 0, 0)));
         return false;
     }
 
@@ -241,10 +239,12 @@ bool Session::saslProcess(
             if (SASL_OK == sasl_getprop(conn, SASL_MECHNAME, strp) and str)
                 os << " mechanism=" << str;
 
-            if (SASL_OK == sasl_getprop(conn, SASL_DEFUSERREALM, strp) and str)
+            if (SASL_OK == sasl_getprop(conn, SASL_DEFUSERREALM, strp)
+                    and str)
                 os << " realm=" << str;
 
-            if (SASL_OK == sasl_getprop(conn, SASL_IPREMOTEPORT, strp) and str)
+            if (SASL_OK == sasl_getprop(conn, SASL_IPREMOTEPORT, strp)
+                    and str)
                 os << " remoteip=" << str;
 
             log.forcedLog(log4cplus::DEBUG_LOG_LEVEL,
@@ -563,7 +563,8 @@ int Session::gnutls_verify_client(gnutls_session_t tls_session)
     std::unique_ptr<gnutls_x509_crt_int, TlsDeleter> crt(raw_crt);
 
     for (unsigned int i = 0; !result and i < list_size; ++i) {
-        result = gnutls_x509_crt_import (crt.get(), certs++, GNUTLS_X509_FMT_DER);
+        result = gnutls_x509_crt_import (crt.get(), certs++,
+                GNUTLS_X509_FMT_DER);
         if (result) {
             LOG4CPLUS_FATAL(session->log,
                     LOG4CPLUS_TEXT("gnutls_x509_crt_import(")
@@ -623,7 +624,8 @@ int Session::gnutls_verify_client(gnutls_session_t tls_session)
                 if (it != blacklist.end()) {
                     LOG4CPLUS_FATAL(session->log,
                             LOG4CPLUS_TEXT(
-                                "Certificate is blacklisted. Public Key Id = ")
+                                "Certificate is blacklisted."
+                                " Public Key Id = ")
                             << LOG4CPLUS_STRING_TO_TSTRING(std::string(*it)));
                     result = -1;
                     break;

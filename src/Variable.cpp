@@ -1,7 +1,5 @@
 /*****************************************************************************
  *
- *  $Id$
- *
  *  Copyright 2010 Richard Hacker (lerichi at gmx dot net)
  *
  *  This file is part of the pdserv library.
@@ -19,7 +17,7 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
  *
- *****************************************************************************/
+ ****************************************************************************/
 
 #include "Variable.h"
 
@@ -27,7 +25,6 @@
 
 using namespace PdServ;
 
-//////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////
 Variable::Variable(
                 const std::string& path,
@@ -45,25 +42,3 @@ Variable::Variable(
 Variable::~Variable()
 {
 }
-
-// //////////////////////////////////////////////////////////////////////
-// void Variable::print(std::ostream& os, const char *data, size_t nelem) const
-// {
-//     dtype.print(os, data, dim.nelem
-//     if (!nelem)
-//         nelem = 1;
-// 
-//     char delim = '\0';
-// 
-//     log_debug("%s = %zu %zu", path.c_str(), dim.nelem, nelem);
-//     while (nelem--) {
-// 
-//         if (delim)
-//             os << delim;
-//         delim = ';';
-// 
-//         dtype.print(os, data, 1); //dim.nelem);
-// 
-//         data += memSize;
-//     }
-// }

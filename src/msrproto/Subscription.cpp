@@ -1,7 +1,5 @@
 /*****************************************************************************
  *
- *  $Id$
- *
  *  Copyright 2010 Richard Hacker (lerichi at gmx dot net)
  *
  *  This file is part of the pdserv library.
@@ -19,7 +17,7 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
  *
- *****************************************************************************/
+ ****************************************************************************/
 
 #include "../Signal.h"
 #include "../Debug.h"
@@ -35,7 +33,8 @@ using namespace MsrProto;
 
 /////////////////////////////////////////////////////////////////////////////
 Subscription::Subscription(const Channel *channel,
-        size_t decimation, size_t blocksize, bool base64, std::streamsize precision):
+        size_t decimation, size_t blocksize, bool base64,
+        std::streamsize precision):
     channel(channel),
     decimation(blocksize ? decimation : 1),
     blocksize(blocksize),

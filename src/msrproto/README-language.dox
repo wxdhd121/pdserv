@@ -461,8 +461,8 @@ Command attributes:
     - _short_ [bool] (o): Only show _index_, _name_, _time_ and
       _value_/_hexvalue_ in reply. This reduces communication overhead when
       the signal is known.
-    - _hex_ [bool] (o, since v3): Return value in [hexadecimal](#hexdec) representation
-      using the **hexvalue** attribute.
+    - _hex_ [bool] (o, since v3): Return value in [hexadecimal](#hexdec)
+      representation using the **hexvalue** attribute.
 
 \*) If neither **name** (dominant) or **index** is specified, a complete
 signal listing of all signals is performed. The listing is enclosed in a
@@ -496,8 +496,9 @@ Example:
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 <rk index="29"/>
 <channel index="29" name="/osc/derivative" comment="Derivative of [cos,sin]"
-    datasize="8" typ="TDBL_LIST" anz="2" cnum="2" rnum="1" orientation="VECTOR"
-    text="Derivative of [cos,sin]" dir="1" bufsize="1000" task="0" HZ="100"
+    datasize="8" typ="TDBL_LIST" anz="2" cnum="2" rnum="1"
+    orientation="VECTOR" text="Derivative of [cos,sin]" dir="1"
+    bufsize="1000" task="0" HZ="100"
     time="1565280630.398467" value="11.04316657549318,-5.031003686345138"/>
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -907,8 +908,8 @@ Attributes are:
         - -1: Scalar event
         - 0..N-1: element index when event path is a vector
 
-- _seq_ [uint32]: (since v3) Event sequence number, linearly increasing, rolling over at
-  2^32-1
+- _seq_ [uint32]: (since v3) Event sequence number, linearly increasing,
+  rolling over at 2^32-1
 - _prio_ [enum]: (since v3) Priority
         | prio  | Priority  | Tag name   |
         | ----- | --------- | ---------- |

@@ -1,7 +1,5 @@
 /*****************************************************************************
  *
- *  $Id$
- *
  *  Copyright 2010 Richard Hacker (lerichi at gmx dot net)
  *
  *  This file is part of the pdserv library.
@@ -19,7 +17,7 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
  *
- *****************************************************************************/
+ ****************************************************************************/
 
 #include "TimeSignal.h"
 #include "Session.h"
@@ -58,7 +56,8 @@ double TimeSignal::poll(const PdServ::Session *s,
     const struct timespec *time = session->getTaskTime(task);
 
     if (time) {
-        *reinterpret_cast<double*>(buf) = 1.0e-9 * time->tv_nsec + time->tv_sec;
+        *reinterpret_cast<double*>(buf) =
+            1.0e-9 * time->tv_nsec + time->tv_sec;
 
         if (t)
             *t = *time;

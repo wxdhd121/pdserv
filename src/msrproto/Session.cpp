@@ -1,7 +1,5 @@
 /*****************************************************************************
  *
- *  $Id$
- *
  *  Copyright 2010 Richard Hacker (lerichi at gmx dot net)
  *
  *  This file is part of the pdserv library.
@@ -19,7 +17,7 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
  *
- *****************************************************************************/
+ ****************************************************************************/
 
 #include <streambuf>
 #include <cerrno>       // ENAMETOOLONG
@@ -387,7 +385,8 @@ void Session::run()
             }
         }
 
-        for (SubscriptionManagerVector::iterator it = subscriptionManager.begin();
+        for (SubscriptionManagerVector::iterator it =
+                subscriptionManager.begin();
                 it != subscriptionManager.end(); ++it)
             (*it)->rxPdo(quiet);
 
@@ -804,7 +803,8 @@ void Session::xsad(const XmlParser* parser)
     const Server::Channels& channel = server->getChannels();
 
     if (parser->isTrue("sync")) {
-        for (SubscriptionManagerVector::iterator it = subscriptionManager.begin();
+        for (SubscriptionManagerVector::iterator it =
+                subscriptionManager.begin();
                 it != subscriptionManager.end(); ++it)
             (*it)->sync();
         quiet = false;
@@ -908,12 +908,14 @@ void Session::xsod(const XmlParser* parser)
                 it != intList.end(); it++) {
             if (*it < channel.size()) {
                 size_t taskIdx = channel[*it]->signal->task->index;
-                subscriptionManager[taskIdx]->unsubscribe(channel[*it], group);
+                subscriptionManager[taskIdx]->unsubscribe(channel[*it],
+                        group);
             }
         }
     }
     else
-        for (SubscriptionManagerVector::iterator it = subscriptionManager.begin();
+        for (SubscriptionManagerVector::iterator it =
+                subscriptionManager.begin();
                 it != subscriptionManager.end(); ++it)
             (*it)->clear();
 }

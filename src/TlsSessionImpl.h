@@ -17,7 +17,7 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
  *
- *****************************************************************************/
+ ****************************************************************************/
 
 #ifndef PDSERV_TLSSESSION_IMPL_H
 #define PDSERV_TLSSESSION_IMPL_H
@@ -134,7 +134,8 @@ void PdServ::TlsSession<Parent>::initial()
         }
     }
     LOG4CPLUS_FATAL(
-            PdServ::Session::log, LOG4CPLUS_TEXT("gnutls_handshake() failed"));
+            PdServ::Session::log,
+            LOG4CPLUS_TEXT("gnutls_handshake() failed"));
     throw pthread::Thread::CancelThread();
 }
 

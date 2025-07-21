@@ -1,7 +1,5 @@
 /*****************************************************************************
  *
- *  $Id$
- *
  *  Copyright 2010 Richard Hacker (lerichi at gmx dot net)
  *
  *  This file is part of the pdserv library.
@@ -19,7 +17,7 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
  *
- *****************************************************************************/
+ ****************************************************************************/
 
 #include <cstring>
 #include <cstdio>
@@ -217,7 +215,8 @@ std::string Config::toString(const std::string& defaultString) const
     if (!node or node->type != YAML_SCALAR_NODE)
         return defaultString;
 
-    return std::string((char*)node->data.scalar.value, node->data.scalar.length);
+    return std::string((char*) node->data.scalar.value,
+            node->data.scalar.length);
 }
 
 /////////////////////////////////////////////////////////////////////////////

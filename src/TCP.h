@@ -1,7 +1,5 @@
 /*****************************************************************************
  *
- *  $Id$
- *
  *  Copyright 2017 Richard Hacker (lerichi at gmx dot net)
  *
  *  This file is part of the pdserv library.
@@ -19,7 +17,7 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
  *
- *****************************************************************************/
+ ****************************************************************************/
 
 #ifndef TCP_H
 #define TCP_H
@@ -47,8 +45,10 @@ namespace net {
             // return: string <IP><sep><port> of listen socket
             std::string getAddr(char sep = ':') const;
 
-            // select between multiple sockets. returns first available socket or NULL
-            static TCPSocket* select(std::vector<TCPSocket*> const& sockets, int msec = -1);
+            // select between multiple sockets. returns first available
+            // socket or NULL
+            static TCPSocket* select(std::vector<TCPSocket*> const& sockets,
+                    int msec = -1);
 
         protected:
             /// Constructor

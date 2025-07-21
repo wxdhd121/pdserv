@@ -1,7 +1,5 @@
 /*****************************************************************************
  *
- *  $Id$
- *
  *  Copyright 2010 Richard Hacker (lerichi at gmx dot net)
  *
  *  This file is part of the pdserv library.
@@ -19,7 +17,7 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
  *
- *****************************************************************************/
+ ****************************************************************************/
 
 #include "config.h"
 
@@ -308,8 +306,9 @@ void Server::initial()
     if (listenTo(interface, port, *secure_server) != 1) {
         LOG4CPLUS_ERROR(
                 log,
-                LOG4CPLUS_TEXT("TLS Port in \"") << LOG4CPLUS_STRING_TO_TSTRING(
-                        bindaddr) << LOG4CPLUS_TEXT("\" already in use"));
+                LOG4CPLUS_TEXT("TLS Port in \"")
+                << LOG4CPLUS_STRING_TO_TSTRING(
+                    bindaddr) << LOG4CPLUS_TEXT("\" already in use"));
         return;
     }
 
@@ -374,7 +373,8 @@ void Server::run()
         return;
 #ifdef GNUTLS_FOUND
     const auto servers = secure_server
-            ? std::vector<net::TCPSocket *> {server.get(), secure_server.get()}
+            ? std::vector<net::TCPSocket *> {server.get(),
+                secure_server.get()}
             : std::vector<net::TCPSocket *> {server.get()};
     while (const auto pending_server = static_cast<net::TCPServer *>(
                    net::TCPSocket::select(servers))) {
@@ -404,7 +404,8 @@ void Server::run()
                 session = new Session(this, pending_server);
 #ifdef GNUTLS_FOUND
             else if (pending_server == secure_server.get())
-                session = new PdServ::TlsSession<Session>(this, pending_server);
+                session = new PdServ::TlsSession<Session>(this,
+                        pending_server);
 #endif
 
             session->setSockOpt(SOL_SOCKET, SO_KEEPALIVE, 1);
@@ -502,7 +503,8 @@ const Server::Channels& Server::getChannels() const
 
 /////////////////////////////////////////////////////////////////////////////
 void Server::listDir(PdServ::Session *session,
-        XmlElement& xml, const std::string& path, bool hex, bool derived) const
+        XmlElement& xml, const std::string& path, bool hex,
+        bool derived) const
 {
     variableDirectory.list(session, xml, path, 0, hex, derived);
 }

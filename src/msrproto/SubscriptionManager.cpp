@@ -1,7 +1,5 @@
 /*****************************************************************************
  *
- *  $Id$
- *
  *  Copyright 2010 Richard Hacker (lerichi at gmx dot net)
  *
  *  This file is part of the pdserv library.
@@ -19,7 +17,7 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
  *
- *****************************************************************************/
+ ****************************************************************************/
 
 #include "../Debug.h"
 #include "../Main.h"
@@ -80,7 +78,8 @@ void SubscriptionManager::unsubscribe(const Channel *c, size_t group)
     // Go through all groups (signal, channel, group) to find the signal,
     // keeping in mind that the channel may not even be subscribed yet!
 
-    SignalSubscriptionMap::iterator sit = signalSubscriptionMap.find(c->signal);
+    SignalSubscriptionMap::iterator sit =
+        signalSubscriptionMap.find(c->signal);
     if (sit == signalSubscriptionMap.end())
         return;
 
@@ -154,8 +153,8 @@ void SubscriptionManager::newSignal( const PdServ::Signal *s)
                 &activeSignals[git->first][s->decimation][s->blocksize];
 
             if (g->empty()) {
-                // The blocksize group jas just been created, add data space for
-                // current time
+                // The blocksize group jas just been created, add data space
+                // for current time
                 g->time.reset(new uint64_t[s->blocksize + !s->blocksize]);
                 g->timePtr = g->time.get();
                 log_debug("s=%zu %zu:%zu:%zu %p", s->blocksize,

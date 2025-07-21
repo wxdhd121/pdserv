@@ -18,7 +18,7 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
  *
- *****************************************************************************/
+ ****************************************************************************/
 
 #include "Main.h"
 
@@ -912,7 +912,8 @@ int Main::prefork_init()
 
         // Push the next smaller data type forward by the parameter's
         // memory requirement
-        parameterDataOffset[dataTypeIndex[p->dtype.align()] + 1] += p->memSize;
+        parameterDataOffset[dataTypeIndex[p->dtype.align()] + 1] +=
+            p->memSize;
     }
 
     // Accumulate the offsets so that they follow each other in the shared
@@ -945,7 +946,8 @@ int Main::prefork_init()
     for (TaskList::const_iterator it = task.begin();
             it != task.end(); ++it) {
         taskMemSize[i] = ptr_align(
-                static_cast<const Task*>(*it)->getShmemSpace(bufferTime, bufLimit));
+                static_cast<const Task*>(*it)->getShmemSpace(bufferTime,
+                    bufLimit));
         shmem_len += taskMemSize[i++];
     }
 

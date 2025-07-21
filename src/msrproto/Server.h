@@ -1,7 +1,5 @@
 /*****************************************************************************
  *
- *  $Id$
- *
  *  Copyright 2010 Richard Hacker (lerichi at gmx dot net)
  *
  *  This file is part of the pdserv library.
@@ -19,7 +17,7 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
  *
- *****************************************************************************/
+ ****************************************************************************/
 
 #ifndef MSRSERVER_H
 #define MSRSERVER_H
@@ -143,7 +141,8 @@ class Server: public pthread::Thread {
         void run();
         void final();
 
-        int listenTo(const std::string& interface, const std::string& port, net::TCPServer &server);
+        int listenTo(const std::string& interface, const std::string& port,
+                net::TCPServer &server);
 
         void createChannels(DirectoryNode* baseDir,
                 const PdServ::Task* task);

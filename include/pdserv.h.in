@@ -20,7 +20,7 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
  *
- *****************************************************************************/
+ ****************************************************************************/
 
 /** @file
  * @example example-st.c
@@ -58,13 +58,15 @@
  * \def PDSERV_VERSION_PATCH
  * \brief Current library patch version code. Note: this may be a string!
  */
-#define PDSERV_VERSION(major,minor,patchlevel) \
+#define PDSERV_VERSION(major, minor, patchlevel) \
     (((major) << 16) + ((minor) << 8) + (patchlevel))
-#define PDSERV_VERSION_CODE \
-    PDSERV_VERSION(@PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@)
+
 #define PDSERV_VERSION_MAJOR @PROJECT_VERSION_MAJOR@
 #define PDSERV_VERSION_MINOR @PROJECT_VERSION_MINOR@
 #define PDSERV_VERSION_PATCH @PROJECT_VERSION_PATCH@
+
+#define PDSERV_VERSION_CODE PDSERV_VERSION( \
+        PDSERV_VERSION_MAJOR, PDSERV_VERSION_MINOR, PDSERV_VERSION_PATCH)
 
 #ifdef __cplusplus
 extern "C" {
@@ -334,8 +336,8 @@ PDSERV_EXPORT void pdserv_compound_add_field(
  *    * n: 3
  *    * dim: array_dim
  *
- * Argument \p decimation specifies calculation decimation of the signal within
- * the task if it is not calculated every time.
+ * Argument \p decimation specifies calculation decimation of the signal
+ * within the task if it is not calculated every time.
  */
 PDSERV_EXPORT struct pdvariable *pdserv_signal(
         struct pdtask* pdtask,    /**< Handle to pdtask */
@@ -495,7 +497,8 @@ PDSERV_EXPORT void pdserv_event_set_all(
                                  *   * #RESET_EVENT
                                  *
                                  *   The vector length must be the same as
-                                 *   that specified when calling pdserv_event()
+                                 *   that specified when calling
+                                 *   pdserv_event()
                                  */
         const struct timespec *t /**< Current time */
         );
@@ -528,7 +531,8 @@ PDSERV_EXPORT int pdserv_event_export(
  * @param len   Bytes to copy
  * @param time  Copy current time into this struct. It is preset to the
  *              current process time.
- * @param priv_data Private data pointer passed when calling pdserv_parameter()
+ * @param priv_data Private data pointer passed when calling
+ *                  pdserv_parameter()
  *
  * \returns 0 on success
  */
@@ -616,9 +620,9 @@ PDSERV_EXPORT const char *pdserv_get_variable_path(
  * that communicates with the rest of the world.
  *
  * Since the new process lives in a separate memory space, all parameters must
- * have been initialised beforehand. After calling pdserv_prepare(), parameters
- * should not be changed any more. They can only be updated though a call by
- * the library.
+ * have been initialised beforehand. After calling pdserv_prepare(),
+ * parameters should not be changed any more. They can only be updated though
+ * a call by the library.
  *
  * \returns 0 on Success, nonzero on Error (usually the value of \c errno ).
  */

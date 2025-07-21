@@ -1,7 +1,5 @@
 /*****************************************************************************
  *
- *  $Id$
- *
  *  Copyright 2017 Richard Hacker (lerichi at gmx dot net)
  *
  *  This file is part of the pdserv library.
@@ -19,7 +17,7 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
  *
- *****************************************************************************/
+ ****************************************************************************/
 
 #include "TCP.h"
 #include "Debug.h"
@@ -158,7 +156,8 @@ TCPSocket* TCPSocket::select(std::vector<TCPSocket*> const& sockets, int msec)
         FD_SET(s->fd, &fds);
         max_fd = std::max(max_fd, s->fd);
     }
-    ::select(max_fd + 1, &fds, nullptr, nullptr, msec > -1 ? &timeout : nullptr);
+    ::select(max_fd + 1, &fds, nullptr, nullptr,
+            msec > -1 ? &timeout : nullptr);
     for (TCPSocket *s : sockets)
     {
         if (FD_ISSET(s->fd, &fds))

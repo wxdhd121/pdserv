@@ -17,7 +17,7 @@
  *  You should have received a copy of the GNU Lesser General Public License
  *  along with the pdserv library. If not, see <http://www.gnu.org/licenses/>.
  *
- *****************************************************************************/
+ ****************************************************************************/
 
 #ifndef PDSERV_EXCEPTIONS_H
 #define PDSERV_EXCEPTIONS_H
@@ -32,7 +32,8 @@ class Errno : std::runtime_error
     int err_;
 
   public:
-    explicit Errno(int err) : std::runtime_error(strerror(err < 0 ? -err : err)),
+    explicit Errno(int err):
+        std::runtime_error(strerror(err < 0 ? -err : err)),
         err_(err < 0 ? -err : err)
     {}
 

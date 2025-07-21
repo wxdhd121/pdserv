@@ -1,7 +1,5 @@
 ##############################################################################
 #
-#  $Id$
-#
 #  Copyright 2010 - 2012  Richard Hacker (lerichi at gmx dot net)
 #                         Florian Pose <fp@igh-essen.com>
 #
