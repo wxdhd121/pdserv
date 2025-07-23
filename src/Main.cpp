@@ -372,29 +372,29 @@ unsigned int Main::setupPersistent()
     std::set<std::string> keys;
 
     persistentConfig = config("persistent");
-    if (!persistentConfig)
+    if (not persistentConfig) {
         return 0;
+    }
+
+    const std::string databasePath(persistentConfig["database"].toString());
+    if (databasePath.empty()) {
+        return 0;
+    }
+
+    persistentLog = log4cplus::Logger::getRoot();
 
     // Get variable list
     PdServ::Config varList(persistentConfig["variables"]);
-    if (!varList[size_t(0)]) {
+    if (not varList or not varList[size_t(0)]) {
         LOG4CPLUS_INFO_STR(persistentLog,
                 LOG4CPLUS_TEXT("Persistent variable list is empty"));
         return 0;
     }
 
-    persistentLog = log4cplus::Logger::getRoot();
     persistentLogTraceOn = persistentConfig["trace"].toUInt();
     if (persistentLogTraceOn)
         persistentLogTrace =
             log4cplus::Logger::getInstance(LOG4CPLUS_TEXT("persistent"));
-
-    const std::string databasePath(persistentConfig["database"].toString());
-    if (databasePath.empty()) {
-        LOG4CPLUS_WARN_STR(persistentLog,
-                LOG4CPLUS_TEXT("No persistent database path specified"));
-        return 0;
-    }
 
     Database dataBase(persistentLog, databasePath);
 
@@ -778,6 +778,12 @@ int Main::setupTLS(Config tlsConf, log4cplus::Logger& logger)
     if (!tlsConf)
         return 0;
 
+    std::string cert(tlsConf["cert"].toString());
+    std::string key(tlsConf["key"].toString());
+    if (cert.empty() or key.empty()) {
+        return 0;
+    }
+
     LOG4CPLUS_INFO_STR(logger,
             LOG4CPLUS_TEXT("Starting TLS configuration"));
 
@@ -935,8 +941,6 @@ int Main::setupTLS(Config tlsConf, log4cplus::Logger& logger)
 
     gnutls_certificate_set_dh_params(tls.get(), dh_params.get());
 
-    std::string cert(tlsConf["cert"].toString());
-    std::string key(tlsConf["key"].toString());
     result = gnutls_certificate_set_x509_key_file(
             tls.get(), cert.c_str(), key.c_str(), GNUTLS_X509_FMT_PEM);
     if (result) {
