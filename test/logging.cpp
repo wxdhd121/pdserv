@@ -36,10 +36,17 @@ int main(int, const char *[])
 
     pdserv_config_file(pdserv, "bad_logging.conf");
  
-    int ret = pdserv_prepare(pdserv);
-    assert(ret == -1);
+    int test_ret {0};
+    try {
+        int ret {pdserv_prepare(pdserv)};
+        assert(ret == -1);
+    }
+    catch (std::runtime_error &e) {
+        cerr << "Caught runtime error: " << e.what() << endl;
+        test_ret = 1;
+    }
 
     pdserv_exit(pdserv);
 
-    return 0;
+    return test_ret;
 }
