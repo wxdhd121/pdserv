@@ -21,8 +21,6 @@
 
 #include <pdserv.h>
 
-#include <log4cplus/exception.h>
-
 #include <iostream>
 #include <cassert>
 
