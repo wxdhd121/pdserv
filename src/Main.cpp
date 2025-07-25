@@ -177,7 +177,7 @@ Main::~Main()
 }
 
 /////////////////////////////////////////////////////////////////////////////
-void Main::setupLogging(const std::string& configFile)
+int Main::setupLogging(const std::string& configFile)
 {
 #ifdef PDS_DEBUG
     consoleLogging();
@@ -197,6 +197,18 @@ void Main::setupLogging(const std::string& configFile)
         syslogLogging();
     }
 
+    try
+    {
+        // Test logging setup to provoke an early exception before fork
+        log4cplus::Logger log =
+            log4cplus::Logger::getInstance(LOG4CPLUS_TEXT("logging_test"));
+        LOG4CPLUS_TRACE_STR(log, LOG4CPLUS_TEXT("Logging initialized."));
+    }
+    catch (std::exception &e) {
+        log_debug("Failed to test logging: %s", e.what());
+        return -1;
+    }
+
     LOG4CPLUS_INFO(log4cplus::Logger::getRoot(),
             LOG4CPLUS_TEXT("Started application ")
             << LOG4CPLUS_STRING_TO_TSTRING(name)
@@ -211,18 +223,14 @@ void Main::setupLogging(const std::string& configFile)
         LOG4CPLUS_INFO(log4cplus::Logger::getRoot(),
                 LOG4CPLUS_TEXT("Using configuration: ")
                 << LOG4CPLUS_STRING_TO_TSTRING(configFile));
+
+    return 0;
 }
 
 /////////////////////////////////////////////////////////////////////////////
 void Main::consoleLogging()
 {
     log4cplus::BasicConfigurator::doConfigure();
-//    log4cplus::SharedAppenderPtr cerr(new log4cplus::ConsoleAppender(true));
-//    cerr->setLayout(
-//        std::auto_ptr<log4cplus::Layout>(new log4cplus::PatternLayout(
-//                LOG4CPLUS_TEXT("%D %p %c %x: %m"))));
-//
-//    log4cplus::Logger::getRoot().addAppender(cerr);
 }
 
 /////////////////////////////////////////////////////////////////////////////

@@ -150,9 +150,15 @@ int Main::setup()
     struct EventData* eventData = nullptr;
 
     rv = readConfiguration();
-    if (rv)
+    if (rv) {
         return rv;
-    setupLogging(configFile);
+    }
+
+    rv = setupLogging(configFile);
+    if (rv) {
+        return rv;
+    }
+
     persistTimeout = setupPersistent();
 
     auto exportPath {m_config["eventexport"].toString()};

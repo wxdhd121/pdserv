@@ -113,7 +113,7 @@ class Main {
                 const char* buf, size_t offset, size_t count);
 
     protected:
-        void setupLogging(const std::string& configFile);
+        int setupLogging(const std::string& configFile);
 
         static int localtime(struct timespec *);
 
