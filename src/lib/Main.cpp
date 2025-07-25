@@ -334,8 +334,9 @@ int Main::setup()
 
 exit:
     // Ignore rv if ipc_pipe[0] is readable
-    if (rv == 1)
+    if (rv == 1) {
         rv = 0;
+    }
 
     stopServers();
 
@@ -1033,10 +1034,10 @@ int Main::postfork_rt_setup()
     // should be set to the highest real time priority.
     set_priority(sched_get_priority_max(SCHED_FIFO));
 
-    // Parent here; go back to the caller
-    for (TaskList::iterator it = task.begin();
-            it != task.end(); ++it)
+    // Initialize the realtime tasks
+    for (TaskList::iterator it = task.begin(); it != task.end(); ++it) {
         static_cast<Task*>(*it)->rt_init();
+    }
 
     // Start supervisor thread
     return start();
