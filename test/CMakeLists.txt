@@ -58,5 +58,10 @@ ADD_EXECUTABLE(parser
 TARGET_LINK_LIBRARIES (parser
     ${LOG4CPLUS_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} -lrt)
 
+ADD_EXECUTABLE(logging logging.cpp)
+TARGET_LINK_LIBRARIES(logging
+    ${LOG4CPLUS_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} -lrt -lpdserv)
+
 #ADD_TEST(test1 test1)
 ADD_TEST(parser parser)
+ADD_TEST(logging logging)
