@@ -1,7 +1,7 @@
 #############################################################################
 #
 #  Copyright 2010 - 2016  Richard Hacker (lerichi at gmx dot net)
-#                 - 2024  Florian Pose <fp@igh.de>
+#            2024 - 2025  Florian Pose <fp@igh.de>
 #
 #  This file is part of the pdserv library.
 #
@@ -59,7 +59,7 @@ CMAKE_MINIMUM_REQUIRED (VERSION 3.2)
 # - commit
 # - add tag x.x.x
 #
-PROJECT (pdserv VERSION 3.3.1 LANGUAGES C CXX)
+PROJECT (pdserv VERSION 3.4.0 LANGUAGES C CXX)
 
 SET (CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS TRUE)
 
