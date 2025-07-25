@@ -42,6 +42,7 @@
 #include <cstdio>       // perror()
 #include <fstream>      // ofstream
 #include <iostream>
+#include <sstream>
 
 #include <pthread.h>
 #include <signal.h>     // signal()
@@ -333,8 +334,9 @@ int Main::setup()
 
 exit:
     // Ignore rv if ipc_pipe[0] is readable
-    if (rv == 1)
+    if (rv == 1) {
         rv = 0;
+    }
 
     stopServers();
 
@@ -527,23 +529,30 @@ static int emit_helper(yaml_emitter_t *emitter, yaml_event_t *event, int line)
 /////////////////////////////////////////////////////////////////////////////
 int Main::exportEvents(const std::string &path) const
 {
-    int success {0};
+    bool success {false};
     log_debug("Exporting events to %s", path.c_str());
 
     std::ofstream ofs(path);
     if (not ofs) {
-        std::cerr << "Failed to open file.\n";
-        log_debug("Failed to open %s", path.c_str());
-        return -EIO;
+        int ret = errno;
+        std::stringstream err;
+        err << "Failed to open " << path << ": " << strerror(ret);
+        std::cerr << err.str() << std::endl;
+        log_debug(err.str().c_str());
+        return ret;
     }
 
     yaml_emitter_t emitter;
     yaml_event_t event;
 
     if (not yaml_emitter_initialize(&emitter)) {
-        log_debug("Failed to initialize YAML emitter.");
-        return -EIO;
+        std::stringstream err;
+        err << "Failed initialize YAML emitter: YAML error " << emitter.error;
+        std::cerr << err.str() << std::endl;
+        log_debug(err.str().c_str());
+        return EINVAL;
     }
+
     yaml_emitter_set_output(&emitter, yaml_output_handler, &ofs);
 
     // Start stream
@@ -644,7 +653,7 @@ int Main::exportEvents(const std::string &path) const
     yaml_stream_end_event_initialize(&event);
     emit(&emitter, &event);
 
-    success = 1;
+    success = true;
 
 out_error:
     yaml_emitter_delete(&emitter);
@@ -652,7 +661,7 @@ out_error:
 
     if (not ofs or not success) {
         log_debug("Failed to write all YAML data.");
-        return -EIO;
+        return EIO;
     }
 
     return 0;
@@ -1025,10 +1034,10 @@ int Main::postfork_rt_setup()
     // should be set to the highest real time priority.
     set_priority(sched_get_priority_max(SCHED_FIFO));
 
-    // Parent here; go back to the caller
-    for (TaskList::iterator it = task.begin();
-            it != task.end(); ++it)
+    // Initialize the realtime tasks
+    for (TaskList::iterator it = task.begin(); it != task.end(); ++it) {
         static_cast<Task*>(*it)->rt_init();
+    }
 
     // Start supervisor thread
     return start();

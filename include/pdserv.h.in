@@ -33,13 +33,11 @@
 
 #include <stddef.h>
 
-
 #ifdef pdserv_EXPORTS
 #  define PDSERV_EXPORT __attribute__((__visibility__("default")))
 #else
 #  define PDSERV_EXPORT
 #endif
-
 
 /** \endcond */
 
@@ -200,7 +198,6 @@ struct pdtask;          /**< Generic handle to a task */
 struct pdvariable;      /**< Generic handle to a variable */
 struct pdevent;         /**< Generic handle to an event */
 
-
 /** Callback function type to get current world time */
 typedef int (*gettime_t)(struct timespec*);
 
@@ -338,6 +335,8 @@ PDSERV_EXPORT void pdserv_compound_add_field(
  *
  * Argument \p decimation specifies calculation decimation of the signal
  * within the task if it is not calculated every time.
+ *
+ * \return Pointer to a pdvariable or NULL on failure.
  */
 PDSERV_EXPORT struct pdvariable *pdserv_signal(
         struct pdtask* pdtask,    /**< Handle to pdtask */
@@ -417,6 +416,10 @@ PDSERV_EXPORT struct pdvariable *pdserv_signal_cb( struct pdtask* pdtask,
  * message corresponding to the event element is printed when the event is set
  * using pdserv_event_set().
  *
+ * \see For workflows and tools see
+ *      https://gitlab.com/etherlab.org/message-tool
+ *
+ * \return Pointer to a pdevent or NULL on failure.
  */
 PDSERV_EXPORT struct pdevent *pdserv_event(
         struct pdserv* pdserv,  /**< Handle to pdserv */
@@ -424,7 +427,12 @@ PDSERV_EXPORT struct pdevent *pdserv_event(
         size_t n                /**< Vector size */
         );
 
-/** Set a text message for events
+/** Set text messages for events.
+ *
+ * To maintain internationalised message texts, external tools should be used.
+ *
+ * \see For workflows and tools see
+ *      https://gitlab.com/etherlab.org/message-tool
  */
 PDSERV_EXPORT void pdserv_event_set_text(
         struct pdevent* event,  /**< Handle to event */
@@ -432,11 +440,10 @@ PDSERV_EXPORT void pdserv_event_set_text(
                                  *
                                  * Text messages shall be UTF-8 encoded.
                                  *
-                                 * PdServ makes copies of these
+                                 * pdserv makes copies of these
                                  * messages. They need not to be available
                                  * permanently. */
         );
-
 
 /** Set the state of a single event.
  *
@@ -504,6 +511,8 @@ PDSERV_EXPORT void pdserv_event_set_all(
         );
 
 /** Export registered events to YAML file.
+ *
+ * \return Returns 0 on success or a standard errno code on failure.
  */
 PDSERV_EXPORT int pdserv_event_export(
         const struct pdserv* pdserv, /**< Handle to pdserv */
@@ -558,6 +567,8 @@ typedef int (*write_parameter_t)(
  * will be called before and after \b write_cb.
  *
  * By default memcpy() will be used automatically when \p write_cb is NULL.
+ *
+ * \return Pointer to a pdvariable or NULL on failure.
  */
 PDSERV_EXPORT struct pdvariable *pdserv_parameter(
         struct pdserv* pdserv,    /**< Handle to pdserv */
@@ -624,7 +635,13 @@ PDSERV_EXPORT const char *pdserv_get_variable_path(
  * parameters should not be changed any more. They can only be updated though
  * a call by the library.
  *
- * \returns 0 on Success, nonzero on Error (usually the value of \c errno ).
+ * \returns
+ *      - 0 on success
+ *      - -1 if a specified configuration file could not be opened,
+ *      - errno (positive) if the shared memory could not be obtained, the
+ *        pipe initialisations, the fork() call, or the pthread creation
+ *        failed.
+ *      - ENOMEM (positive) if the data do not fit in the shared memory
  */
 PDSERV_EXPORT int pdserv_prepare(
         struct pdserv* pdserv     /**< Handle to pdserv */
@@ -633,7 +650,7 @@ PDSERV_EXPORT int pdserv_prepare(
 /** Update task statistics variables
  *
  * Call this function at the end of the calculation cycle just before
- * pdserv_update() to update statistics
+ * pdserv_update() to update statistics.
  */
 PDSERV_EXPORT void pdserv_update_statistics(
         struct pdtask* pdtask,  /**< Handle to pdtask */
@@ -642,10 +659,10 @@ PDSERV_EXPORT void pdserv_update_statistics(
         unsigned int overrun    /**< total overrun count */
         );
 
-/** Update variables
+/** Update variables.
  *
  * Call this function once at the end of the calculation cycle to update
- * variables
+ * variables.
  */
 PDSERV_EXPORT void pdserv_update(
         struct pdtask* pdtask,  /**< Handle to pdtask */
@@ -653,7 +670,11 @@ PDSERV_EXPORT void pdserv_update(
                                   * If NULL, zero is assumed */
         );
 
-/** Cleanup pdserv */
+/** Cleanup pdserv.
+ *
+ * Stops all server threads/processes and frees all memory.
+ * The pdserv pointer is invalid after this call.
+ */
 PDSERV_EXPORT void pdserv_exit(
         struct pdserv*           /**< Handle to pdserv */
         );
