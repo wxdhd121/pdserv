@@ -41,8 +41,8 @@ int main(int, const char *[])
         int ret {pdserv_prepare(pdserv)};
         assert(ret == -1);
     }
-    catch (std::runtime_error &e) {
-        cerr << "Caught runtime error: " << e.what() << endl;
+    catch (std::exception &e) {
+        cerr << "Caught std::exception: " << e.what() << endl;
         test_ret = 1;
     }
 
