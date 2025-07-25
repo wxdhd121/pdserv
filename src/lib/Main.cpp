@@ -246,7 +246,6 @@ int Main::setup()
     ::close(ipc_pipe[3][0]);
     nrtFeedbackPipe = ipc_pipe[3][1];
 
-
     // Wait till main thread has been initialized
     if (::read(terminatePipe, &pid, sizeof(pid)) != sizeof(pid)
         or pid != getpid()) {
@@ -264,8 +263,19 @@ int Main::setup()
     try {
         startServers();
     }
-    catch (PdServ::Errno const & err) {
+    catch (PdServ::Errno const &err) {
+        log_debug("Caught Pdserv::Errno(%i) while starting servers.",
+                err.getErrno());
         rv = -err.getErrno();
+    }
+    catch (std::exception &e) {
+        log_debug("Caught std::exception while starting servers: %s",
+                e.what());
+        rv = -1;
+    }
+    catch (...) {
+        log_debug("Caught unknown exception while starting servers.");
+        rv = -1;
     }
 
     if (::write(nrtFeedbackPipe, &rv, sizeof(rv)) != sizeof(rv)) {
@@ -867,7 +877,7 @@ PdServ::Parameter* Main::findParameter(const std::string& path) const
 }
 
 /////////////////////////////////////////////////////////////////////////////
-// Orangization of shared memory:
+// Organization of shared memory:
 //      struct SDOStruct        sdo
 //      char                    parameterData (binary data of all parameters)
 //      char                    pdoData
@@ -879,6 +889,8 @@ int Main::prefork_init()
     size_t taskMemSize[numTasks];
     size_t i, eventCount;
     size_t maxSignalSize = 0;
+
+    log_debug("Initializing shared memory before fork()");
 
     // Find out the largest signal size to reserve space in
     // shared memory for polling
@@ -1024,12 +1036,15 @@ int Main::prefork_init()
         return ENOMEM;
     }
 
+    log_debug("Finished.");
     return 0;
 }
 
 /////////////////////////////////////////////////////////////////////////////
 int Main::postfork_rt_setup()
 {
+    log_debug("Initializing tasks after fork()");
+
     // Set the priority of the real time helper thread. This priority
     // should be set to the highest real time priority.
     set_priority(sched_get_priority_max(SCHED_FIFO));
@@ -1040,7 +1055,10 @@ int Main::postfork_rt_setup()
     }
 
     // Start supervisor thread
-    return start();
+    int ret = start();
+
+    log_debug("Finished.");
+    return ret;
 }
 
 /////////////////////////////////////////////////////////////////////////////
