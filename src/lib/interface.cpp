@@ -191,7 +191,8 @@ struct pdevent *pdserv_event(
 /////////////////////////////////////////////////////////////////////////////
 void pdserv_event_set_text(struct pdevent* event, const char * const *text)
 {
-    reinterpret_cast<Event*>(event)->setTexts(text);
+    if (text)
+        reinterpret_cast<Event*>(event)->setTexts(text);
 }
 
 /////////////////////////////////////////////////////////////////////////////
