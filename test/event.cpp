@@ -56,7 +56,7 @@ int main(int, const char *[])
     int test_ret {0};
     try {
         int ret {pdserv_prepare(pdserv)};
-        assert(ret == -1);
+        assert(ret == 0);
     }
     catch (std::exception &e) {
         cerr << "Caught std::exception: " << e.what() << endl;
