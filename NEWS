@@ -1,3 +1,8 @@
+Version 3.4.1:
+
+- Allow the text argument of pdserv_event_set_text() to be NULL to clear all
+  message texts of the given event.
+
 Version 3.4.0:
 
 - Catch logging configuration errors early and let pdserv_prepare() fail
