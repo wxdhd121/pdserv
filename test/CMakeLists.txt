@@ -62,6 +62,11 @@ ADD_EXECUTABLE(logging logging.cpp)
 TARGET_LINK_LIBRARIES(logging
     ${LOG4CPLUS_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${PROJECT_NAME} -lrt)
 
+ADD_EXECUTABLE(event event.cpp)
+TARGET_LINK_LIBRARIES(event
+    ${LOG4CPLUS_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${PROJECT_NAME} -lrt)
+
 #ADD_TEST(test1 test1)
 ADD_TEST(parser parser)
 ADD_TEST(logging logging)
+ADD_TEST(event event)
