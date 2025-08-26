@@ -92,35 +92,27 @@
 
 - Added functions for locking when reading signals and writing parameters
 - Interface changes in pdserv.h
-    added:
-        - `pdserv_set_parameter_writelock()`
-        - `pdserv_set_signal_readlock()`
-    deprecated:
-        - `pdserv_signal_set_read_cb()`: use
-          `pdserv_set_parameter_writelock()`
-        - `pdserv_signal_cb()`: use `pdserv_set_parameter_writelock()`
+   - added `pdserv_set_parameter_writelock()`
+   - added `pdserv_set_signal_readlock()`
+   - deprecated `pdserv_signal_set_read_cb()`, use
+     `pdserv_set_parameter_writelock()` instead
+   - deprecated `pdserv_signal_cb()`, use `pdserv_set_parameter_writelock()`
+     instead
 
 ## Version 3.1.0
 
 - documentation
 - example
 - interface changes in pdserv.h
-     changed:
-
-      - `pdserv_signal()`: removed `read_signal_cb`, `priv_data`
-          see `pdserv_signal_cb()`
-      - `pdserv_event()`: removed priority
-      - `pdserv_event_set()`: removed state, added priority
-      - renumbered `*_EVENT` macros
-
-     added:
-
-      - `pdserv_signal_cb()`
-      - `pdserv_event_set_all()`
-      - `RESET_EVENT` macro
-      - moved priority from `pdserv_event()` to `pdserv_event_set()`
-      - lots of common data types `pd_*_T`
-
+   - removed `read_signal_cb`, `priv_data` from `pdserv_signal()`, see
+     `pdserv_signal_cb()`
+   - moved priority from `pdserv_event()` to `pdserv_event_set()`
+   - removed state from `pdserv_event_set()`
+   - renumbered `*_EVENT` macros
+   - added `pdserv_signal_cb()`
+   - added `pdserv_event_set_all()`
+   - added `RESET_EVENT` macro
+   - added lots of common data types `pd_*_T`
 - lots of work on events
 - bugfixes
 - installing from hg now uses HgID as soversion
