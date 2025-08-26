@@ -1,16 +1,23 @@
+[[_TOC_]]
+
 pdserv - Process-Data Communications Server Library
 ===================================================
 
-Suppose that you have written a funky process control program. You have lots of
-input signals, either as a result of sampling field signals or due to
+See the [NEWS file](NEWS.md) for the version and interface history.
+
+Abstract
+========
+
+Suppose that you have written a funky process control program. You have lots
+of input signals, either as a result of sampling field signals or due to
 calculation. Furthermore, these calculations are influenced by parameters that
 you would like to change from time to time.
 
 These types of programs typically used for real time processes. A real time
 process is severely limited in the system resources it is allowed to use.
 Practically all system calls involve memory transfers of some sort. New memory
-space has to be allocated, which means that the calling process will be blocked
-for a short while.
+space has to be allocated, which means that the calling process will be
+blocked for a short while.
     
 For desktop users, this is hardly noticeable, except when swap space is being
 used. For real time applications, this is a show stopper!
@@ -23,26 +30,26 @@ Description
 ===========
 
 This library allows you to do just that without using system calls in the
-context of your application. Of course it uses system calls, otherwise it would
-be rather introverted. These system calls are done in a separate communications
-process that is forked off during initialization. Any blocking calls to system
-functions will thus not influence you original application.
+context of your application. Of course it uses system calls, otherwise it
+would be rather introverted. These system calls are done in a separate
+communications process that is forked off during initialization. Any blocking
+calls to system functions will thus not influence you original application.
     
 The two processes, i. e. your application and the communications process,
 communicate with each other exclusively via shared memory that was obtained by
-using anonymous mmap() (see the manpage) during initialisation.
+using anonymous `mmap()` (see the manpage) during initialisation.
     
 So what prevents this shared memory from being swapped out, thereby blocking
 your process once again? YOU, if you choose! A real time application usually
-calls mlock() somewhere during initialization to tell the kernel not to swap
+calls `mlock()` somewhere during initialization to tell the kernel not to swap
 out memory to disk. The library does NOT do this automatically. First of all,
-only root is allowed to call mlock().  Secondly, mlock() is practically called
-by every real time process somewhere anyway. If this is not required, the
-library will not force you!
+only root is allowed to call `mlock()`.  Secondly, `mlock()` is practically
+called by every real time process somewhere anyway. If this is not required,
+the library will not force you!
     
-This library is not limited to real time processes (in which case you would not
-use mlock() - see above). The only requirement is that an update() function is
-called every time a calculation result is completed.
+This library is not limited to real time processes (in which case you would
+not use `mlock()` - see above). The only requirement is that an update()
+function is called every time a calculation result is completed.
 
 Concepts
 ========
@@ -114,24 +121,28 @@ The library assumes various concepts that need explanation:
         message that can be associated with it.
 
 Using the library
-================
+=================
 
 Installing the library will present you a dynamically loadable module and a
 header file to include.
 
-See the documentation in the pdserv.h as well as the example for information to
-use the library.
+See the documentation in the `pdserv.h` as well as the example for information
+to use the library.
 
 Switches that you need for compiling and linking to the library are available
 using pkg-config command, which reads libpdserv.pc.
 
-        # pkg-config --cflags libpdserv
-        # pkg-config --libs libpdserv
+```bash
+# pkg-config --cflags libpdserv
+# pkg-config --libs libpdserv
+```
 
 Using the default installation paths (/opt/etherlab), pkg-config will not find
 its specification file using its default values. To help it, call:
 
-        # export PKG_CONFIG_PATH=/opt/etherlab/lib/pkgconfig
+```bash
+# export PKG_CONFIG_PATH=/opt/etherlab/lib/pkgconfig
+```
 
 before calling pkg-config.
 
@@ -141,6 +152,7 @@ Alternatively, you can import pdserv in your CMake project using
 find_package(pdserv)
 target_link_libraries(myapp PUBLIC EtherLab::pdserv)
 ```
+
 You may need to adapt `CMAKE_PREFIX_PATH` for CMake to find pdserv.
 
 License
