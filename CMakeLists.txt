@@ -55,11 +55,11 @@ CMAKE_MINIMUM_REQUIRED (VERSION 3.2)
 # Release Instructions
 #
 # - Update semantic version below
-# - Update NEWS file
+# - Update NEWS.md file
 # - commit
 # - add tag x.x.x
 #
-PROJECT (pdserv VERSION 3.4.0 LANGUAGES C CXX)
+PROJECT (pdserv VERSION 3.4.1 LANGUAGES C CXX)
 
 SET (CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS TRUE)
 

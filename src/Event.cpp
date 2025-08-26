@@ -44,7 +44,7 @@ Event::~Event()
 void Event::setTexts(const char * const *msg)
 {
     for (size_t i = 0; i < messages.size(); i++) {
-        if (msg[i]) {
+        if (msg and msg[i]) {
             messages[i] = msg[i];
         }
         else {
