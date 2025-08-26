@@ -442,7 +442,11 @@ PDSERV_EXPORT void pdserv_event_set_text(
                                  *
                                  * pdserv makes copies of these
                                  * messages. They need not to be available
-                                 * permanently. */
+                                 * permanently.
+                                 *
+                                 * \a text can also be NULL, in that case
+                                 * all texts are cleared.
+                                 */
         );
 
 /** Set the state of a single event.
